@@ -11,6 +11,8 @@ debug: false
 language: fr
 
 modules:
+  sheepwars:
+    enabled: true
   lobby:
     enabled: true
   mapgen:

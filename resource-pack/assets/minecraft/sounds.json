@@ -1,0 +1,112 @@
+{
+  "chiasse.sheep.launch": {
+    "subtitle": "chiasse.subtitle.sheep.launch",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/launch",
+        "stream": false,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chiasse.sheep.explosive.impact": {
+    "subtitle": "chiasse.subtitle.sheep.explosive",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/explosive_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.poison.impact": {
+    "subtitle": "chiasse.subtitle.sheep.poison",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/poison_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.slowing.impact": {
+    "subtitle": "chiasse.subtitle.sheep.slowing",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/slowing_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.healer.impact": {
+    "subtitle": "chiasse.subtitle.sheep.healer",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/healer_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.flame.impact": {
+    "subtitle": "chiasse.subtitle.sheep.flame",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/flame_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.ice.impact": {
+    "subtitle": "chiasse.subtitle.sheep.ice",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/ice_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.repulsor.impact": {
+    "subtitle": "chiasse.subtitle.sheep.repulsor",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/repulsor_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.protector.impact": {
+    "subtitle": "chiasse.subtitle.sheep.protector",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/protector_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.lightning.impact": {
+    "subtitle": "chiasse.subtitle.sheep.lightning",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/lightning_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chiasse.sheep.teleporter.impact": {
+    "subtitle": "chiasse.subtitle.sheep.teleporter",
+    "sounds": [
+      {
+        "name": "chiasse/sheep/teleporter_impact",
+        "stream": false,
+        "attenuation_distance": 32
+      }
+    ]
+  }
+}

@@ -322,7 +322,13 @@ public final class LobbyListener implements Listener {
         BwApi api = Services.ready() ? Services.api() : null;
         try {
             switch (id) {
-                case LobbyItems.QUEUE -> new QueueMenu(plugin).open(player);
+                case LobbyItems.QUEUE -> {
+                    if (plugin.gamemodes() != null) {
+                        plugin.gamemodes().openSelector(player);
+                    } else {
+                        new QueueMenu(plugin).open(player);
+                    }
+                }
                 case LobbyItems.SERVER -> new ServerMenu(plugin, false).open(player);
                 case LobbyItems.SOCIAL -> lobby.social().open(player);
                 case LobbyItems.DAILY -> lobby.dailyRewards().open(player);

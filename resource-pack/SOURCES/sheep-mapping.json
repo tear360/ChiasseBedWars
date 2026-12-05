@@ -1,0 +1,72 @@
+[
+  {
+    "id": "explosive",
+    "custom_model_data": 1001,
+    "name": "Mouton explosif",
+    "model": "chiasse:sw_explosive",
+    "texture": "chiasse:textures/item/sw_explosive.png"
+  },
+  {
+    "id": "poison",
+    "custom_model_data": 1002,
+    "name": "Mouton empoisonne",
+    "model": "chiasse:sw_poison",
+    "texture": "chiasse:textures/item/sw_poison.png"
+  },
+  {
+    "id": "slowing",
+    "custom_model_data": 1003,
+    "name": "Mouton ralentissant",
+    "model": "chiasse:sw_slowing",
+    "texture": "chiasse:textures/item/sw_slowing.png"
+  },
+  {
+    "id": "healer",
+    "custom_model_data": 1004,
+    "name": "Mouton soigneur",
+    "model": "chiasse:sw_healer",
+    "texture": "chiasse:textures/item/sw_healer.png"
+  },
+  {
+    "id": "flame",
+    "custom_model_data": 1005,
+    "name": "Mouton enflamme",
+    "model": "chiasse:sw_flame",
+    "texture": "chiasse:textures/item/sw_flame.png"
+  },
+  {
+    "id": "ice",
+    "custom_model_data": 1006,
+    "name": "Mouton de glace",
+    "model": "chiasse:sw_ice",
+    "texture": "chiasse:textures/item/sw_ice.png"
+  },
+  {
+    "id": "repulsor",
+    "custom_model_data": 1007,
+    "name": "Mouton repulseur",
+    "model": "chiasse:sw_repulsor",
+    "texture": "chiasse:textures/item/sw_repulsor.png"
+  },
+  {
+    "id": "protector",
+    "custom_model_data": 1008,
+    "name": "Mouton protecteur",
+    "model": "chiasse:sw_protector",
+    "texture": "chiasse:textures/item/sw_protector.png"
+  },
+  {
+    "id": "lightning",
+    "custom_model_data": 1009,
+    "name": "Mouton foudre",
+    "model": "chiasse:sw_lightning",
+    "texture": "chiasse:textures/item/sw_lightning.png"
+  },
+  {
+    "id": "teleporter",
+    "custom_model_data": 1010,
+    "name": "Mouton teleporteur",
+    "model": "chiasse:sw_teleporter",
+    "texture": "chiasse:textures/item/sw_teleporter.png"
+  }
+]

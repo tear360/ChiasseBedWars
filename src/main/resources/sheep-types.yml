@@ -1,0 +1,130 @@
+# ============================================================
+#  SheepWars - equilibrage des moutons
+#  Chaque valeur est optionnelle : les defauts du catalogue
+#  (SheepType) s'appliquent si la cle est absente.
+#
+#  speed / gravity      : trajectoire (blocs par tick)
+#  radius               : rayon d'effet a l'impact
+#  damage               : degats de base (multiplies par la rarete)
+#  duration-ticks       : duree des effets (20 ticks = 1 s)
+#  cooldown-ticks       : recharge entre deux lancers du meme type
+#  weight               : poids de tirage dans la distribution
+#  amount-per-throw     : moutons consommes par lancer
+#  bow-only             : true = uniquement a l'arc
+#  model-data           : custom_model_data du resource pack (ne pas changer)
+# ============================================================
+
+sheep:
+  explosive:
+    enabled: true
+    rarity: RARE
+    model-data: 1001
+    speed: 1.45
+    gravity: 0.045
+    radius: 6.0
+    damage: 8.0
+    duration-ticks: 60
+    cooldown-ticks: 60
+    weight: 20
+    knockback: 1.3
+    amount-per-throw: 1
+  poison:
+    enabled: true
+    rarity: RARE
+    model-data: 1002
+    speed: 1.30
+    gravity: 0.05
+    radius: 5.0
+    damage: 4.0
+    duration-ticks: 120
+    cooldown-ticks: 100
+    weight: 20
+  slowing:
+    enabled: true
+    rarity: COMMON
+    model-data: 1003
+    speed: 1.35
+    gravity: 0.05
+    radius: 6.0
+    damage: 3.0
+    duration-ticks: 140
+    cooldown-ticks: 120
+    weight: 20
+  healer:
+    enabled: true
+    rarity: COMMON
+    model-data: 1004
+    speed: 1.20
+    gravity: 0.05
+    radius: 7.0
+    damage: 0.0
+    duration-ticks: 60
+    cooldown-ticks: 60
+    weight: 20
+  flame:
+    enabled: true
+    rarity: COMMON
+    model-data: 1005
+    speed: 1.40
+    gravity: 0.045
+    radius: 5.0
+    damage: 6.0
+    duration-ticks: 80
+    cooldown-ticks: 80
+    weight: 20
+  ice:
+    enabled: true
+    rarity: EPIC
+    model-data: 1006
+    speed: 1.30
+    gravity: 0.05
+    radius: 7.0
+    damage: 4.0
+    duration-ticks: 160
+    cooldown-ticks: 140
+    weight: 20
+  repulsor:
+    enabled: true
+    rarity: RARE
+    model-data: 1007
+    speed: 1.55
+    gravity: 0.04
+    radius: 8.0
+    damage: 9.0
+    duration-ticks: 60
+    cooldown-ticks: 60
+    weight: 20
+    knockback: 2.2
+  protector:
+    enabled: true
+    rarity: EPIC
+    model-data: 1008
+    speed: 1.15
+    gravity: 0.055
+    radius: 8.0
+    damage: 0.0
+    duration-ticks: 120
+    cooldown-ticks: 80
+    weight: 20
+  lightning:
+    enabled: true
+    rarity: LEGENDARY
+    model-data: 1009
+    speed: 1.70
+    gravity: 0.04
+    radius: 9.0
+    damage: 7.0
+    duration-ticks: 60
+    cooldown-ticks: 60
+    weight: 20
+  teleporter:
+    enabled: true
+    rarity: EPIC
+    model-data: 1010
+    speed: 1.50
+    gravity: 0.045
+    radius: 7.0
+    damage: 0.0
+    duration-ticks: 60
+    cooldown-ticks: 60
+    weight: 20

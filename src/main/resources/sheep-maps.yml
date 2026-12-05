@@ -1,0 +1,20 @@
+# ============================================================
+#  SheepWars - maps et templates
+# ============================================================
+
+maps:
+  # Dossier des templates (relatif au dossier du plugin).
+  templates-dir: sheepwars-maps
+  # Prefixe des mondes de partie (les instances sont supprimees apres la partie).
+  world-prefix: bw_sw_
+  # Themes autorises pour la generation (noms de ThemeId).
+  themes:
+    - CELESTE
+    - VOLCANIQUE
+    - MEDIEVAL
+    - SPATIAL
+    - AQUATIQUE
+    - NATURE
+  # Rotation : eviter de rejouer la meme map.
+  rotation:
+    avoid-last: 2

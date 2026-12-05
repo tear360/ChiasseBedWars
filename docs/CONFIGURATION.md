@@ -44,10 +44,14 @@ modules:
   bugreports: { enabled: true }
   metrics: { enabled: true }
   api: { enabled: true }
+  sheepwars: { enabled: true }
 ```
 
 > Les modules réellement démarrés sont journalisés au boot
-> (« 18 modules actifs » par défaut) et visibles dans `/bw status`.
+> (« 19 modules actifs » par défaut) et visibles dans `/bw status`.
+> Les réglages SheepWars ont leurs propres fichiers : `sheepwars.yml`,
+> `sheep-types.yml`, `sheep-maps.yml`, `resource-pack.yml`
+> (voir `docs/SHEEPWARS.md` et `docs/SHEEPWARS_ADMIN.md`).
 > `scoreboard`, `tablist`, `events`, `rated` et `api` sont des sous-systèmes activés par
 > les modules `gameplay`, `rewards`, `progression` et la façade interne.
 

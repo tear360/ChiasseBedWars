@@ -22,6 +22,9 @@ public class PlayerProfile {
     public int prestige;
 
     public PlayerStats stats = new PlayerStats();
+    /** Statistiques du mode SheepWars, totalement separees de BedWars. */
+    public fr.chiasse.bedwars.sheepwars.stats.SwStats sheepwars =
+            new fr.chiasse.bedwars.sheepwars.stats.SwStats();
     public RatedData rated = new RatedData();
     public Cosmetics cosmetics = new Cosmetics();
     public PlayerSettings settings = new PlayerSettings();

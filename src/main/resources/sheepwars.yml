@@ -1,0 +1,70 @@
+# ============================================================
+#  SheepWars - configuration du mode
+#  Module : modules.sheepwars.enabled dans config.yml
+# ============================================================
+
+sheepwars:
+  enabled: true
+  # Equipes par defaut des maps generees (2 = duel d'iles).
+  teams: 2
+  # Joueurs par equipe : 1 = 1v1, 4 = 4v4, 8 = 8v8.
+  players-per-team: 4
+  min-players: 2
+  countdown: 15
+  max-game-minutes: 20
+
+  # Distribution automatique
+  sheep-distribution-interval: 20
+  sheep-per-distribution: 1
+  max-sheep-per-player: 8
+  max-active-sheep-per-game: 40
+  starting-arrows: 16
+
+  # Types autorises ("*" = tous). Exemple : [explosive, poison, healer]
+  allowed-sheep:
+    - "*"
+
+  # Moutons neutres de l'ile centrale
+  neutral-sheep:
+    enabled: true
+    interval: 30
+    max: 6
+    respawn: 30
+
+  # Laines magiques
+  magic-wool:
+    enabled: true
+    respawn: 45
+
+  # Maps
+  maps:
+    island-radius: 12
+    island-distance: 76
+    center-radius: 14
+    island-height: 72
+    secondary-islands: 4
+    variants: 3
+    # generee automatiquement si aucun template n'existe
+
+  # Moutons en vol
+  sheep:
+    max-distance: 80
+    lifetime-ticks: 120
+
+  # Variantes de partie
+  variants:
+    rapid-distribution-interval: 12
+    chaos-distribution-interval: 10
+
+  replay-enabled: true
+  scoreboard-enabled: true
+  scoreboard-interval-ticks: 20
+
+  # Cosmetiques : trainee de lancement (NONE, FLAME, SNOWFLAKE, END_ROD, HEART)
+  cosmetics:
+    trails:
+      - NONE
+      - FLAME
+      - SNOWFLAKE
+      - END_ROD
+      - HEART

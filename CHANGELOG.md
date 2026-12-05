@@ -1,5 +1,52 @@
 # Journal des versions
 
+## 1.1.0 — 2026-12-05
+
+Ajout du mode **SheepWars** et passage à une plateforme multi-jeux.
+
+### Nouveau
+
+- **Architecture multi-jeux** : registre `GameModeManager`, façade `GameMode`, sélecteur de
+  modes dans le lobby (item boussole). BedWars et SheepWars sont enregistrés côte à côte,
+  sans dépendance de l'un à l'autre.
+- **Mode SheepWars complet** (`modules.sheepwars`) : files 1v1 → 8v8, compte à rebours,
+  distribution de moutons, île centrale neutre, laines magiques, élimination par le vide,
+  victoire d'équipe, retour lobby et suppression du monde.
+- **10 moutons** aux capacités distinctes (explosif, poison, ralentissant, soigneur,
+  enflammé, glace, répulseur, protecteur, foudre, téléporteur), lancement à la main ou à
+  l'arc, physique et collisions serveur, rareté et équilibrage par YAML.
+- **Maps SheepWars** : génération procédurale par thèmes (îles symétriques, île centrale,
+  îles secondaires, laines, pads neutres), validation géométrique et matérielle, templates
+  (`sheepwars-maps/`), instanciation en monde isolé `bw_sw_…`, nettoyage des orphelins.
+- **Interfaces** : menu principal, files, encyclopédie des moutons, statistiques,
+  administration en jeu.
+- **Statistiques séparées** avec XP, niveaux, précision, laines et moutons neutres ;
+  `/sw stats`, `/sw top`.
+- **Replays SheepWars** JSON (lancements, impacts, morts, bonus) et lecture sur scène
+  réduite.
+- **Resource pack Chiasse** : 10 modèles 3D, 20 textures, 11 sons, `pack_format` 46,
+  construction et SHA-1 via `tools/build_resource_pack.py`.
+- **Commandes** `/sw` (joueur + admin) et permissions `chiasse.bedwars.sheepwars.*`.
+- **Traductions** : 81 clés SheepWars × 6 langues (308 clés au total par langue).
+- Documentation : `docs/SHEEPWARS.md`, `SHEEPWARS_ADMIN.md`, `SHEEPWARS_MAPS.md`,
+  `SHEEPWARS_RESOURCE_PACK.md`, `GAME_MODES.md`, `IMPLEMENTATION_STATUS.md`, `ROADMAP.md`.
+
+### Corrections
+
+- Sauvegarde des templates SheepWars : le monde est déchargé avant la copie, sinon des
+  régions (chunks négatifs) manquaient dans le template — spawn au-dessus du vide détecté
+  par le validateur et corrigé.
+- Préfixe des mondes SheepWars séparé (`bw_sw_`) pour que le nettoyage des arènes BedWars ne
+  supprime pas une instance SheepWars en cours de génération.
+- Moutons neutres réellement instanciés au démarrage de la partie.
+
+### Limites
+
+- Aucune vérification avec un client Minecraft : GUI, combat, replays et rendu du pack ne
+  sont pas testés en jeu (voir `IMPLEMENTATION_STATUS.md`).
+- Génération de maps SheepWars synchrone (2,2–3,5 s).
+- Interfaces `GameSession`/`GameArena`/`GameQueue` non extraites dans le Core.
+
 ## 1.0.0 — 2026-12-05
 
 Première version publique de ChiasseBedWars.

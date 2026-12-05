@@ -11,6 +11,8 @@ import fr.chiasse.bedwars.core.ModuleManager;
 import fr.chiasse.bedwars.core.Tasks;
 import fr.chiasse.bedwars.data.ProfileStore;
 import fr.chiasse.bedwars.ending.VictoryModule;
+import fr.chiasse.bedwars.gamemode.BedWarsGameMode;
+import fr.chiasse.bedwars.gamemode.GameModeManager;
 import fr.chiasse.bedwars.game.GameModule;
 import fr.chiasse.bedwars.lobby.LobbyModule;
 import fr.chiasse.bedwars.mapgen.MapgenModule;
@@ -25,6 +27,7 @@ import fr.chiasse.bedwars.replay.ReplayModule;
 import fr.chiasse.bedwars.services.CoreApi;
 import fr.chiasse.bedwars.services.ExtensionManagerImpl;
 import fr.chiasse.bedwars.services.Services;
+import fr.chiasse.bedwars.sheepwars.SheepWarsModule;
 import fr.chiasse.bedwars.social.GuildModule;
 import fr.chiasse.bedwars.social.SocialModule;
 import fr.chiasse.bedwars.stats.StatsModule;
@@ -49,6 +52,7 @@ public final class ChiasseBedWars extends JavaPlugin {
     private ProfileStore profiles;
     private MenuManager menus;
     private ModuleManager modules;
+    private GameModeManager gamemodes;
     private CoreApi core;
     private ExtensionManagerImpl extensions;
 
@@ -70,6 +74,7 @@ public final class ChiasseBedWars extends JavaPlugin {
     private TrainingModule trainingModule;
     private BugModule bugModule;
     private AdminModule adminModule;
+    private SheepWarsModule sheepWarsModule;
 
     public static ChiasseBedWars get() {
         return instance;
@@ -89,6 +94,7 @@ public final class ChiasseBedWars extends JavaPlugin {
         profiles = new ProfileStore(this);
         menus = new MenuManager(this);
         modules = new ModuleManager(this);
+        gamemodes = new GameModeManager(this);
         core = new CoreApi(this);
 
         Services.install(core);
@@ -199,6 +205,11 @@ public final class ChiasseBedWars extends JavaPlugin {
             core.bugs(bugModule.service());
         }
 
+        sheepWarsModule = new SheepWarsModule(this);
+        modules.start(sheepWarsModule);
+
+        gamemodes.register(new BedWarsGameMode(this));
+
         adminModule = new AdminModule(this);
         if (modules.start(adminModule)) {
             core.admin(adminModule.service());
@@ -224,6 +235,9 @@ public final class ChiasseBedWars extends JavaPlugin {
         }
         if (modules != null) {
             modules.stopAll();
+        }
+        if (gamemodes != null) {
+            gamemodes.shutdown();
         }
         Services.shutdown();
         if (profiles != null) {
@@ -254,6 +268,14 @@ public final class ChiasseBedWars extends JavaPlugin {
 
     public ModuleManager modules() {
         return modules;
+    }
+
+    public GameModeManager gamemodes() {
+        return gamemodes;
+    }
+
+    public SheepWarsModule sheepWars() {
+        return sheepWarsModule;
     }
 
     public CoreApi core() {

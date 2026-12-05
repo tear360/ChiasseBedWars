@@ -36,6 +36,10 @@ partie et les points d'extension.
 | `services.ExtensionManagerImpl` | Chargement des extensions (`extensions/*.jar`) |
 | `data.ProfileStore` | Profils joueurs, chargement/sauvegarde JSON atomique et asynchrone |
 | `menu.Menu` / `MenuListener` / `MenuManager` | Framework de GUI (inventaires, clics, fermeture) |
+| `gamemode.GameModeManager` | Registre des modes de jeu, ID/alias, sélecteur du lobby (`GameModeMenu`) |
+| `gamemode.GameMode` | Façade d'un mode : id, nom, item, permission, état, entrée (`join`) |
+| `gamemode.BedWarsGameMode` | Adaptateur BedWars : délègue aux `QueueService`/`QueueMenu` existants, sans les modifier |
+| `sheepwars.SheepWarsModule` | Module `sheepwars` : config, moutons, arenas, parties, menus, commandes, resource pack |
 
 ---
 
@@ -45,10 +49,11 @@ partie et les points d'extension.
 onEnable
  ├─ configuration, messages, tâches, profils, menus
  ├─ wireModules() : dans cet ordre
- │    metrics → progression → challenges → social → guilds
+ │    sheepwars → metrics → progression → challenges → social → guilds
  │    mapgen → arenas → replays → rewards → gameplay
  │    party → matchmaking → queues → private-games
  │    lobby → training → bugreports → admin
+ ├─ gamemodes : BedWars puis SheepWars (sélecteur du lobby)
  ├─ CommandRegistrar (commandes déclarées dans plugin.yml)
  ├─ listeners globaux
  └─ extensions.loadAll()

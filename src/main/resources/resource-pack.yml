@@ -1,0 +1,21 @@
+# ============================================================
+#  Chiasse Resource Pack - envoi automatique
+#
+#  Le plugin n'heberge PAS le pack : renseignez une URL
+#  publique (GitHub Releases, bucket S3, nginx...).
+#  Sans URL, aucun pack n'est envoye et le jeu reste
+#  jouable avec des oeufs de mouton vanilla.
+#
+#  Pour construire le pack et obtenir son SHA-1 :
+#    python tools/build_resource_pack.py
+# ============================================================
+
+resource-pack:
+  enabled: false
+  # true = le joueur doit accepter le pack pour rester connecte.
+  required: false
+  # URL directe du zip (https://.../ChiasseResourcePack.zip)
+  url: ""
+  # SHA-1 du zip (40 caracteres hexadecimaux), genere par le script.
+  sha1: ""
+  prompt: "&eChiasse Resource Pack &7: moutons 3D SheepWars"
