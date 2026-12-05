@@ -1,0 +1,225 @@
+# ============================================================
+#  ChiasseBedWars - configuration principale
+#  Chaque module peut etre desactive independamment.
+# ============================================================
+
+debug: false
+
+# Langue par defaut du serveur : fr (francais), en, de, es, it, ru.
+# Chaque joueur peut choisir la sienne avec /bw language ; les textes non
+# traduits retombent automatiquement sur le francais.
+language: fr
+
+modules:
+  lobby:
+    enabled: true
+  mapgen:
+    enabled: true
+  arenas:
+    enabled: true
+  queues:
+    enabled: true
+  matchmaking:
+    enabled: true
+  party:
+    enabled: true
+  private-games:
+    enabled: true
+  gameplay:
+    enabled: true
+  scoreboard:
+    enabled: true
+  tablist:
+    enabled: true
+  rewards:
+    enabled: true
+  progression:
+    enabled: true
+  challenges:
+    enabled: true
+  social:
+    enabled: true
+  guilds:
+    enabled: true
+  training:
+    enabled: true
+  replays:
+    enabled: true
+  events:
+    enabled: true
+  rated:
+    enabled: true
+  bugreports:
+    enabled: true
+  metrics:
+    enabled: true
+  api:
+    enabled: true
+
+gameplay:
+  min-players: 2
+  starting-countdown-seconds: 20
+  respawn-seconds: 5
+  respawn-invulnerability-seconds: 2
+  max-game-minutes: 45
+  deathmatch-minutes: 20
+  auto-destroy-beds-minutes: 0
+  keep-inventory-on-death: true
+  friendly-fire: false
+  void-kill-y: 0
+  max-build-height: 200
+  protection-radius: 26
+  team-island-radius: 20
+  center-radius: 24
+  generator:
+    iron-seconds: 2.0
+    gold-seconds: 8.0
+    diamond-seconds: 30.0
+    emerald-seconds: 60.0
+    max-per-type: 48
+  shop:
+    rows: 5
+  upgrades:
+    max-tier: 3
+  deathmatch:
+    enabled: true
+    sudden-death-damage: 2.0
+
+queue:
+  countdown-seconds: 15
+  min-players: 2
+  max-search-seconds: 180
+  leave-penalty-seconds: 30
+  modes: [SOLO, DUO, TRIO, SQUAD]
+
+matchmaking:
+  rated:
+    enabled: true
+    placement-games: 5
+    elo-k: 32
+    window-start: 80
+    window-max: 600
+    window-grow-per-second: 15
+    queue-timeout-seconds: 300
+  classic:
+    enabled: true
+    party-balancing: true
+
+rated:
+  season-length-days: 60
+  soft-reset-factor: 0.5
+  starting-rating: 1000
+  tiers:
+    BRONZE: 0
+    ARGENT: 900
+    OR: 1050
+    PLATINE: 1200
+    DIAMANT: 1350
+    EMERAUDE: 1500
+    MAITRE: 1650
+    GRAND_MAITRE: 1800
+
+mapgen:
+  enabled: true
+  default-theme: MEDIEVAL
+  variants-per-theme: 3
+  center-radius: 22
+  island-radius: 18
+  island-distance: 68
+  island-height: 70
+  bed-platform-radius: 7
+  max-generation-ms: 3000
+  rotation:
+    enabled: true
+    avoid-last: 3
+  validation:
+    enabled: true
+    min-center-path: true
+    max-team-distance-diff: 8
+    require-beds: true
+    require-generators: true
+    fail-on-warning: false
+  templates-dir: maps
+
+lobby:
+  enabled: true
+  world: bw_lobby
+  build-on-start: true
+  spawn:
+    x: 0.5
+    y: 66.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
+  void-y: 40
+  parkour:
+    enabled: true
+    reward-coins: 50
+  daily-rewards:
+    enabled: true
+    coins: 100
+    xp: 250
+  npcs:
+    solo: true
+    duo: true
+    trio: true
+    squad: true
+    private: true
+    leaderboard: true
+    cosmetics: true
+    stats: true
+    training: true
+    guild: true
+
+replays:
+  enabled: true
+  snapshot-interval-ticks: 20
+  max-size-mb: 512
+  max-replay-mb: 8
+  expire-days: 14
+  async-save: true
+  compress: true
+  disable-below-free-memory-mb: 400
+
+training:
+  enabled: true
+  bridge-length: 24
+  bridge-time-seconds: 120
+  parkour-time-seconds: 180
+  duel-duration-seconds: 120
+  leaderboard-size: 10
+
+challenges:
+  enabled: true
+  daily-count: 3
+  weekly-count: 2
+  reset-hour: 4
+  timezone: Europe/Paris
+
+social:
+  friends:
+    max: 100
+  guilds:
+    create-cost: 500
+    max-members: 40
+
+bugs:
+  enabled: true
+  cooldown-seconds: 45
+  min-length: 8
+  max-length: 900
+  max-open-per-player: 5
+  accepted-file: bugs-accepted.txt
+  keep-rejected-days: 30
+
+cosmetics:
+  default-kill-effect: NONE
+  default-victory-animation: PARTICLES
+  kill-effects-enabled: true
+
+metrics:
+  enabled: true
+  log-interval-seconds: 60
+  error-alert-threshold: 5
+  error-alert-window-seconds: 60
+  structured-log: true

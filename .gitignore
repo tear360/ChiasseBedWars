@@ -1,0 +1,12 @@
+target/
+dist/
+*.jar
+!lib/*.jar
+.idea/
+*.iml
+run/
+server/
+logs/
+world*/
+plugins/
+.tools/

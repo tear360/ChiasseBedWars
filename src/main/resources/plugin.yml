@@ -1,0 +1,86 @@
+name: ChiasseBedWars
+version: 1.0.0
+main: fr.chiasse.bedwars.ChiasseBedWars
+api-version: '1.21'
+authors: [Chiasse]
+description: BedWars complet, maps procedurales, lobby vivant, replays et classement.
+website: https://chiasse.fr
+folia-supported: false
+
+commands:
+  bw:
+    description: Commande principale ChiasseBedWars.
+    usage: /bw help
+    aliases: [bedwars, chiasse]
+  bugreport:
+    description: Signaler un bug aux administrateurs.
+    usage: /bugreport <description du bug>
+    aliases: [bug]
+  friend:
+    description: Gerer ses amis.
+    usage: /friend <add|remove|list|accept|deny>
+    aliases: [amis]
+  party:
+    description: Gerer sa party.
+    usage: /party <invite|accept|leave|kick|list|chat|tp>
+  guild:
+    description: Gerer sa guilde.
+    usage: /guild <create|invite|accept|leave|kick|info|top>
+    aliases: [guilde]
+  stats:
+    description: Voir ses statistiques.
+    usage: /stats [joueur]
+  replay:
+    description: Consulter et visionner les replays.
+    usage: /replay [list|play <id>]
+  train:
+    description: Mode entrainement.
+    usage: /train <bridge|pvp|bed|parkour|duel|records>
+  cosmetics:
+    description: Choisir ses cosmetiques.
+    usage: /cosmetics
+    aliases: [cosmos]
+
+permissions:
+  chiasse.bedwars.play:
+    description: Jouer au BedWars.
+    default: true
+  chiasse.bedwars.vote:
+    description: Voter pour les maps.
+    default: true
+  chiasse.bedwars.party:
+    description: Utiliser les parties.
+    default: true
+  chiasse.bedwars.friend:
+    description: Utiliser le systeme d'amis.
+    default: true
+  chiasse.bedwars.guild:
+    description: Utiliser les guildes.
+    default: true
+  chiasse.bedwars.replay:
+    description: Visionner ses replays.
+    default: true
+  chiasse.bedwars.train:
+    description: Acceder a l'entrainement.
+    default: true
+  chiasse.bedwars.cosmetics:
+    description: Ouvrir le menu cosmetiques.
+    default: true
+  chiasse.bedwars.bugreport:
+    description: Signaler un bug.
+    default: true
+  chiasse.bedwars.language:
+    description: Choisir sa langue (fr, en, de, es, it, ru).
+    default: true
+  chiasse.bedwars.admin:
+    description: Panneau d'administration complet.
+    default: op
+  chiasse.bedwars.admin.bugs:
+    description: Trier les rapports de bugs.
+    default: op
+  chiasse.bedwars.admin.map:
+    description: Generer et editer des maps.
+    default: op
+  chiasse.bedwars.admin.debug:
+    description: Mode debug et diagnostics.
+    default: op
