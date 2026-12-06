@@ -1,8 +1,11 @@
 package fr.chiasse.bedwars.lobby;
 
 import fr.chiasse.bedwars.ChiasseBedWars;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.util.Items;
 import fr.chiasse.bedwars.util.Text;
+import fr.chiasse.bedwars.util.UiIcon;
+import fr.chiasse.bedwars.util.UiItems;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -30,8 +33,8 @@ public final class LobbyItems {
         return new NamespacedKey(ChiasseBedWars.get(), "lobby_item");
     }
 
-    public static ItemStack item(String id, Material material, String name, List<String> lore) {
-        ItemStack stack = Items.make(material, name, lore);
+    public static ItemStack item(String id, UiIcon icon, String name, List<String> lore) {
+        ItemStack stack = UiItems.make(icon, name, lore);
         ItemMeta meta = stack.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(key(), PersistentDataType.STRING, id);
@@ -56,29 +59,39 @@ public final class LobbyItems {
     }
 
     public static void give(Player player) {
+        ChiasseBedWars plugin = ChiasseBedWars.get();
+        Language language = plugin.messages().languageOf(player);
         player.getInventory().clear();
-        player.getInventory().setItem(0, item(QUEUE, Material.COMPASS, "&e&lJouer",
-                List.of("&7Choisis ton mode et lance-toi.", "&7Clic droit pour ouvrir.")));
-        player.getInventory().setItem(2, item(COSMETICS, Material.NETHER_STAR, "&d&lCosmétiques",
-                List.of("&7Effets d'élimination et", "&7traînées de particules.")));
-        player.getInventory().setItem(4, item(SOCIAL, Material.SLIME_BALL, "&a&lSocial",
-                List.of("&7Émotes, amis et party.", "&7Clic droit pour ouvrir.")));
-        player.getInventory().setItem(6, item(DAILY, Material.EMERALD, "&6&lQuotidien",
-                List.of("&7Ta série actuelle et tes gains", "&7du jour.")));
-        player.getInventory().setItem(8, item(SERVER, Material.FEATHER, "&b&lServeur",
-                List.of("&7Stats, classements, replays,", "&7entraînement et infos.")));
+        player.getInventory().setItem(0, item(QUEUE, UiIcon.PLAY,
+                plugin.messages().get(language, "gui.lobby.items.play.name"),
+                plugin.messages().lore(language, "gui.lobby.items.play.lore")));
+        player.getInventory().setItem(2, item(COSMETICS, UiIcon.COSMETICS,
+                plugin.messages().get(language, "gui.lobby.items.cosmetics.name"),
+                plugin.messages().lore(language, "gui.lobby.items.cosmetics.lore")));
+        player.getInventory().setItem(4, item(SOCIAL, UiIcon.SOCIAL,
+                plugin.messages().get(language, "gui.lobby.items.social.name"),
+                plugin.messages().lore(language, "gui.lobby.items.social.lore")));
+        player.getInventory().setItem(6, item(DAILY, UiIcon.DAILY,
+                plugin.messages().get(language, "gui.lobby.items.daily.name"),
+                plugin.messages().lore(language, "gui.lobby.items.daily.lore")));
+        player.getInventory().setItem(8, item(SERVER, UiIcon.SERVER,
+                plugin.messages().get(language, "gui.lobby.items.server.name"),
+                plugin.messages().lore(language, "gui.lobby.items.server.lore")));
         player.getInventory().setHeldItemSlot(0);
     }
 
+    /** Nom traduit de l'item, dans la langue par defaut du serveur. */
     public static String nameOf(String id) {
-        return switch (id) {
-            case QUEUE -> "Files d'attente";
-            case COSMETICS -> "Cosmétiques";
-            case DAILY -> "Récompense quotidienne";
-            case SOCIAL -> "Social";
-            case SERVER -> "Serveur";
-            default -> "Lobby";
+        ChiasseBedWars plugin = ChiasseBedWars.get();
+        String key = switch (id) {
+            case QUEUE -> "gui.lobby.items.queue.name";
+            case COSMETICS -> "gui.lobby.items.cosmetics.label";
+            case DAILY -> "gui.lobby.items.daily.label";
+            case SOCIAL -> "gui.lobby.items.social.label";
+            case SERVER -> "gui.lobby.items.server.label";
+            default -> "gui.lobby.items.lobby.label";
         };
+        return plugin.messages().get(key);
     }
 
     public static String coloredName(String id) {

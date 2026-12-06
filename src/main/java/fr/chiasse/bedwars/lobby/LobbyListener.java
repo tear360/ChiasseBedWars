@@ -70,6 +70,12 @@ public final class LobbyListener implements Listener {
         plugin.tasks().later(2, () -> {
             if (player.isOnline()) {
                 lobby.send(player);
+                if (lobby.holograms() != null) {
+                    lobby.holograms().applyVisibility(player);
+                }
+                if (lobby.npcs() != null) {
+                    lobby.npcs().applyVisibility(player);
+                }
             }
         });
     }
@@ -329,7 +335,11 @@ public final class LobbyListener implements Listener {
                         new QueueMenu(plugin).open(player);
                     }
                 }
-                case LobbyItems.SERVER -> new ServerMenu(plugin, false).open(player);
+                case LobbyItems.SERVER -> {
+                    if (!new ServerDialog(plugin).open(player)) {
+                        new ServerMenu(plugin, false).open(player);
+                    }
+                }
                 case LobbyItems.SOCIAL -> lobby.social().open(player);
                 case LobbyItems.DAILY -> lobby.dailyRewards().open(player);
                 case LobbyItems.COSMETICS -> {

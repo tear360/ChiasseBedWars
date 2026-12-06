@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Interface de guilde.
+ * Interface de guilde, traduite dans la langue du spectateur.
  */
 public final class GuildMenu extends Menu {
 
@@ -30,26 +30,34 @@ public final class GuildMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.guild.title",
+                "guild", guild == null ? tr(viewer, "gui.guild.none") : guild.name);
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.BLUE_STAINED_GLASS_PANE, " ");
 
         if (guild == null) {
-            set(22, Items.make(Material.WHITE_BANNER, "&7Aucune guilde",
-                    "&7Crée ta guilde avec &e/guild create <nom> <tag>",
-                    "&7ou rejoins-en une avec &e/guild accept <tag>."));
-            set(49, Items.make(Material.BARRIER, "&cFermer"), p -> p.closeInventory());
+            set(22, Items.make(Material.WHITE_BANNER, tr(viewer, "gui.guild.no-guild"),
+                    tr(viewer, "gui.guild.no-guild-lore1"),
+                    tr(viewer, "gui.guild.no-guild-lore2")));
+            set(49, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), p -> p.closeInventory());
             return;
         }
 
         GuildServiceImpl.Collective stats = service.collective(guild);
         set(4, Items.make(Material.SHIELD, "&b" + guild.name + " &8[" + guild.tag + "]",
-                "&7Chef : &f" + service.nameOf(parse(guild.leader)),
-                "&7Membres : &f" + guild.size() + "&7/&f" + plugin.config().integer("social.guilds.max-members", 40),
-                "&7Créée : &f" + TimeUtil.date(guild.createdAt),
-                "&7Victoires cumulées : &a" + stats.wins(),
-                "&7Éliminations cumulées : &c" + stats.kills(),
-                "&7Lits cumulés : &d" + stats.beds(),
-                "&7Classement moyen : &6" + stats.avgRating() + " pts"));
+                tr(viewer, "gui.guild.leader", "player", service.nameOf(parse(guild.leader))),
+                tr(viewer, "gui.guild.members",
+                        "count", guild.size(),
+                        "max", plugin.config().integer("social.guilds.max-members", 40)),
+                tr(viewer, "gui.guild.created", "date", TimeUtil.date(guild.createdAt)),
+                tr(viewer, "gui.guild.wins", "wins", stats.wins()),
+                tr(viewer, "gui.guild.kills", "kills", stats.kills()),
+                tr(viewer, "gui.guild.beds", "beds", stats.beds()),
+                tr(viewer, "gui.guild.rating", "rating", stats.avgRating())));
 
         int slot = 9;
         for (UUID member : guild.memberIds()) {
@@ -57,15 +65,17 @@ public final class GuildMenu extends Menu {
                 break;
             }
             Player online = Bukkit.getPlayer(member);
-            String status = online == null ? "&8Hors ligne" : "&aEn ligne";
+            String status = online == null
+                    ? tr(viewer, "gui.social.friends.offline")
+                    : tr(viewer, "gui.social.friends.online");
             List<String> lore = new ArrayList<>();
-            lore.add("&7Rang : " + guild.rankColored(member));
-            lore.add("&7Statut : " + status);
+            lore.add(tr(viewer, "gui.guild.rank", "rank", guild.rankColored(member)));
+            lore.add(tr(viewer, "gui.common.status", "status", status));
             lore.add("");
             boolean isLeader = guild.isLeader(viewer.getUniqueId());
             if (isLeader && !guild.isLeader(member)) {
-                lore.add("&aClic gauche &7» promouvoir officier");
-                lore.add("&cClic droit &7» exclure");
+                lore.add(tr(viewer, "gui.guild.promote"));
+                lore.add(tr(viewer, "gui.guild.kick"));
             }
             set(slot++, Items.head(member, "&f" + service.nameOf(member), lore), (player, click) -> {
                 if (!guild.isLeader(player.getUniqueId())) {
@@ -80,17 +90,17 @@ public final class GuildMenu extends Menu {
             });
         }
 
-        set(48, Items.make(Material.BARRIER, "&cQuitter la guilde",
-                "&7Tu perdras ton rang actuel."), player -> {
+        set(48, Items.make(Material.BARRIER, tr(viewer, "gui.guild.leave"),
+                tr(viewer, "gui.guild.leave-lore")), player -> {
             player.closeInventory();
             service.leave(player);
         });
-        set(50, Items.make(Material.BOOK, "&eClassement des guildes",
-                "&7Voir les meilleures guildes."), player -> {
+        set(50, Items.make(Material.BOOK, tr(viewer, "gui.guild.top"),
+                tr(viewer, "gui.guild.top-lore")), player -> {
             player.closeInventory();
             service.top(player);
         });
-        set(53, Items.make(Material.ARROW, "&7Fermer"), p -> p.closeInventory());
+        set(53, Items.make(Material.ARROW, tr(viewer, "gui.common.close")), p -> p.closeInventory());
     }
 
     private UUID parse(String raw) {

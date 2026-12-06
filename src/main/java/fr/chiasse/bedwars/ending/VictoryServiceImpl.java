@@ -4,6 +4,7 @@ import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.api.BwApi;
 import fr.chiasse.bedwars.api.VictoryService;
 import fr.chiasse.bedwars.data.PlayerProfile;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.model.GameSummary;
 import fr.chiasse.bedwars.model.PlayerResult;
 import fr.chiasse.bedwars.model.TeamColor;
@@ -102,13 +103,7 @@ public final class VictoryServiceImpl implements VictoryService {
     }
 
     private void announce(GameSummary summary, Collection<UUID> participants) {
-        String winner = summary.winnerTeam == null
-                ? "&7Match nul"
-                : TeamColor.parse(summary.winnerTeam).colored() + " &fremporte la partie";
         String message = Text.color("&8&m                                                ");
-        String line = Text.color(winner);
-        String sub = Text.color("&7" + summary.arena + " &8• &7" + summary.gameMode().display()
-                + " &8• &7" + summary.durationSeconds() + "s");
         StringBuilder winnersLine = new StringBuilder();
         for (PlayerResult result : summary.players) {
             if (result.winner && result.name != null) {
@@ -118,45 +113,55 @@ public final class VictoryServiceImpl implements VictoryService {
                 winnersLine.append("&f").append(result.name);
             }
         }
-        String winnersText = winnersLine.length() == 0 ? null
-                : Text.color("&7Vainqueurs : " + winnersLine);
         for (UUID uuid : participants) {
             Player player = Bukkit.getPlayer(uuid);
             if (player == null) {
                 continue;
             }
+            Language language = plugin.messages().languageOf(player);
+            String line = summary.winnerTeam == null
+                    ? plugin.messages().get(language, "gui.ending.announce.draw")
+                    : plugin.messages().get(language, "gui.ending.announce.winner",
+                            "team", TeamColor.parse(summary.winnerTeam).colored());
+            String sub = plugin.messages().get(language, "gui.ending.announce.sub",
+                    "arena", summary.arena,
+                    "mode", summary.gameMode().display(),
+                    "duration", summary.durationSeconds());
             player.sendMessage(message);
             player.sendMessage(line);
             player.sendMessage(sub);
-            if (winnersText != null) {
-                player.sendMessage(winnersText);
+            if (winnersLine.length() > 0) {
+                player.sendMessage(plugin.messages().get(language, "gui.ending.announce.winners",
+                        "names", winnersLine.toString()));
             }
             player.sendMessage(message);
         }
     }
 
     private void applyTitles(GameSummary summary, Collection<UUID> participants) {
-        String title;
-        String subtitle;
-        if (summary.winnerTeam == null) {
-            title = "&7&lMATCH NUL";
-            subtitle = "&7Personne ne survit";
-        } else {
-            TeamColor color = TeamColor.parse(summary.winnerTeam);
-            title = color.colorCode() + "&lVICTOIRE";
-            PlayerResult mvp = categories.get(0).best(summary);
-            subtitle = "&fÉquipe " + color.colored()
-                    + (mvp == null ? "" : " &8• &7MVP &f" + mvp.name);
-        }
-        String finalTitle = title;
-        String finalSubtitle = subtitle;
         scheduleLater(20, () -> {
             for (UUID uuid : participants) {
                 Player player = Bukkit.getPlayer(uuid);
                 if (player == null || !animationEnabled(player, VictoryAnimation.TITLES)) {
                     continue;
                 }
-                player.sendTitle(Text.color(finalTitle), Text.color(finalSubtitle), 10, 60, 20);
+                Language language = plugin.messages().languageOf(player);
+                String title;
+                String subtitle;
+                if (summary.winnerTeam == null) {
+                    title = plugin.messages().get(language, "gui.ending.title.draw");
+                    subtitle = plugin.messages().get(language, "gui.ending.title.draw-sub");
+                } else {
+                    TeamColor color = TeamColor.parse(summary.winnerTeam);
+                    title = plugin.messages().get(language, "gui.ending.title.win",
+                            "color", color.colorCode());
+                    PlayerResult mvp = categories.get(0).best(summary);
+                    subtitle = plugin.messages().get(language, "gui.ending.title.win-sub",
+                            "team", color.colored())
+                            + (mvp == null ? "" : plugin.messages().get(language, "gui.ending.title.mvp",
+                            "name", mvp.name));
+                }
+                player.sendTitle(Text.color(title), Text.color(subtitle), 10, 60, 20);
             }
         });
     }

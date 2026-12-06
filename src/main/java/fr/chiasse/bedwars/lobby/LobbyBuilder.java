@@ -3,14 +3,11 @@ package fr.chiasse.bedwars.lobby;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
-import org.bukkit.block.data.Directional;
-import org.bukkit.block.data.type.Stairs;
-import org.bukkit.block.data.BlockData;
 
 /**
- * Construction du lobby : iles, ponts, zone de files, podium, showcase et parcours.
- * Tout est deterministe et sans physique pour rester rapide au demarrage.
+ * Construction du lobby : château central, ponts, zone de files, podium,
+ * showcase et parcours. Tout est deterministe et sans physique pour rester
+ * rapide au demarrage.
  */
 public final class LobbyBuilder {
 
@@ -21,7 +18,7 @@ public final class LobbyBuilder {
     }
 
     public void build() {
-        centralIsland();
+        grandCastle();
         bridges();
         showcaseIsland();
         podiumIsland();
@@ -35,42 +32,211 @@ public final class LobbyBuilder {
 
     // ---------------------------------------------------------------- structure
 
-    private void centralIsland() {
-        disc(0, 0, LobbyLayout.FLOOR_Y, LobbyLayout.ISLAND_RADIUS, Material.SMOOTH_QUARTZ);
-        ring(0, 0, LobbyLayout.FLOOR_Y, LobbyLayout.ISLAND_RADIUS, Material.CYAN_CONCRETE);
-        ring(0, 0, LobbyLayout.FLOOR_Y, LobbyLayout.ISLAND_RADIUS - 1, Material.LIGHT_BLUE_CONCRETE);
-        disc(0, 0, LobbyLayout.FLOOR_Y - 1, LobbyLayout.ISLAND_RADIUS, Material.QUARTZ_BLOCK);
-        ring(0, 0, LobbyLayout.FLOOR_Y - 2, LobbyLayout.ISLAND_RADIUS, Material.POLISHED_DIORITE);
+    /**
+     * Château central : plateforme carrée, cour intérieure, remparts, quatre
+     * tours d'angle, porte sud et poste nord donnant sur le parkour.
+     */
+    private void grandCastle() {
+        int platform = LobbyLayout.CASTLE_PLATFORM_HALF;
+        int minX = LobbyLayout.CASTLE_MIN_X;
+        int maxX = LobbyLayout.CASTLE_MAX_X;
+        int minZ = LobbyLayout.CASTLE_MIN_Z;
+        int maxZ = LobbyLayout.CASTLE_MAX_Z;
 
-        // Logo central en dalles de pierre sombre
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                if (Math.abs(x) + Math.abs(z) <= 2) {
-                    set(x, LobbyLayout.FLOOR_Y, z, Material.CRIMSON_PLANKS);
+        // Socle de l'île, volontairement plus large que les remparts.
+        box(-platform, LobbyLayout.FLOOR_Y, -platform, platform, LobbyLayout.FLOOR_Y, platform,
+                Material.STONE_BRICKS);
+        box(-platform + 1, LobbyLayout.FLOOR_Y - 1, -platform + 1,
+                platform - 1, LobbyLayout.FLOOR_Y - 1, platform - 1, Material.DEEPSLATE_BRICKS);
+        box(-platform + 3, LobbyLayout.FLOOR_Y - 2, -platform + 3,
+                platform - 3, LobbyLayout.FLOOR_Y - 2, platform - 3, Material.DEEPSLATE);
+
+        // Bordure extérieure en dalles sombres.
+        for (int i = -platform; i <= platform; i++) {
+            set(i, LobbyLayout.FLOOR_Y, -platform, Material.DEEPSLATE_TILES);
+            set(i, LobbyLayout.FLOOR_Y, platform, Material.DEEPSLATE_TILES);
+            set(-platform, LobbyLayout.FLOOR_Y, i, Material.DEEPSLATE_TILES);
+            set(platform, LobbyLayout.FLOOR_Y, i, Material.DEEPSLATE_TILES);
+        }
+
+        // Cour du château.
+        box(minX, LobbyLayout.FLOOR_Y, minZ, maxX, LobbyLayout.FLOOR_Y, maxZ,
+                Material.POLISHED_DEEPSLATE);
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (Math.floorMod(x * 7 + z * 11, 19) == 0) {
+                    set(x, LobbyLayout.FLOOR_Y, z, Material.STONE_BRICKS);
                 }
             }
         }
-        set(0, LobbyLayout.FLOOR_Y, 0, Material.SEA_LANTERN);
 
-        // Pillars lumineux aux quatre coins de l'ile
-        for (int[] corner : new int[][]{{9, 9}, {-9, 9}, {9, -9}, {-9, -9}}) {
-            pillar(corner[0], corner[1], LobbyLayout.FLOOR_Y + 1, 4,
-                    Material.QUARTZ_PILLAR, Material.REDSTONE_LAMP);
-            set(corner[0], LobbyLayout.FLOOR_Y + 5, corner[1], Material.RED_STAINED_GLASS);
+        // On nettoie l'ancien centre (colonnes, logo, panneaux) avant de bâtir.
+        box(minX, LobbyLayout.FLOOR_Y + 1, minZ, maxX,
+                LobbyLayout.FLOOR_Y + 7, maxZ, Material.AIR);
+
+        // Allée centrale vers les deux portes.
+        for (int z = 4; z <= maxZ; z++) {
+            set(0, LobbyLayout.FLOOR_Y + 1, z, Material.RED_CARPET);
+        }
+        for (int z = minZ + 1; z <= -4; z++) {
+            set(0, LobbyLayout.FLOOR_Y + 1, z, Material.RED_CARPET);
         }
 
-        // Lanternes suspendues
-        for (int[] lantern : new int[][]{{5, 5}, {-5, 5}, {5, -5}, {-5, -5}}) {
-            set(lantern[0], LobbyLayout.FLOOR_Y + 4, lantern[1], Material.SEA_LANTERN);
-            set(lantern[0], LobbyLayout.FLOOR_Y + 5, lantern[1], Material.IRON_CHAIN);
+        castleWalls();
+        castleTower(LobbyLayout.CASTLE_MIN_X + 2, LobbyLayout.CASTLE_MIN_Z + 3);
+        castleTower(LobbyLayout.CASTLE_MAX_X - 2, LobbyLayout.CASTLE_MIN_Z + 3);
+        castleTower(LobbyLayout.CASTLE_MIN_X + 2, LobbyLayout.CASTLE_MAX_Z - 2);
+        castleTower(LobbyLayout.CASTLE_MAX_X - 2, LobbyLayout.CASTLE_MAX_Z - 2);
+        castleGatehouse();
+        spawnDais();
+    }
+
+    private void castleWalls() {
+        int minX = LobbyLayout.CASTLE_MIN_X;
+        int maxX = LobbyLayout.CASTLE_MAX_X;
+        int minZ = LobbyLayout.CASTLE_MIN_Z;
+        int maxZ = LobbyLayout.CASTLE_MAX_Z;
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = LobbyLayout.FLOOR_Y + 1; y <= LobbyLayout.FLOOR_Y + 5; y++) {
+                if (!gateOpening(x, y, maxZ)) {
+                    set(x, y, maxZ, wallMaterial(x, y, maxZ));
+                }
+                if (!gateOpening(x, y, minZ)) {
+                    set(x, y, minZ, wallMaterial(x, y, minZ));
+                }
+            }
+            // Créneaux.
+            if (x % 2 == 0) {
+                set(x, LobbyLayout.FLOOR_Y + 6, maxZ, Material.DEEPSLATE_BRICKS);
+                set(x, LobbyLayout.FLOOR_Y + 6, minZ, Material.DEEPSLATE_BRICKS);
+            }
+        }
+
+        for (int z = minZ; z <= maxZ; z++) {
+            for (int y = LobbyLayout.FLOOR_Y + 1; y <= LobbyLayout.FLOOR_Y + 5; y++) {
+                set(maxX, y, z, wallMaterial(maxX, y, z));
+                set(minX, y, z, wallMaterial(minX, y, z));
+            }
+            if (z % 2 == 0) {
+                set(maxX, LobbyLayout.FLOOR_Y + 6, z, Material.DEEPSLATE_BRICKS);
+                set(minX, LobbyLayout.FLOOR_Y + 6, z, Material.DEEPSLATE_BRICKS);
+            }
+        }
+
+        // Clés de voûte et lanternes des deux portes.
+        for (int z : new int[]{minZ, maxZ}) {
+            set(0, LobbyLayout.FLOOR_Y + 5, z, Material.GOLD_BLOCK);
+            set(-3, LobbyLayout.FLOOR_Y + 5, z, Material.SEA_LANTERN);
+            set(3, LobbyLayout.FLOOR_Y + 5, z, Material.SEA_LANTERN);
+        }
+
+        // Lanternes et bannières sur les faces intérieures.
+        for (int x = -10; x <= 10; x += 5) {
+            set(x, LobbyLayout.FLOOR_Y + 4, maxZ - 1, Material.SEA_LANTERN);
+            set(x, LobbyLayout.FLOOR_Y + 4, minZ + 1, Material.SEA_LANTERN);
+            set(x, LobbyLayout.FLOOR_Y + 3, maxZ - 1, Material.RED_BANNER);
+            set(x, LobbyLayout.FLOOR_Y + 3, minZ + 1, Material.RED_BANNER);
+        }
+        for (int z = -10; z <= 10; z += 5) {
+            set(maxX - 1, LobbyLayout.FLOOR_Y + 4, z, Material.SEA_LANTERN);
+            set(minX + 1, LobbyLayout.FLOOR_Y + 4, z, Material.SEA_LANTERN);
+        }
+    }
+
+    private boolean gateOpening(int x, int y, int z) {
+        return (z == LobbyLayout.CASTLE_MIN_Z || z == LobbyLayout.CASTLE_MAX_Z)
+                && x >= -3 && x <= 3
+                && y <= LobbyLayout.FLOOR_Y + 4;
+    }
+
+    private Material wallMaterial(int x, int y, int z) {
+        int hash = Math.floorMod(x * 31 + z * 17 + y * 7, 13);
+        if (hash == 0) {
+            return Material.MOSSY_STONE_BRICKS;
+        }
+        if (hash == 1) {
+            return Material.CRACKED_STONE_BRICKS;
+        }
+        if (y == LobbyLayout.FLOOR_Y + 1) {
+            return Material.DEEPSLATE_BRICKS;
+        }
+        return Material.STONE_BRICKS;
+    }
+
+    private void castleTower(int cx, int cz) {
+        // Corps creux 5x5.
+        box(cx - 2, LobbyLayout.FLOOR_Y + 1, cz - 2,
+                cx + 2, LobbyLayout.FLOOR_Y + 1, cz + 2, Material.STONE_BRICKS);
+        for (int y = LobbyLayout.FLOOR_Y + 2; y <= LobbyLayout.FLOOR_Y + 12; y++) {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    if (Math.abs(x) == 2 || Math.abs(z) == 2) {
+                        set(cx + x, y, cz + z,
+                                y % 5 == 0 ? Material.DEEPSLATE_BRICKS : Material.STONE_BRICKS);
+                    }
+                }
+            }
+        }
+
+        // Fenêtres à volets rouges.
+        for (int y : new int[]{LobbyLayout.FLOOR_Y + 5, LobbyLayout.FLOOR_Y + 9}) {
+            set(cx, y, cz - 2, Material.RED_STAINED_GLASS_PANE);
+            set(cx, y, cz + 2, Material.RED_STAINED_GLASS_PANE);
+            set(cx - 2, y, cz, Material.RED_STAINED_GLASS_PANE);
+            set(cx + 2, y, cz, Material.RED_STAINED_GLASS_PANE);
+        }
+
+        // Toit à degrés et flèche dorée.
+        box(cx - 3, LobbyLayout.FLOOR_Y + 13, cz - 3,
+                cx + 3, LobbyLayout.FLOOR_Y + 13, cz + 3, Material.DEEPSLATE_TILES);
+        box(cx - 2, LobbyLayout.FLOOR_Y + 14, cz - 2,
+                cx + 2, LobbyLayout.FLOOR_Y + 14, cz + 2, Material.DEEPSLATE_TILES);
+        box(cx - 1, LobbyLayout.FLOOR_Y + 15, cz - 1,
+                cx + 1, LobbyLayout.FLOOR_Y + 15, cz + 1, Material.DEEPSLATE_TILES);
+        set(cx, LobbyLayout.FLOOR_Y + 16, cz, Material.DEEPSLATE_TILES);
+        set(cx, LobbyLayout.FLOOR_Y + 17, cz, Material.GOLD_BLOCK);
+        set(cx, LobbyLayout.FLOOR_Y + 18, cz, Material.SEA_LANTERN);
+
+        // Bannière côté cour et lanterne d'angle.
+        set(cx, LobbyLayout.FLOOR_Y + 6, cz - 2, Material.RED_BANNER);
+        set(cx, LobbyLayout.FLOOR_Y + 7, cz - 2, Material.LANTERN);
+    }
+
+    private void castleGatehouse() {
+        // Deux tours de porte encadrent l'entrée sud.
+        for (int side : new int[]{-1, 1}) {
+            int gx = side * 5;
+            box(gx - 1, LobbyLayout.FLOOR_Y + 1, 13,
+                    gx + 1, LobbyLayout.FLOOR_Y + 9, 15, Material.STONE_BRICKS);
+            box(gx - 1, LobbyLayout.FLOOR_Y + 10, 13,
+                    gx + 1, LobbyLayout.FLOOR_Y + 10, 15, Material.DEEPSLATE_TILES);
+            set(gx, LobbyLayout.FLOOR_Y + 11, 14, Material.GOLD_BLOCK);
+            set(gx, LobbyLayout.FLOOR_Y + 12, 14, Material.SEA_LANTERN);
+            set(gx, LobbyLayout.FLOOR_Y + 5, 15, Material.RED_STAINED_GLASS_PANE);
+            set(gx, LobbyLayout.FLOOR_Y + 8, 15, Material.RED_BANNER);
+        }
+        set(0, LobbyLayout.FLOOR_Y + 5, LobbyLayout.CASTLE_MAX_Z, Material.GOLD_BLOCK);
+    }
+
+    private void spawnDais() {
+        disc(0, 0, LobbyLayout.FLOOR_Y, 5, Material.POLISHED_DEEPSLATE);
+        ring(0, 0, LobbyLayout.FLOOR_Y, 5, Material.GOLD_BLOCK);
+        ring(0, 0, LobbyLayout.FLOOR_Y, 4, Material.RED_CARPET);
+        set(0, LobbyLayout.FLOOR_Y, 0, Material.SEA_LANTERN);
+
+        // Deux piliers lumineux marquent l'axe du spawn.
+        for (int x : new int[]{-5, 5}) {
+            set(x, LobbyLayout.FLOOR_Y + 1, 0, Material.POLISHED_DEEPSLATE);
+            set(x, LobbyLayout.FLOOR_Y + 2, 0, Material.LANTERN);
         }
     }
 
     private void bridges() {
-        bridge(12, 20, 0, 0, 3);
-        bridge(-12, -20, 0, 0, 3);
-        bridge(0, 0, 12, 20, 3);
-        bridge(0, 0, -12, -15, 3);
+        bridge(LobbyLayout.CASTLE_PLATFORM_HALF, 20, 0, 0, 3);
+        bridge(-LobbyLayout.CASTLE_PLATFORM_HALF, -20, 0, 0, 3);
+        bridge(0, 0, LobbyLayout.CASTLE_PLATFORM_HALF, 20, 3);
+        bridge(0, 0, -LobbyLayout.CASTLE_PLATFORM_HALF, -20, 3);
     }
 
     private void bridge(int fromX, int toX, int fromZ, int toZ, int halfWidth) {
@@ -197,26 +363,29 @@ public final class LobbyBuilder {
 
     private void queueArea() {
         for (int[] column : LobbyLayout.MODE_NPC_POSITIONS) {
-            npcPedestal(column[0], column[1], Material.CYAN_CONCRETE, Material.SEA_LANTERN);
+            npcPedestal(column[0], column[1], Material.POLISHED_DEEPSLATE, Material.SEA_LANTERN);
         }
         for (int[] column : new int[][]{
                 LobbyLayout.PRIVATE_NPC, LobbyLayout.LEADERBOARD_NPC,
                 LobbyLayout.COSMETICS_NPC, LobbyLayout.STATS_NPC,
                 LobbyLayout.TRAINING_NPC, LobbyLayout.GUILD_NPC}) {
-            npcPedestal(column[0], column[1], Material.POLISHED_ANDESITE, Material.LANTERN);
+            npcPedestal(column[0], column[1], Material.STONE_BRICKS, Material.LANTERN);
         }
         // Tapis d'accueil
         box(-1, LobbyLayout.FLOOR_Y + 1, -6, 1, LobbyLayout.FLOOR_Y + 1, -4, Material.RED_CARPET);
-        // Panneau d'information au-dessus des files
-        box(-10, LobbyLayout.FLOOR_Y + 1, -10, 10, LobbyLayout.FLOOR_Y + 1, -10, Material.DARK_OAK_PLANKS);
-        for (int x = -10; x <= 10; x += 4) {
-            pillar(x, -10, LobbyLayout.FLOOR_Y + 2, 3, Material.DARK_OAK_LOG, Material.SEA_LANTERN);
-        }
     }
 
     private void npcPedestal(int x, int z, Material base, Material top) {
-        set(x, LobbyLayout.FLOOR_Y + 1, z, base);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                set(x + dx, LobbyLayout.FLOOR_Y + 1, z + dz, base);
+            }
+        }
         set(x, LobbyLayout.FLOOR_Y + 2, z, top);
+        set(x - 1, LobbyLayout.FLOOR_Y + 2, z, base);
+        set(x + 1, LobbyLayout.FLOOR_Y + 2, z, base);
+        set(x, LobbyLayout.FLOOR_Y + 2, z - 1, base);
+        set(x, LobbyLayout.FLOOR_Y + 2, z + 1, base);
     }
 
     /** Ajoute la plaque de depart meme sur un lobby deja construit. */
@@ -271,10 +440,6 @@ public final class LobbyBuilder {
         }
         Block block = world.getBlockAt(x, y, z);
         block.setType(material, false);
-    }
-
-    private void setData(int x, int y, int z, BlockData data) {
-        world.getBlockAt(x, y, z).setBlockData(data, false);
     }
 
     private void disc(int cx, int cz, int y, int radius, Material material) {

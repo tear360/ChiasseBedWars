@@ -34,19 +34,26 @@ public final class ShopMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.shop.title", "category", tr(viewer, category.nameKey()));
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
 
         List<ShopCatalog.Category> categories = ShopCatalog.categories();
         for (int i = 0; i < categories.size() && i < 8; i++) {
             ShopCatalog.Category cat = categories.get(i);
+            boolean current = cat.id().equals(category.id());
             ItemStack icon = Items.make(cat.icon(),
-                    (cat.id().equals(category.id()) ? "&a&l" : "&f") + cat.name(),
-                    "&7" + cat.entries().size() + " article(s)",
-                    cat.id().equals(category.id()) ? "&aCatégorie ouverte" : "&eClique pour ouvrir");
+                    (current ? "&a&l" : "&f") + tr(viewer, cat.nameKey()),
+                    tr(viewer, "gui.shop.category.entries", "count", cat.entries().size()),
+                    tr(viewer, current ? "gui.shop.category.open" : "gui.shop.category.click"));
             set(i, icon, (player, click) -> new ShopMenu(game, cat).open(player));
         }
-        set(8, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(8, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
 
         List<ShopCatalog.Entry> entries = category.entries();
         int slot = 9;
@@ -55,22 +62,27 @@ public final class ShopMenu extends Menu {
                 break;
             }
             ItemStack item = Items.make(entry.material(), entry.amount(),
-                    (entry.amount() > 1 ? "&e" + entry.amount() + "x " : "") + entry.name(),
-                    loreFor(entry));
+                    (entry.amount() > 1 ? "&e" + entry.amount() + "x " : "") + tr(viewer, entry.nameKey()),
+                    loreFor(viewer, entry));
             set(slot, item, (player, click) -> purchase(player, entry));
             slot++;
         }
     }
 
-    private List<String> loreFor(ShopCatalog.Entry entry) {
-        List<String> lore = new ArrayList<>(entry.lore());
+    private List<String> loreFor(Player viewer, ShopCatalog.Entry entry) {
+        List<String> lore = new ArrayList<>();
+        if (!entry.lore().isEmpty()) {
+            lore.addAll(trLore(viewer, entry.loreKey()));
+        }
         if (entry.action().equals("upgrades")) {
-            lore.add("&7Ouvre le menu des améliorations d'équipe");
+            lore.add(tr(viewer, "gui.shop.entry.upgrades-hint"));
         } else {
-            lore.add("&7Prix: " + entry.currency().colored() + " x" + entry.price());
+            lore.add(tr(viewer, "gui.shop.price",
+                    "currency", tr(viewer, entry.currency().nameKey()),
+                    "price", entry.price()));
         }
         lore.add("");
-        lore.add("&eClique pour acheter");
+        lore.add(tr(viewer, "gui.shop.click-buy"));
         return lore;
     }
 
@@ -80,7 +92,7 @@ public final class ShopMenu extends Menu {
             return;
         }
         if (!game.state().active() && game.state() != fr.chiasse.bedwars.model.GameState.STARTING) {
-            player.sendMessage(Text.c("&cTu ne peux pas acheter maintenant."));
+            player.sendMessage(tr(player, "gui.shop.cannot-buy"));
             return;
         }
         if (entry.action().equals("upgrades")) {
@@ -95,16 +107,17 @@ public final class ShopMenu extends Menu {
         int owned = count(player, currency);
         if (owned < entry.price()) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 1f);
-            player.sendMessage(Text.c("&cIl te manque &f" + (entry.price() - owned) + " " + entry.currency().display()
-                    + "&c pour cet achat."));
+            player.sendMessage(tr(player, "gui.shop.missing",
+                    "amount", entry.price() - owned,
+                    "currency", tr(player, entry.currency().nameKey())));
             return;
         }
         if (!game.canPurchase(player)) {
-            player.sendMessage(Text.c("&cAchat bloqué : action trop rapide."));
+            player.sendMessage(tr(player, "gui.shop.too-fast"));
             return;
         }
         if (!remove(player, currency, entry.price())) {
-            player.sendMessage(Text.c("&cAchat annulé : ressources insuffisantes."));
+            player.sendMessage(tr(player, "gui.shop.cancelled"));
             return;
         }
         give(player, gp, entry);
@@ -122,7 +135,7 @@ public final class ShopMenu extends Menu {
                 ItemMeta meta = stick.getItemMeta();
                 if (meta != null) {
                     meta.addEnchant(Enchantment.KNOCKBACK, 1, true);
-                    meta.displayName(Text.c("&6Bâton repousseur"));
+                    meta.displayName(Text.c(tr(player, "gui.shop.item.knockback-stick")));
                     stick.setItemMeta(meta);
                 }
                 Items.giveOrDrop(player, stick);
@@ -215,15 +228,15 @@ public final class ShopMenu extends Menu {
             switch (effect) {
                 case "speed" -> {
                     potionMeta.addCustomEffect(new PotionEffect(PotionEffectType.SPEED, 900, 1), true);
-                    potionMeta.displayName(Text.c("&bPotion de vitesse"));
+                    potionMeta.displayName(Text.c(tr(player, "gui.shop.item.potion-speed")));
                 }
                 case "jump" -> {
                     potionMeta.addCustomEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 900, 2), true);
-                    potionMeta.displayName(Text.c("&aPotion de saut"));
+                    potionMeta.displayName(Text.c(tr(player, "gui.shop.item.potion-jump")));
                 }
                 default -> {
                     potionMeta.addCustomEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 600, 0), true);
-                    potionMeta.displayName(Text.c("&7Potion d'invisibilité"));
+                    potionMeta.displayName(Text.c(tr(player, "gui.shop.item.potion-invisibility")));
                 }
             }
             potion.setItemMeta(potionMeta);

@@ -30,30 +30,39 @@ public final class GeneratorTypeMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.generator-type.title");
+    }
+
+    @Override
     public void build(Player viewer) {
-        String where = location == null ? "position inconnue"
+        String where = location == null
+                ? tr(viewer, "gui.admin.generator-type.unknown-position")
                 : location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
-        set(4, Items.make(org.bukkit.Material.PAPER, "&ePosition : &f" + where,
-                "&7Equipe : " + (team == null ? "&7centre" : team.colored()),
-                "&7Choisis la ressource produite."));
+        set(4, Items.make(org.bukkit.Material.PAPER,
+                tr(viewer, "gui.admin.generator-type.header", "where", where),
+                tr(viewer, "gui.common.team", "team",
+                        team == null ? tr(viewer, "gui.admin.generators.center") : team.colored()),
+                tr(viewer, "gui.admin.generator-type.lore.hint")));
 
-        set(10, button(GeneratorType.IRON), (player, click) -> add(player, GeneratorType.IRON));
-        set(12, button(GeneratorType.GOLD), (player, click) -> add(player, GeneratorType.GOLD));
-        set(14, button(GeneratorType.DIAMOND), (player, click) -> add(player, GeneratorType.DIAMOND));
-        set(16, button(GeneratorType.EMERALD), (player, click) -> add(player, GeneratorType.EMERALD));
+        set(10, button(viewer, GeneratorType.IRON), (player, click) -> add(player, GeneratorType.IRON));
+        set(12, button(viewer, GeneratorType.GOLD), (player, click) -> add(player, GeneratorType.GOLD));
+        set(14, button(viewer, GeneratorType.DIAMOND), (player, click) -> add(player, GeneratorType.DIAMOND));
+        set(16, button(viewer, GeneratorType.EMERALD), (player, click) -> add(player, GeneratorType.EMERALD));
 
-        set(22, Items.make(org.bukkit.Material.ARROW, "&7Retour"), (player, click) ->
+        set(22, Items.make(org.bukkit.Material.ARROW, tr(viewer, "gui.common.back")), (player, click) ->
                 service.open(player, new MapEditorMenu(service, arena)));
         fillEmpty(org.bukkit.Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
-    private org.bukkit.inventory.ItemStack button(GeneratorType type) {
+    private org.bukkit.inventory.ItemStack button(Player viewer, GeneratorType type) {
         List<String> lore = new ArrayList<>();
-        lore.add("&7Ressource : " + type.colored());
-        lore.add("&7Intervalle de base : &f" + type.baseSeconds() + "s");
-        lore.add("&7Equipe : " + (team == null ? "&7centre" : team.colored()));
+        lore.add(tr(viewer, "gui.admin.generator-type.button.resource", "type", type.colored()));
+        lore.add(tr(viewer, "gui.admin.generator-type.button.interval", "seconds", type.baseSeconds()));
+        lore.add(tr(viewer, "gui.common.team", "team",
+                team == null ? tr(viewer, "gui.admin.generators.center") : team.colored()));
         lore.add("");
-        lore.add("&eClique pour ajouter ici");
+        lore.add(tr(viewer, "gui.admin.generator-type.button.click"));
         return Items.make(type.material(), "&f" + type.display(), lore);
     }
 

@@ -112,7 +112,8 @@ public final class PrivateGameService {
         pendingInvites.put(target.getUniqueId(), owner.getUniqueId());
         plugin.messages().send(owner, "private.invite-sent", "player", target.getName());
         plugin.messages().send(target, "private.invite-received", "player", owner.getName());
-        plugin.messages().sendRaw(target, "&e/private accept &7ou &e/private deny");
+        plugin.messages().sendRaw(target, plugin.messages().get(
+                plugin.messages().languageOf(target), "gui.private.invite-hint"));
     }
 
     public boolean accept(Player target) {
@@ -272,6 +273,7 @@ public final class PrivateGameService {
         map.put("private.preset-deleted", "&7Preset &f{name} &7supprimé.");
         map.put("private.preset-full", "&cNombre maximum de presets atteint.");
         map.put("private.preset-menu", "&8» &dMes presets");
+        map.put("private.disbanded", "&7Partie privée fermée.");
         return map;
     }
 }

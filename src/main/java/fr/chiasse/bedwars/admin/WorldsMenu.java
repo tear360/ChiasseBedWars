@@ -30,6 +30,11 @@ public final class WorldsMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.worlds.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         List<World> worlds = new ArrayList<>(Bukkit.getWorlds());
         int maxPage = Math.max(0, (worlds.size() - 1) / PER_PAGE);
@@ -39,19 +44,20 @@ public final class WorldsMenu extends Menu {
         for (int i = 0; i < PER_PAGE && start + i < worlds.size(); i++) {
             World world = worlds.get(start + i);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Joueurs : &f" + world.getPlayers().size());
-            lore.add("&7Environnement : &f" + world.getEnvironment());
-            lore.add("&7Difficulte : &f" + world.getDifficulty());
-            lore.add("&7PvP : " + (world.getPVP() ? "&aoui" : "&cnon"));
-            lore.add("&7Entites : &f" + world.getEntities().size());
+            lore.add(tr(viewer, "gui.common.players", "count", world.getPlayers().size()));
+            lore.add(tr(viewer, "gui.admin.worlds.lore.environment", "value", world.getEnvironment()));
+            lore.add(tr(viewer, "gui.admin.worlds.lore.difficulty", "value", world.getDifficulty()));
+            lore.add(tr(viewer, "gui.admin.worlds.lore.pvp", "value",
+                    world.getPVP() ? tr(viewer, "gui.common.yes") : tr(viewer, "gui.common.no")));
+            lore.add(tr(viewer, "gui.admin.worlds.lore.entities", "count", world.getEntities().size()));
             boolean temporary = isTemporary(world.getName());
             if (temporary) {
-                lore.add("&7Type : &6monde temporaire");
+                lore.add(tr(viewer, "gui.admin.worlds.lore.temporary"));
             }
             lore.add("");
-            lore.add("&eClique pour te teleporter");
+            lore.add(tr(viewer, "gui.admin.worlds.lore.click"));
             if (temporary && world.getPlayers().isEmpty()) {
-                lore.add("&cClic droit : supprimer le monde");
+                lore.add(tr(viewer, "gui.admin.worlds.lore.delete"));
             }
             set(i, Items.make(temporary ? Material.DIRT : Material.GRASS_BLOCK,
                             "&f" + world.getName(), lore),
@@ -66,21 +72,24 @@ public final class WorldsMenu extends Menu {
                     });
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage precedente"), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), (player, click) -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(49, Items.make(Material.ARROW, "&ePage suivante"), (player, click) -> {
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(47, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(48, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(51, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(47, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(48, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(51, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
@@ -106,7 +115,7 @@ public final class WorldsMenu extends Menu {
             }
             Arena target = arena;
             service.open(player, new ConfirmMenu(plugin,
-                    "Liberer le monde " + world.getName() + " et supprimer son dossier.",
+                    tr(player, "gui.admin.worlds.confirm", "world", world.getName()),
                     () -> {
                         try {
                             service.arenas().release(target);

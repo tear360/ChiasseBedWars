@@ -38,12 +38,16 @@ public final class SheepItems {
         List<String> lore = new ArrayList<>();
         lore.add("&7" + plugin.messages().get(lang, definition.type().messageKey() + ".desc"));
         lore.add("&8&m                        ");
-        lore.add("&fCapacite &8: &f" + plugin.messages().get(lang, definition.type().messageKey() + ".ability"));
-        lore.add("&fRayon &8: &b" + String.format(java.util.Locale.ROOT, "%.1f", definition.radius())
-                + " &8| &fDegats &8: &c" + String.format(java.util.Locale.ROOT, "%.1f", definition.damage()));
-        lore.add("&fRecharge &8: &e" + (definition.cooldownTicks() / 20) + "s"
-                + (definition.bowOnly() ? " &8(&7arc uniquement&8)" : ""));
-        lore.add("&fRarete &8: " + definition.rarity().colored());
+        lore.add(plugin.messages().get(lang, "gui.sheepwars.item.ability",
+                "value", plugin.messages().get(lang, definition.type().messageKey() + ".ability")));
+        lore.add(plugin.messages().get(lang, "gui.sheepwars.item.stats",
+                "radius", String.format(java.util.Locale.ROOT, "%.1f", definition.radius()),
+                "damage", String.format(java.util.Locale.ROOT, "%.1f", definition.damage())));
+        lore.add(plugin.messages().get(lang, "gui.sheepwars.item.cooldown",
+                "seconds", definition.cooldownTicks() / 20)
+                + (definition.bowOnly() ? plugin.messages().get(lang, "gui.sheepwars.item.cooldown-bow") : ""));
+        lore.add(plugin.messages().get(lang, "gui.sheepwars.item.rarity",
+                "value", definition.rarity().colored()));
         lore.add(" ");
         lore.add("&e" + plugin.messages().get(lang, definition.bowOnly() ? "sw.item.shoot" : "sw.item.throw"));
 

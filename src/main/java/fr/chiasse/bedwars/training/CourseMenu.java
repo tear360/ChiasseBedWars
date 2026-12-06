@@ -24,16 +24,28 @@ public final class CourseMenu extends Menu {
         this.type = type;
     }
 
+    private String courseKey() {
+        return TrainingMenu.courseKey(type);
+    }
+
+    @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.training.course.title",
+                "course", tr(viewer, "gui.training.course." + courseKey() + ".name"));
+    }
+
     @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
         Long personal = service.records(viewer.getUniqueId()).get(type.key());
 
-        set(4, Items.make(type.icon(), "&b&l" + type.display(),
-                List.of("&7" + type.description(), "",
-                        "&7Ton record : " + (personal == null ? "&8—"
+        set(4, Items.make(type.icon(),
+                "&b&l" + tr(viewer, "gui.training.course." + courseKey() + ".name"),
+                List.of("&7" + tr(viewer, "gui.training.course." + courseKey() + ".description"), "",
+                        tr(viewer, "gui.training.course.personal", "value", personal == null
+                                ? tr(viewer, "gui.training.none")
                                 : "&e" + CourseType.formatValue(type.key(), personal)),
-                        "&7Limite : &f" + type.durationSeconds() + "s")));
+                        tr(viewer, "gui.training.course.limit", "seconds", type.durationSeconds()))));
 
         List<Map.Entry<String, Long>> top = service.leaderboard(type.key(), 10);
         int slot = 19;
@@ -50,22 +62,24 @@ public final class CourseMenu extends Menu {
             };
             String prefix = rank == 1 ? "&6" : rank == 2 ? "&7" : rank == 3 ? "&c" : "&8";
             List<String> lore = new ArrayList<>();
-            lore.add("&7" + type.recordLabel() + " : &e"
-                    + CourseType.formatValue(type.key(), entry.getValue()));
+            lore.add(tr(viewer, "gui.training.personal-best",
+                    "label", tr(viewer, type.timeBased()
+                            ? "gui.training.record.best" : "gui.training.record.total"),
+                    "value", "&e" + CourseType.formatValue(type.key(), entry.getValue())));
             set(slot, Items.make(material, prefix + "#" + rank + " &f" + entry.getKey(), lore));
             slot++;
             rank++;
         }
         if (top.isEmpty()) {
-            set(22, Items.make(Material.PAPER, "&7Aucun record enregistré",
-                    List.of("&7Sois le premier à terminer ce parcours !")));
+            set(22, Items.make(Material.PAPER, tr(viewer, "gui.training.course.no-record.name"),
+                    trLore(viewer, "gui.training.course.no-record.lore")));
         }
 
-        set(48, Items.make(Material.LIME_DYE, "&a&lJouer",
-                        List.of("&7Lance ce parcours.")),
+        set(48, Items.make(Material.LIME_DYE, tr(viewer, "gui.training.play.name"),
+                        trLore(viewer, "gui.training.play.lore")),
                 player -> service.startSession(player, type.name()));
-        set(49, Items.make(Material.ARROW, "&7Retour"),
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
                 player -> plugin.menus().open(player, new TrainingMenu(plugin, service)));
-        set(50, Items.make(Material.BARRIER, "&cFermer"), p -> p.closeInventory());
+        set(50, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), p -> p.closeInventory());
     }
 }

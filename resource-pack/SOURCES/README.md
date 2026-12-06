@@ -9,6 +9,7 @@ distribué (`tools/build_resource_pack.py` ne prend que `pack.mcmeta`, `pack.png
 | Fichier | Rôle |
 |---|---|
 | `generate_assets.py` | Génère `pack.mcmeta`, `pack.png`, la définition d'item, les 10 modèles et les 20 textures |
+| `../../tools/generate_ui_assets.py` | Génère les 15 icônes UI, leurs modèles et les 14 définitions d'items |
 | `generate_sounds.py` | Synthétise les 11 sons Ogg avec ffmpeg et écrit `sounds.json` |
 | `preview_models.py` | Rendu isométrique de contrôle (`preview.png`) avec échantillonnage des UV |
 | `models/sw_<id>.json` | Copie éditable des modèles |
@@ -31,6 +32,7 @@ distribué (`tools/build_resource_pack.py` ne prend que `pack.mcmeta`, `pack.png
 7. Relancer le build :
 
 ```bash
+python tools/generate_ui_assets.py   # si les icônes UI changent
 python tools/build_resource_pack.py
 ```
 

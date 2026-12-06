@@ -107,6 +107,17 @@ def main():
                 continue
             messages[key] = value
 
+    # Conserve les cles presentes uniquement dans le fichier (interface, GUI,
+    # hologrammes) : elles ne viennent pas des appels registerDefaults.
+    if TARGET.is_file():
+        for line in TARGET.read_text(encoding="utf-8").splitlines():
+            if not line or line.lstrip().startswith("#"):
+                continue
+            key, separator, raw = line.partition(": ")
+            key = key.strip()
+            if separator and key and key not in messages:
+                messages[key] = raw.strip()
+
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# ChiasseBedWars - messages francais (langue de reference).",

@@ -13,6 +13,7 @@ import org.geysermc.mcprotocollib.protocol.MinecraftConstants;
 import org.geysermc.mcprotocollib.protocol.MinecraftProtocol;
 import org.geysermc.mcprotocollib.protocol.data.ProtocolState;
 import org.geysermc.mcprotocollib.protocol.data.game.PlayerListEntry;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.object.Direction;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.Hand;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ClickItemAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerActionType;
@@ -23,7 +24,12 @@ import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.Serverbound
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundPlayerInfoUpdatePacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundSystemChatPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundAddEntityPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundSetEntityDataPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerPositionPacket;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.metadata.EntityMetadata;
+import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponent;
+import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponents;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetContentPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundContainerSetSlotPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.inventory.ClientboundOpenScreenPacket;
@@ -39,7 +45,9 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.S
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.ServerboundContainerClosePacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.ServerboundAcceptTeleportationPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSetCarriedItemPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundUseItemOnPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundUseItemPacket;
+import org.cloudburstmc.math.vector.Vector3i;
 
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
@@ -197,6 +205,7 @@ public final class Bot {
                     case "wait" -> sleep(Long.parseLong(rest));
                     case "cmd", "command" -> command(rest);
                     case "use" -> use(rest);
+                    case "useblock" -> useBlock(rest);
                     case "click" -> click(Integer.parseInt(rest));
                     case "close" -> closeContainer();
                     case "mark" -> log("MARK", rest);
@@ -235,6 +244,21 @@ public final class Bot {
         }
         session.send(new ServerboundUseItemPacket(Hand.MAIN_HAND, sequence.incrementAndGet(), 0f, 0f));
         log("USE", "clic droit (item en main)");
+    }
+
+    private void useBlock(String rest) {
+        String[] parts = rest.split("\\s+");
+        if (parts.length < 3) {
+            throw new IllegalArgumentException("useblock <x> <y> <z> [face]");
+        }
+        int x = Integer.parseInt(parts[0]);
+        int y = Integer.parseInt(parts[1]);
+        int z = Integer.parseInt(parts[2]);
+        Direction face = parts.length > 3 ? Direction.valueOf(parts[3].toUpperCase()) : Direction.UP;
+        session.send(new ServerboundUseItemOnPacket(Vector3i.from(x, y, z), face,
+                Hand.MAIN_HAND, 0.5f, 0.5f, 0.5f, false, false, sequence.incrementAndGet()));
+        log("USEBLOCK", x + " " + y + " " + z + " face=" + face);
+        sleep(300);
     }
 
     private void click(int slot) {
@@ -353,6 +377,31 @@ public final class Bot {
                     }
                 }
                 log("CONTENT", "container=" + containerId + " slots=" + slots.toString().trim());
+                StringBuilder names = new StringBuilder();
+                for (int i = 0; i < items.length; i++) {
+                    String label = itemLabel(items[i]);
+                    if (label != null) {
+                        names.append(i).append('=').append(label).append(" | ");
+                    }
+                }
+                if (names.length() > 0) {
+                    log("ITEMNAMES", "container=" + containerId + " " + names.toString().trim());
+                    record("ITEMNAMES " + names.toString().trim());
+                }
+            } else if (packet instanceof ClientboundAddEntityPacket add) {
+                log("ENTITY", "id=" + add.getEntityId() + " type=" + add.getType()
+                        + " pos=" + Math.round(add.getX()) + "," + Math.round(add.getZ()));
+            } else if (packet instanceof ClientboundSetEntityDataPacket data) {
+                for (EntityMetadata<?, ?> meta : data.getMetadata()) {
+                    Object value = meta.getValue();
+                    if (value instanceof Component component) {
+                        String text = plain(component);
+                        if (!text.isBlank()) {
+                            log("ENTITYTEXT", "id=" + data.getEntityId() + " text=\"" + text + "\"");
+                            record("ENTITYTEXT " + text);
+                        }
+                    }
+                }
             } else if (packet instanceof ClientboundContainerSetSlotPacket slot) {
                 stateId = slot.getStateId();
             } else if (packet instanceof ClientboundKeepAlivePacket keepAlive) {
@@ -392,6 +441,35 @@ public final class Bot {
                 }
             }
         }
+    }
+
+    /** Nom affiché d'un item d'inventaire (custom_name puis item_name). */
+    private static String itemLabel(ItemStack stack) {
+        if (stack == null) {
+            return null;
+        }
+        DataComponents components = stack.getDataComponentsPatch();
+        if (components == null) {
+            return null;
+        }
+        String fallback = null;
+        for (Map.Entry<org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponentType<?>,
+                DataComponent<?, ?>> entry : components.getDataComponents().entrySet()) {
+            String key = entry.getKey().getKey().asString();
+            if (!key.endsWith(":custom_name") && !key.endsWith(":item_name")) {
+                continue;
+            }
+            Object value = entry.getValue().getValue();
+            if (!(value instanceof Component component)) {
+                continue;
+            }
+            String text = plain(component);
+            if (key.endsWith(":custom_name")) {
+                return text;
+            }
+            fallback = text;
+        }
+        return fallback;
     }
 
     private static String plain(Component component) {

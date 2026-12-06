@@ -281,6 +281,7 @@ public final class BugServiceImpl implements BugService {
         }
         BugReport.Status previous = report.statusEnum();
         if (previous == status) {
+            regenerateAcceptedFile();
             return true;
         }
         report.setStatus(status);
@@ -297,6 +298,7 @@ public final class BugServiceImpl implements BugService {
         if (author != null && author.isOnline()) {
             String key = switch (status) {
                 case ACCEPTED -> "bugs.notify-accepted";
+                case RESOLVED -> "bugs.notify-resolved";
                 case REJECTED -> "bugs.notify-rejected";
                 default -> "bugs.notify-open";
             };

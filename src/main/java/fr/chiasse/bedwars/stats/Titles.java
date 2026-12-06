@@ -58,6 +58,12 @@ public final class Titles {
         }
     }
 
+    /** Clé de traduction du titre, stable même si le nom change de langue. */
+    public static String key(String name) {
+        Title title = byName(name);
+        return title == null ? null : "gui.stats.title-name." + title.level();
+    }
+
     public static String display(String name) {
         Title title = byName(name);
         if (title == null) {

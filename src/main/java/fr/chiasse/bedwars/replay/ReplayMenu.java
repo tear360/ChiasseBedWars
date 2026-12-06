@@ -31,19 +31,26 @@ public final class ReplayMenu extends Menu {
     private long pendingDeleteAt;
 
     public ReplayMenu(ReplayServiceImpl service, ChiasseBedWars plugin, String filter, int page) {
-        super(plugin, "&8Replays &7- &f" + label(filter), 6);
+        super(plugin, "&8Replays", 6);
         this.service = service;
         this.filter = filter == null ? "all" : filter;
         this.page = Math.max(0, page);
     }
 
-    public static String label(String filter) {
-        return switch (filter == null ? "all" : filter.toLowerCase()) {
-            case "wins" -> "Mes victoires";
-            case "losses" -> "Mes défaites";
-            case "favorites" -> "Favoris";
-            default -> "Mes dernières parties";
+    @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.replay.menu.title", "filter", label(viewer, filter));
+    }
+
+    public static String label(Player viewer, String filter) {
+        String key = switch (filter == null ? "all" : filter.toLowerCase()) {
+            case "wins" -> "gui.replay.filter.wins";
+            case "losses" -> "gui.replay.filter.losses";
+            case "favorites" -> "gui.replay.filter.favorites";
+            default -> "gui.replay.filter.all";
         };
+        ChiasseBedWars plugin = ChiasseBedWars.get();
+        return plugin.messages().get(plugin.messages().languageOf(viewer), key);
     }
 
     @Override
@@ -57,37 +64,36 @@ public final class ReplayMenu extends Menu {
         for (int i = 0; i < PER_PAGE && start + i < all.size(); i++) {
             ReplayMeta meta = all.get(start + i);
             boolean favorite = service.isFavorite(uuid, meta.id);
-            ItemStack item = Items.make(icon(meta), "&b" + mapName(meta), lore(meta, favorite));
+            ItemStack item = Items.make(icon(meta), "&b" + mapName(viewer, meta), lore(viewer, meta, favorite));
             set(i, item, (player, click) -> handle(player, meta, click));
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage précédente",
-                "&7Page &f" + (page + 1) + "&7/&f" + (maxPage + 1)), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous"),
+                tr(viewer, "gui.common.page", "page", page + 1, "pages", maxPage + 1)), (player, click) -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(48, Items.make(Material.HOPPER, "&dFiltre",
-                "&7Actuel : &f" + label(filter),
-                "&7Clique pour changer de filtre"), player -> {
+        set(48, Items.make(Material.HOPPER, tr(viewer, "gui.replay.button.filter.name"),
+                trLore(viewer, "gui.replay.button.filter.lore", "filter", label(viewer, filter))), player -> {
             filter = nextFilter(filter);
             page = 0;
             new ReplayMenu(service, plugin, filter, 0).open(player);
         });
-        set(49, Items.make(Material.COMPASS, "&bRafraîchir",
-                "&7Recharge la liste des replays"), p -> refresh(p));
-        set(50, Items.make(Material.BOOK, "&fTotal",
-                "&7Replays affichés : &f" + all.size(),
-                "&7Taille du stockage : &f" + (totalSize() / 1024) + " Ko"));
-        set(51, Items.make(Material.ARROW, "&ePage suivante",
-                "&7Page &f" + (page + 1) + "&7/&f" + (maxPage + 1)), (player, click) -> {
+        set(49, Items.make(Material.COMPASS, tr(viewer, "gui.replay.button.refresh.name"),
+                tr(viewer, "gui.replay.button.refresh.lore")), p -> refresh(p));
+        set(50, Items.make(Material.BOOK, tr(viewer, "gui.replay.button.total.name"),
+                trLore(viewer, "gui.replay.button.total.lore",
+                        "count", all.size(), "size", totalSize() / 1024)));
+        set(51, Items.make(Material.ARROW, tr(viewer, "gui.common.next"),
+                tr(viewer, "gui.common.page", "page", page + 1, "pages", maxPage + 1)), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(53, Items.make(Material.BARRIER, "&cFermer"), p -> p.closeInventory());
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), p -> p.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
@@ -134,22 +140,41 @@ public final class ReplayMenu extends Menu {
         return Material.MAP;
     }
 
-    private String mapName(ReplayMeta meta) {
+    private String mapName(Player viewer, ReplayMeta meta) {
         String theme;
         try {
-            theme = ThemeId.parse(meta.theme).display();
+            theme = themeName(viewer, meta.theme);
         } catch (Exception exception) {
-            theme = meta.theme == null ? "Map inconnue" : meta.theme;
+            theme = tr(viewer, "gui.replay.unknown-map");
         }
         return (meta.arena == null ? theme : meta.arena) + " &8- &7" + theme;
     }
 
-    private List<String> lore(ReplayMeta meta, boolean favorite) {
+    /** Nom du theme traduit s'il existe, sinon libelle d'origine. */
+    private String themeName(Player viewer, String rawTheme) {
+        if (rawTheme == null) {
+            return tr(viewer, "gui.replay.unknown-map");
+        }
+        ThemeId theme;
+        try {
+            theme = ThemeId.parse(rawTheme);
+        } catch (Exception exception) {
+            return rawTheme;
+        }
+        String key = "gui.theme." + theme.key() + ".name";
+        if (plugin.messages().hasTranslation(plugin.messages().languageOf(viewer), key)) {
+            return plugin.messages().get(plugin.messages().languageOf(viewer), key);
+        }
+        return theme.display();
+    }
+
+    private List<String> lore(Player viewer, ReplayMeta meta, boolean favorite) {
         List<String> lore = new ArrayList<>();
-        lore.add("&7Date : &f" + TimeUtil.date(meta.endedAt));
-        lore.add("&7Durée : &f" + TimeUtil.duration(meta.durationSeconds()));
-        lore.add("&7Mode : &f" + modeName(meta.mode) + " &8(" + (meta.variant == null ? "NORMAL" : meta.variant) + ")");
-        lore.add("&7Joueurs : &f" + meta.playerCount);
+        lore.add(tr(viewer, "gui.replay.lore.date", "date", TimeUtil.date(meta.endedAt)));
+        lore.add(tr(viewer, "gui.common.duration", "duration", TimeUtil.duration(meta.durationSeconds())));
+        lore.add(tr(viewer, "gui.replay.lore.mode", "mode", modeName(viewer, meta.mode),
+                "variant", meta.variant == null ? "NORMAL" : meta.variant));
+        lore.add(tr(viewer, "gui.common.players", "count", meta.playerCount));
         if (!meta.playerNames.isEmpty()) {
             StringBuilder names = new StringBuilder();
             int limit = Math.min(6, meta.playerNames.size());
@@ -162,22 +187,25 @@ public final class ReplayMenu extends Menu {
             if (meta.playerNames.size() > limit) {
                 names.append("&7...");
             }
-            lore.add("&7Participants : &f" + names);
+            lore.add(tr(viewer, "gui.replay.lore.participants", "names", names));
         }
-        lore.add("&7Équipe gagnante : &f" + (meta.winnerTeam == null ? "aucune" : meta.winnerTeam));
-        lore.add("&7Évènements : &f" + meta.eventCount);
-        lore.add("&7Poids : &f" + (meta.sizeBytes / 1024) + " Ko");
-        lore.add(favorite ? "&d★ Favori" : "&7☆ Non favori");
+        lore.add(meta.winnerTeam == null
+                ? tr(viewer, "gui.replay.lore.winner-none")
+                : tr(viewer, "gui.replay.lore.winner", "team", meta.winnerTeam));
+        lore.add(tr(viewer, "gui.replay.lore.events", "count", meta.eventCount));
+        lore.add(tr(viewer, "gui.replay.lore.size", "size", meta.sizeBytes / 1024));
+        lore.add(favorite ? tr(viewer, "gui.replay.lore.favorite") : tr(viewer, "gui.replay.lore.not-favorite"));
         lore.add("");
-        lore.add("&eClic gauche &7: visionner");
-        lore.add("&eClic droit &7: " + (favorite ? "retirer des favoris" : "ajouter aux favoris"));
-        lore.add("&cMaj + clic gauche &7: supprimer");
+        lore.add(tr(viewer, "gui.replay.lore.left-click"));
+        lore.add(tr(viewer, favorite ? "gui.replay.lore.right-click-remove" : "gui.replay.lore.right-click-add"));
+        lore.add(tr(viewer, "gui.replay.lore.shift-click"));
         return lore;
     }
 
-    private String modeName(String mode) {
+    private String modeName(Player viewer, String mode) {
         try {
-            return GameModeType.parse(mode).display();
+            GameModeType type = GameModeType.parse(mode);
+            return tr(viewer, "gui.replay.mode." + type.key());
         } catch (Exception exception) {
             return mode == null ? "?" : mode;
         }

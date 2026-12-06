@@ -28,6 +28,11 @@ public final class ArenasMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.arenas.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         List<Arena> arenas = new ArrayList<>();
         try {
@@ -46,54 +51,63 @@ public final class ArenasMenu extends Menu {
         for (int i = 0; i < PER_PAGE && start + i < arenas.size(); i++) {
             Arena arena = arenas.get(start + i);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Theme : " + arena.themeId().colored());
-            lore.add("&7Mode : &f" + arena.gameMode().display());
-            lore.add("&7Monde : &f" + arena.world);
-            lore.add("&7Source : &f" + arena.source);
-            lore.add("&7Equipes : &f" + arena.teams.size() + " &7| Generateurs : &f" + arena.generators.size());
-            lore.add("&7Seed : &f" + arena.seed + " &7| Variante : &f" + arena.variant);
-            lore.add("&7Active : " + (arena.enabled ? "&aoui" : "&cnon"));
+            lore.add(tr(viewer, "gui.common.theme", "theme", arena.themeId().colored()));
+            lore.add(tr(viewer, "gui.common.mode", "mode", arena.gameMode().display()));
+            lore.add(tr(viewer, "gui.common.world", "world", arena.world));
+            lore.add(tr(viewer, "gui.admin.arenas.lore.source", "source", arena.source));
+            lore.add(tr(viewer, "gui.admin.arenas.lore.counts",
+                    "teams", arena.teams.size(), "generators", arena.generators.size()));
+            lore.add(tr(viewer, "gui.admin.arenas.lore.seed",
+                    "seed", arena.seed, "variant", arena.variant));
+            lore.add(tr(viewer, arena.enabled
+                    ? "gui.admin.arenas.lore.enabled" : "gui.admin.arenas.lore.disabled"));
             lore.add("");
-            lore.add("&eClique pour gerer cette arene");
+            lore.add(tr(viewer, "gui.admin.arenas.lore.click"));
             set(i, Items.make(arena.enabled ? Material.GRASS_BLOCK : Material.DIRT,
                     "&f" + arena.name, lore), (player, click) ->
                     service.open(player, new ArenaDetailMenu(service, arena)));
         }
 
         if (arenas.isEmpty()) {
-            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "&7Aucune arene",
-                    "&7Genere une map ou cree une arene vide."));
+            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+                    tr(viewer, "gui.admin.arenas.empty.name"),
+                    tr(viewer, "gui.admin.arenas.empty.lore")));
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage precedente"), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), (player, click) -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(49, Items.make(Material.ARROW, "&ePage suivante"), (player, click) -> {
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(48, Items.make(Material.EMERALD_BLOCK, "&aCreer une arene vide",
-                        "&7Cree un monde d'edition et une arene",
-                        "&7que tu pourras construire a la main.",
-                        "",
-                        "&eClique pour creer"),
+        set(48, Items.make(Material.EMERALD_BLOCK, tr(viewer, "gui.admin.arenas.create.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.arenas.create.lore.1"),
+                                tr(viewer, "gui.admin.arenas.create.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.arenas.create.click"))),
                 (player, click) -> {
                     player.closeInventory();
                     service.createArena(player);
                 });
-        set(50, Items.make(Material.MAP, "&bGenerer une map",
-                        "&7Generation procedurale par theme.",
-                        "",
-                        "&eClique pour choisir le theme"),
+        set(50, Items.make(Material.MAP, tr(viewer, "gui.admin.arenas.generate.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.arenas.generate.lore"),
+                                "",
+                                tr(viewer, "gui.admin.arenas.generate.click"))),
                 (player, click) -> service.open(player, new GenerateMapMenu(service, null, null)));
-        set(47, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(51, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(53, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(47, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(51, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 }

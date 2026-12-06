@@ -30,24 +30,36 @@ public final class TeamEditorMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.team-editor.title", "team", team.colored());
+    }
+
+    @Override
     public void build(Player viewer) {
         ArenaTeam arenaTeam = arena.team(team).orElse(null);
         List<String> lore = new ArrayList<>();
-        lore.add("&7Equipe : " + team.colored());
+        lore.add(tr(viewer, "gui.common.team", "team", team.colored()));
         if (arenaTeam == null) {
-            lore.add("&7Aucune configuration enregistree.");
+            lore.add(tr(viewer, "gui.admin.team-editor.lore.no-config"));
         } else {
-            lore.add("&7Spawn : " + (arenaTeam.spawn == null ? "&cnon defini"
-                    : "&f" + arenaTeam.spawn.blockX() + "," + arenaTeam.spawn.blockY() + "," + arenaTeam.spawn.blockZ()));
-            lore.add("&7Lit : " + (arenaTeam.bed == null ? "&cnon defini"
-                    : "&f" + arenaTeam.bed.blockX() + "," + arenaTeam.bed.blockY() + "," + arenaTeam.bed.blockZ()));
-            lore.add("&7Generateurs : &f" + arenaTeam.generators.size());
+            lore.add(tr(viewer, "gui.admin.team-editor.lore.spawn", "value",
+                    arenaTeam.spawn == null
+                            ? tr(viewer, "gui.admin.team-editor.spawn.none")
+                            : "&f" + arenaTeam.spawn.blockX() + "," + arenaTeam.spawn.blockY()
+                            + "," + arenaTeam.spawn.blockZ()));
+            lore.add(tr(viewer, "gui.admin.team-editor.lore.bed", "value",
+                    arenaTeam.bed == null
+                            ? tr(viewer, "gui.admin.team-editor.bed.none")
+                            : "&f" + arenaTeam.bed.blockX() + "," + arenaTeam.bed.blockY()
+                            + "," + arenaTeam.bed.blockZ()));
+            lore.add(tr(viewer, "gui.admin.team-editor.lore.generators",
+                    "count", arenaTeam.generators.size()));
         }
-        set(4, Items.make(team.wool(), team.colored() + " &7- configuration", lore));
+        set(4, Items.make(team.wool(), tr(viewer, "gui.admin.team-editor.header", "team", team.colored()), lore));
 
-        set(20, Items.make(Material.RED_BED, "&aSpawn de l'equipe (ici)",
-                        "&7Position ou les joueurs apparaissent.",
-                        "&eClique ici"),
+        set(20, Items.make(Material.RED_BED, tr(viewer, "gui.admin.team-editor.spawn.name"),
+                        tr(viewer, "gui.admin.team-editor.spawn.lore1"),
+                        tr(viewer, "gui.admin.team-editor.spawn.lore2")),
                 (player, click) -> {
                     try {
                         if (service.arenas() == null) {
@@ -63,9 +75,9 @@ public final class TeamEditorMenu extends Menu {
                     }
                 });
 
-        set(22, Items.make(Material.RED_BED, "&aLit de l'equipe (ici)",
-                        "&7Bloc de lit a proteger.",
-                        "&eClique ici"),
+        set(22, Items.make(Material.RED_BED, tr(viewer, "gui.admin.team-editor.bed.name"),
+                        tr(viewer, "gui.admin.team-editor.bed.lore1"),
+                        tr(viewer, "gui.admin.team-editor.bed.lore2")),
                 (player, click) -> {
                     try {
                         if (service.arenas() == null) {
@@ -81,18 +93,18 @@ public final class TeamEditorMenu extends Menu {
                     }
                 });
 
-        set(24, generatorButton(GeneratorType.IRON),
+        set(24, generatorButton(viewer, GeneratorType.IRON),
                 (player, click) -> addGenerator(player, GeneratorType.IRON));
-        set(26, generatorButton(GeneratorType.GOLD),
+        set(26, generatorButton(viewer, GeneratorType.GOLD),
                 (player, click) -> addGenerator(player, GeneratorType.GOLD));
-        set(28, generatorButton(GeneratorType.DIAMOND),
+        set(28, generatorButton(viewer, GeneratorType.DIAMOND),
                 (player, click) -> addGenerator(player, GeneratorType.DIAMOND));
-        set(30, generatorButton(GeneratorType.EMERALD),
+        set(30, generatorButton(viewer, GeneratorType.EMERALD),
                 (player, click) -> addGenerator(player, GeneratorType.EMERALD));
 
-        set(40, Items.make(Material.ENDER_PEARL, "&bSe teleporter au spawn",
-                        "&7Si un spawn est defini.",
-                        "&eClique"),
+        set(40, Items.make(Material.ENDER_PEARL, tr(viewer, "gui.admin.team-editor.teleport.name"),
+                        tr(viewer, "gui.admin.team-editor.teleport.lore1"),
+                        tr(viewer, "gui.admin.team-editor.teleport.lore2")),
                 (player, click) -> {
                     if (arenaTeam == null || arenaTeam.spawn == null) {
                         plugin.messages().send(player, "admin.editor.no-spawn");
@@ -107,9 +119,10 @@ public final class TeamEditorMenu extends Menu {
                     player.teleport(target);
                 });
 
-        set(45, Items.make(Material.ARROW, "&7Retour a l'editeur"), (player, click) ->
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.admin.team-editor.back")), (player, click) ->
                 service.open(player, new MapEditorMenu(service, arena)));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
@@ -128,13 +141,13 @@ public final class TeamEditorMenu extends Menu {
         }
     }
 
-    private org.bukkit.inventory.ItemStack generatorButton(GeneratorType type) {
+    private org.bukkit.inventory.ItemStack generatorButton(Player viewer, GeneratorType type) {
         List<String> lore = new ArrayList<>();
-        lore.add("&7Ajoute un generateur &f" + type.display());
-        lore.add("&7a ta position pour cette equipe.");
+        lore.add(tr(viewer, "gui.admin.team-editor.generator.lore1", "type", type.display()));
+        lore.add(tr(viewer, "gui.admin.team-editor.generator.lore2"));
         lore.add("");
-        lore.add("&eClique ici");
+        lore.add(tr(viewer, "gui.admin.team-editor.generator.click"));
         Material icon = type.material();
-        return Items.make(icon, type.colored() + " &7- generateur d'equipe", lore);
+        return Items.make(icon, tr(viewer, "gui.admin.team-editor.generator.name", "type", type.colored()), lore);
     }
 }

@@ -1,14 +1,15 @@
 # Chiasse Resource Pack
 
-Resource pack officiel de **ChiasseBedWars / SheepWars** : dix moutons en modèles 3D
-originaux, leurs textures et leurs sons d'impact.
+Resource pack officiel de **ChiasseGames / SheepWars** : dix moutons en modèles 3D
+originaux, leurs textures et leurs sons d'impact, plus **15 icônes colorées** pour les
+interfaces et les dialogs du lobby.
 
 | | |
 |---|---|
-| Version Minecraft | **1.21.4** (`pack_format` 46) |
-| Taille du ZIP | ~152 Ko (45 entrées) |
-| Modèles | 10 moutons, 12 à 20 cuboïdes chacun |
-| Textures | 20 PNG 64×64 (art original, générées par script) |
+| Version Minecraft | **1.21.4 à 26.2** (`pack_format` 46, `supported_formats` 46–999) |
+| Taille du ZIP | ~166 Ko (89 entrées) |
+| Modèles | 10 moutons, 12 à 20 cuboïdes chacun ; 15 icônes d'item |
+| Textures | 20 PNG 64×64 + 15 PNG 16×16 (art original, générées par script) |
 | Sons | 11 fichiers Ogg Vorbis |
 | Dépendance client | aucune (pack vanilla, pas de mod) |
 
@@ -51,6 +52,30 @@ n'existent plus depuis 1.21.4).
 | 1009 | `lightning` | Foudre | `chiasse:sw_lightning` | éclairs, étincelles |
 | 1010 | `teleporter` | Téléporteur | `chiasse:sw_teleporter` | cadre de portail, éclat |
 
+## Icônes d'interface
+
+Les icônes des menus et des dialogs utilisent le même principe, avec le matériau
+vanilla comme secours si le pack n'est pas installé. Les définitions sont dans
+`assets/minecraft/items/<material>.json` et les modèles dans `assets/chiasse/models/ui/`.
+
+| CMD | Icône | Matériau de base | Usage |
+|---:|---|---|---|
+| 2001 | `play` | boussole | Jouer / lancer une recherche |
+| 2002 | `bedwars` | lit rouge | Mode BedWars |
+| 2003 | `sheepwars` | laine blanche | Mode SheepWars |
+| 2004 | `stats` | papier | Statistiques |
+| 2005 | `cosmetics` | étoile du Nether | Cosmétiques |
+| 2006 | `social` | boule de slime | Social / amis |
+| 2007 | `daily` | émeraude | Récompense quotidienne |
+| 2008 | `server` | plume | Menu serveur |
+| 2009 | `training` | épée en diamant | Entraînement |
+| 2010 | `replays` | livre | Replays |
+| 2011 | `leaderboard` | bloc d'or | Classements |
+| 2012 | `close` | barrière | Fermer |
+| 2013 | `back` | flèche | Retour |
+| 2014 | `queue` | boussole | Files d'attente |
+| 2015 | `vote` | comparateur | Vote de map |
+
 ## Structure
 
 ```text
@@ -60,13 +85,17 @@ resource-pack/
 ├── assets/
 │   ├── minecraft/
 │   │   ├── items/sheep_spawn_egg.json # range_dispatch CMD 1001..1010
+│   │   ├── items/<material>.json      # icônes UI, CMD 2001..2015
 │   │   ├── sounds.json                # chiasse.sheep.* (11 événements)
 │   │   └── sounds/chiasse/sheep/*.ogg
 │   └── chiasse/
 │       ├── models/sw_<id>.json        # modèles 3D
-│       └── textures/item/sw_<id>.png  # textures (+ _detail.png)
+│       ├── models/ui/<icone>.json     # modèles d'items d'interface
+│       ├── textures/item/sw_<id>.png  # textures (+ _detail.png)
+│       └── textures/item/ui/<icone>.png # icônes 16×16
 └── SOURCES/                           # sources éditables (hors ZIP)
     ├── generate_assets.py             # modèles + textures + pack.meta
+    ├── ../../tools/generate_ui_assets.py # icônes et définitions UI
     ├── generate_sounds.py             # sons + sounds.json
     ├── preview_models.py              # rendu isométrique de contrôle
     ├── models/  textures/  sounds/
@@ -78,6 +107,7 @@ resource-pack/
 
 ```bash
 python resource-pack/SOURCES/generate_assets.py   # (re)génère modèles + textures
+python tools/generate_ui_assets.py                 # icônes et définitions d'items UI
 python resource-pack/SOURCES/generate_sounds.py   # (re)génère les sons
 python tools/build_resource_pack.py               # valide puis écrit dist/
 ```
@@ -85,9 +115,9 @@ python tools/build_resource_pack.py               # valide puis écrit dist/
 `tools/build_resource_pack.py` :
 
 - vérifie `pack.mcmeta` (`pack_format` 46), `pack.png`, la définition d'item, les 10 modèles,
-  les 20 textures, `sounds.json` et les 11 `.ogg` ;
+  les 20 textures, les 15 icônes UI, les 14 définitions d'items, `sounds.json` et les 11 `.ogg` ;
 - contrôle que chaque `uv` tient dans la texture référencée, que chaque face pointe vers une
-  texture déclarée et que chaque son existe ;
+  texture déclarée, que chaque icône a son modèle et que chaque son existe ;
 - écrit `dist/ChiasseResourcePack.zip` puis `dist/ChiasseResourcePack.sha1`.
 
 Le build échoue si un JSON est invalide ou si une référence est cassée.
@@ -121,8 +151,11 @@ refusent le pack.
 ## Limites connues
 
 - **Géométrie des entités vanilla impossible** : d'où `ItemDisplay` + hitbox serveur.
-- `pack_format` 46 = **1.21.4 uniquement** (`supported_formats` restreint). Un client
-  1.21.5+ affichera le pack comme incompatible.
+- `pack_format` 46 avec `supported_formats` 46–999 : le pack peut être chargé par les
+  clients 1.21.4 à 26.2 ; les modèles d'items utilisent le format 1.21.4+.
+- Les icônes UI sont des textures d'items 16×16, pas des backgrounds de conteneur :
+  Minecraft ne permet pas de remplacer uniquement le fond d'un coffre sans affecter
+  tous les coffres du jeu.
 - Les modèles sont des modèles d'items : pas d'os ni d'animations squelettiques. Les
   animations (vol, rotation, apparition) sont produites côté serveur par la transformation
   de l'`ItemDisplay`.
@@ -130,7 +163,7 @@ refusent le pack.
   fourni (un `en_us.json` de pack remplacerait tout le fichier vanilla). Fusionner
   `SOURCES/subtitles_fr.json` dans le pack de langue du serveur si besoin.
 - Le pack ne contient pas de police, de ciel ni de sons d'ambiance : uniquement les
-  moutons.
+  moutons et les icônes d'interface.
 
 ## Crédits
 

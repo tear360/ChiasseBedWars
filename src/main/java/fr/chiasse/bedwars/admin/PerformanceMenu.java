@@ -23,6 +23,11 @@ public final class PerformanceMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.performance.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         Map<String, Object> snapshot = service.metricsSnapshot();
         long uptime = asLong(snapshot.get("uptime"));
@@ -37,57 +42,71 @@ public final class PerformanceMenu extends Menu {
         List<String> tpsLore = new ArrayList<>();
         Object tpsObject = snapshot.get("tps");
         if (tpsObject instanceof List<?> tps) {
-            String[] labels = {"1 min", "5 min", "15 min"};
+            String[] labels = {
+                    tr(viewer, "gui.admin.performance.tps.1min"),
+                    tr(viewer, "gui.admin.performance.tps.5min"),
+                    tr(viewer, "gui.admin.performance.tps.15min")
+            };
             for (int i = 0; i < tps.size() && i < labels.length; i++) {
-                tpsLore.add("&7" + labels[i] + " : " + colorTps(asDouble(tps.get(i))));
+                tpsLore.add(tr(viewer, "gui.admin.performance.tps.line",
+                        "window", labels[i], "value", colorTps(asDouble(tps.get(i)))));
             }
         } else {
-            tpsLore.add("&7Indisponible");
+            tpsLore.add(tr(viewer, "gui.admin.performance.tps.unavailable"));
         }
         tpsLore.add("");
-        tpsLore.add("&7Uptime : &f" + formatUptime(uptime));
-        set(10, Items.make(Material.CLOCK, "&aTPS", tpsLore));
+        tpsLore.add(tr(viewer, "gui.admin.performance.tps.uptime", "time", formatUptime(viewer, uptime)));
+        set(10, Items.make(Material.CLOCK, tr(viewer, "gui.admin.performance.tps.name"), tpsLore));
 
         List<String> memoryLore = new ArrayList<>();
-        memoryLore.add("&7Utilisee : &f" + used + " Mo");
-        memoryLore.add("&7Allouee max : &f" + max + " Mo");
-        memoryLore.add("&7Libre JVM : &f" + asLong(snapshot.get("memory.free")) + " Mo");
+        memoryLore.add(tr(viewer, "gui.admin.performance.memory.used", "used", used));
+        memoryLore.add(tr(viewer, "gui.admin.performance.memory.max", "max", max));
+        memoryLore.add(tr(viewer, "gui.admin.performance.memory.free",
+                "free", asLong(snapshot.get("memory.free"))));
         memoryLore.add("");
-        memoryLore.add("&7Charge approximative : &f" + (max <= 0 ? "?" : Math.round(used * 100.0 / max) + "%"));
-        set(12, Items.make(Material.CHEST, "&bMemoire", memoryLore));
+        memoryLore.add(tr(viewer, "gui.admin.performance.memory.load",
+                "percent", max <= 0 ? "?" : String.valueOf(Math.round(used * 100.0 / max))));
+        set(12, Items.make(Material.CHEST, tr(viewer, "gui.admin.performance.memory.name"), memoryLore));
 
         List<String> worldLore = new ArrayList<>();
-        worldLore.add("&7Mondes charges : &f" + asLong(snapshot.get("worlds")));
-        worldLore.add("&7Arenes enregistrees : &f" + asLong(snapshot.get("arenas")));
-        worldLore.add("&7Parties actives : &f" + asLong(snapshot.get("games")));
-        worldLore.add("&7Joueurs connectes : &f" + asLong(snapshot.get("players")));
-        worldLore.add("&7En attente : &f" + asLong(snapshot.get("queue")));
-        set(14, Items.make(Material.GRASS_BLOCK, "&2Charges", worldLore));
+        worldLore.add(tr(viewer, "gui.admin.performance.load.worlds", "count", asLong(snapshot.get("worlds"))));
+        worldLore.add(tr(viewer, "gui.admin.performance.load.arenas", "count", asLong(snapshot.get("arenas"))));
+        worldLore.add(tr(viewer, "gui.admin.performance.load.games", "count", asLong(snapshot.get("games"))));
+        worldLore.add(tr(viewer, "gui.admin.performance.load.players", "count", asLong(snapshot.get("players"))));
+        worldLore.add(tr(viewer, "gui.admin.performance.load.queue", "count", asLong(snapshot.get("queue"))));
+        set(14, Items.make(Material.GRASS_BLOCK, tr(viewer, "gui.admin.performance.load.name"), worldLore));
 
         List<String> timeLore = new ArrayList<>();
-        timeLore.add("&7Generation de map moyenne : &f" + String.format("%.0f ms", mapgen));
-        timeLore.add("&7Maps mesurees : &f" + mapgenCount);
-        timeLore.add("&7Duree moyenne de partie : &f"
-                + (gameAvg <= 0 ? "-" : TimeUtil.duration(Math.round(gameAvg))));
-        timeLore.add("&7Parties mesurees : &f" + gameCount);
-        set(16, Items.make(Material.REPEATER, "&eTemps moyens", timeLore));
+        timeLore.add(tr(viewer, "gui.admin.performance.time.mapgen",
+                "ms", String.format("%.0f", mapgen)));
+        timeLore.add(tr(viewer, "gui.admin.performance.time.maps", "count", mapgenCount));
+        timeLore.add(tr(viewer, "gui.admin.performance.time.game", "duration",
+                gameAvg <= 0 ? "-" : TimeUtil.duration(Math.round(gameAvg))));
+        timeLore.add(tr(viewer, "gui.admin.performance.time.games", "count", gameCount));
+        set(16, Items.make(Material.REPEATER, tr(viewer, "gui.admin.performance.time.name"), timeLore));
 
         List<String> healthLore = new ArrayList<>();
-        healthLore.add("&7Erreurs totales : &f" + errors);
-        healthLore.add("&7Modules actifs : &a" + asLong(snapshot.get("modules.active"))
-                + " &7/ &f" + asLong(snapshot.get("modules.total")));
-        healthLore.add("&7Recuperation : &8" + snapshot.getOrDefault("recovery", "aucune"));
+        healthLore.add(tr(viewer, "gui.admin.performance.health.errors", "count", errors));
+        healthLore.add(tr(viewer, "gui.admin.performance.health.modules",
+                "active", asLong(snapshot.get("modules.active")),
+                "total", asLong(snapshot.get("modules.total"))));
+        healthLore.add(tr(viewer, "gui.admin.performance.health.recovery",
+                "state", snapshot.getOrDefault("recovery",
+                        tr(viewer, "gui.admin.performance.health.none"))));
         healthLore.add("");
-        healthLore.add("&7Ouvre les erreurs pour le detail.");
-        set(22, Items.make(Material.REDSTONE, "&cSante", healthLore));
+        healthLore.add(tr(viewer, "gui.admin.performance.health.hint"));
+        set(22, Items.make(Material.REDSTONE, tr(viewer, "gui.admin.performance.health.name"), healthLore));
 
-        set(31, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(39, Items.make(Material.BOOK, "&fRapport complet", "&7Affiche /bw status."),
+        set(31, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(39, Items.make(Material.BOOK, tr(viewer, "gui.admin.performance.report.name"),
+                tr(viewer, "gui.admin.performance.report.lore")),
                 (player, click) -> {
                     player.closeInventory();
                     service.sendStatus(player);
                 });
-        set(41, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(41, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
@@ -96,17 +115,19 @@ public final class PerformanceMenu extends Menu {
         return color + String.format("%.2f", tps);
     }
 
-    private static String formatUptime(long seconds) {
+    private String formatUptime(Player viewer, long seconds) {
         long days = seconds / 86400;
         long hours = (seconds % 86400) / 3600;
         long minutes = (seconds % 3600) / 60;
         if (days > 0) {
-            return days + "j " + hours + "h";
+            return tr(viewer, "gui.admin.performance.uptime.days",
+                    "days", days, "hours", hours);
         }
         if (hours > 0) {
-            return hours + "h " + minutes + "m";
+            return tr(viewer, "gui.admin.performance.uptime.hours",
+                    "hours", hours, "minutes", minutes);
         }
-        return minutes + "m";
+        return tr(viewer, "gui.admin.performance.uptime.minutes", "minutes", minutes);
     }
 
     private static long asLong(Object value) {

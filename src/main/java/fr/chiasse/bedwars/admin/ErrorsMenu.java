@@ -23,17 +23,22 @@ public final class ErrorsMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.errors.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         Map<String, Object> snapshot = service.metricsSnapshot();
         Object totalObject = snapshot.get("errors");
         long total = totalObject instanceof Number number ? number.longValue() : 0L;
 
-        set(4, Items.make(Material.BARRIER, "&cErreurs du plugin",
-                "&7Total depuis le demarrage : &f" + total,
-                "&7Les erreurs repetees declenchent",
-                "&7une alerte aux administrateurs.",
+        set(4, Items.make(Material.BARRIER, tr(viewer, "gui.admin.errors.header.name"),
+                tr(viewer, "gui.admin.errors.header.total", "count", total),
+                tr(viewer, "gui.admin.errors.header.hint1"),
+                tr(viewer, "gui.admin.errors.header.hint2"),
                 "",
-                "&7Journal : &flogs/events.jsonl"));
+                tr(viewer, "gui.admin.errors.header.log")));
 
         List<String> recent = new ArrayList<>();
         Object recentObject = snapshot.get("errors.recent");
@@ -44,8 +49,9 @@ public final class ErrorsMenu extends Menu {
         }
 
         if (recent.isEmpty()) {
-            set(22, Items.make(Material.LIME_STAINED_GLASS_PANE, "&aAucune erreur recente",
-                    "&7Tout va bien."));
+            set(22, Items.make(Material.LIME_STAINED_GLASS_PANE,
+                    tr(viewer, "gui.admin.errors.empty.name"),
+                    tr(viewer, "gui.admin.errors.empty.lore")));
         } else {
             int slot = 9;
             for (int i = 0; i < recent.size() && slot < 45; i++) {
@@ -55,19 +61,23 @@ public final class ErrorsMenu extends Menu {
                     lore.add("&7" + piece);
                 }
                 lore.add("");
-                lore.add("&8Erreur #" + (i + 1));
+                lore.add(tr(viewer, "gui.admin.errors.entry.number", "index", i + 1));
                 set(slot++, Items.make(Material.REDSTONE_TORCH, "&c" + shorten(line, 34), lore));
             }
         }
 
-        set(45, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(49, Items.make(Material.BOOK, "&fStatut complet", "&7Affiche /bw status dans le chat."),
+        set(45, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(49, Items.make(Material.BOOK, tr(viewer, "gui.admin.errors.status.name"),
+                tr(viewer, "gui.admin.errors.status.lore")),
                 (player, click) -> {
                     player.closeInventory();
                     service.sendStatus(player);
                 });
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(48, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(48, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 

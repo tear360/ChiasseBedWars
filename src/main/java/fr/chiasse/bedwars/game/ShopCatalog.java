@@ -37,13 +37,33 @@ public final class ShopCatalog {
         public String colored() {
             return color + display;
         }
+
+        /** Cle de traduction du nom de la monnaie. */
+        public String nameKey() {
+            return "gui.shop.currency." + name().toLowerCase(java.util.Locale.ROOT);
+        }
     }
 
     public record Entry(String id, String name, Material material, int amount, Currency currency,
                         int price, String action, String argument, List<String> lore) {
+
+        /** Cle de traduction du nom de l'article. */
+        public String nameKey() {
+            return "gui.shop.entry." + id + ".name";
+        }
+
+        /** Cle de traduction de la premiere ligne de description. */
+        public String loreKey() {
+            return "gui.shop.entry." + id + ".lore";
+        }
     }
 
     public record Category(String id, String name, Material icon, List<Entry> entries) {
+
+        /** Cle de traduction du nom de la categorie. */
+        public String nameKey() {
+            return "gui.shop.category." + id + ".name";
+        }
     }
 
     private static List<Category> categories;

@@ -28,6 +28,11 @@ public final class PrivateGamesMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.private.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         List<GameHandle> games = new ArrayList<>();
         try {
@@ -48,19 +53,20 @@ public final class PrivateGamesMenu extends Menu {
         for (int i = 0; i < PER_PAGE && start + i < games.size(); i++) {
             GameHandle game = games.get(start + i);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Etat : " + game.state().colored());
-            lore.add("&7Mode : &f" + game.mode().display());
-            lore.add("&7Joueurs : &f" + game.playerCount() + "&7/&f" + game.maxPlayers());
-            lore.add("&7Duree : &f" + TimeUtil.duration(Math.max(0,
-                    (System.currentTimeMillis() - game.startedAt()) / 1000)));
+            lore.add(tr(viewer, "gui.admin.private.lore.state", "state", game.state().colored()));
+            lore.add(tr(viewer, "gui.common.mode", "mode", game.mode().display()));
+            lore.add(tr(viewer, "gui.admin.private.lore.players",
+                    "current", game.playerCount(), "max", game.maxPlayers()));
+            lore.add(tr(viewer, "gui.common.duration", "duration", TimeUtil.duration(Math.max(0,
+                    (System.currentTimeMillis() - game.startedAt()) / 1000))));
             lore.add("");
-            lore.add("&eClic gauche : superviser");
-            lore.add("&cClic droit : arreter (confirmation)");
+            lore.add(tr(viewer, "gui.admin.private.lore.left-click"));
+            lore.add(tr(viewer, "gui.admin.private.lore.right-click"));
             set(i, Items.make(Material.IRON_DOOR, "&d" + game.arenaName(), lore),
                     (player, click) -> {
                         if (click.isRightClick()) {
                             service.open(player, new ConfirmMenu(plugin,
-                                    "Arreter la partie privee " + game.arenaName() + ".",
+                                    tr(player, "gui.admin.private.confirm", "arena", game.arenaName()),
                                     () -> {
                                         service.stopGame(player, game);
                                         service.open(player, new PrivateGamesMenu(service, page));
@@ -73,26 +79,30 @@ public final class PrivateGamesMenu extends Menu {
         }
 
         if (games.isEmpty()) {
-            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "&7Aucune partie privee active",
-                    "&7Les parties privees creees par les joueurs",
-                    "&7apparaitront ici."));
+            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+                    tr(viewer, "gui.admin.private.empty.name"),
+                    tr(viewer, "gui.admin.private.empty.lore1"),
+                    tr(viewer, "gui.admin.private.empty.lore2")));
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage precedente"), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), (player, click) -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(49, Items.make(Material.ARROW, "&ePage suivante"), (player, click) -> {
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(48, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(50, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(53, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(48, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(50, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 }

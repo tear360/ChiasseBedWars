@@ -12,7 +12,17 @@ public final class LobbyLayout {
 
     public static final int FLOOR_Y = 65;
     public static final int SPAWN_Y = 66;
-    public static final int ISLAND_RADIUS = 12;
+    public static final int ISLAND_RADIUS = 17;
+
+    /** Version de la disposition du lobby, utilisee pour migrer les anciens mondes. */
+    public static final int LAYOUT_VERSION = 2;
+
+    /** Emprise du chateau central (le cote nord est decale pour le parkour). */
+    public static final int CASTLE_MIN_X = -14;
+    public static final int CASTLE_MAX_X = 14;
+    public static final int CASTLE_MIN_Z = -15;
+    public static final int CASTLE_MAX_Z = 14;
+    public static final int CASTLE_PLATFORM_HALF = 17;
 
     public static final double SPAWN_X = 0.5;
     public static final double SPAWN_Z = 0.5;

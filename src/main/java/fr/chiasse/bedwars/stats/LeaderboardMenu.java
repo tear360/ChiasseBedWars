@@ -3,8 +3,8 @@ package fr.chiasse.bedwars.stats;
 import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.data.PlayerProfile;
 import fr.chiasse.bedwars.menu.Menu;
+import fr.chiasse.bedwars.model.RatedTier;
 import fr.chiasse.bedwars.util.Items;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -25,8 +25,13 @@ public final class LeaderboardMenu extends Menu {
     private int page;
 
     public LeaderboardMenu(ChiasseBedWars plugin, StatsServiceImpl stats) {
-        super(plugin, "&8» &6Classements &8· &eTop joueurs", 6);
+        super(plugin, "&8» &6Classements", 6);
         this.stats = stats;
+    }
+
+    @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.stats.leaderboard.title");
     }
 
     @Override
@@ -38,10 +43,12 @@ public final class LeaderboardMenu extends Menu {
             if (slot >= 9) {
                 break;
             }
+            String label = tr(viewer, "gui.stats.metric." + category);
             ItemStack icon = Items.make(iconFor(category),
-                    (category.equals(metric) ? "&a&l" : "&7") + stats.metricDisplay(category),
-                    "&7Classement par " + stats.metricDisplay(category).toLowerCase(),
-                    category.equals(metric) ? "&aSélectionné" : "&eClique pour afficher");
+                    (category.equals(metric) ? "&a&l" : "&7") + label,
+                    tr(viewer, "gui.stats.leaderboard.category-lore", "metric", label.toLowerCase()),
+                    category.equals(metric) ? tr(viewer, "gui.stats.leaderboard.selected")
+                            : tr(viewer, "gui.stats.leaderboard.click"));
             final String key = category;
             set(slot++, icon, player -> {
                 metric = key;
@@ -59,25 +66,29 @@ public final class LeaderboardMenu extends Menu {
             int rank = i + 1;
             String rankColor = rank == 1 ? "&6" : rank == 2 ? "&7" : rank == 3 ? "&c" : "&f";
             List<String> lore = new ArrayList<>();
-            lore.add("&7" + stats.metricDisplay(metric) + " : &e" + stats.formattedValue(profile, metric));
-            lore.add("&7Niveau : &f" + profile.level + " &8· &7Division : "
-                    + fr.chiasse.bedwars.model.RatedTier.of(profile.rated.rating).colored());
-            lore.add("&7Victoires : &a" + profile.stats.wins + " &8· &7Kills : &c" + profile.stats.kills);
+            lore.add(tr(viewer, "gui.stats.leaderboard.metric",
+                    "metric", tr(viewer, "gui.stats.metric." + metric),
+                    "value", stats.formattedValue(profile, metric)));
+            lore.add(tr(viewer, "gui.stats.leaderboard.level",
+                    "level", profile.level,
+                    "division", RatedTier.of(profile.rated.rating).colored()));
+            lore.add(tr(viewer, "gui.stats.leaderboard.record",
+                    "wins", profile.stats.wins, "kills", profile.stats.kills));
             ItemStack head = Items.head(parse(profile.uuid), rankColor + "#" + rank + " &f" + profile.nameOrUnknown(), lore);
             set(slotIndex++, head);
         }
         if (board.isEmpty()) {
-            set(22, Items.make(Material.GRAY_DYE, "&7Aucun joueur classé pour le moment."));
+            set(22, Items.make(Material.GRAY_DYE, tr(viewer, "gui.stats.leaderboard.empty")));
         }
 
-        set(45, Items.make(Material.ARROW, "&7Page précédente"), player -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), player -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(49, Items.make(Material.BARRIER, "&cFermer"), p -> p.closeInventory());
-        set(53, Items.make(Material.ARROW, "&7Page suivante"), player -> {
+        set(49, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), p -> p.closeInventory());
+        set(53, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), player -> {
             if ((page + 1) * PER_PAGE < board.size()) {
                 page++;
                 refresh(player);

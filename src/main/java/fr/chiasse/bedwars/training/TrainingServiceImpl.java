@@ -641,7 +641,7 @@ public final class TrainingServiceImpl implements TrainingService {
             entries.add(Map.entry(profile.nameOrUnknown(), value));
         }
         entries.sort(comparator);
-        int max = Math.max(1, Math.min(limit, entries.size()));
+        int max = Math.min(Math.max(0, limit), entries.size());
         return new ArrayList<>(entries.subList(0, max));
     }
 

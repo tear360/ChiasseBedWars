@@ -28,6 +28,11 @@ public final class ActiveGamesMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.active-games.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         List<GameHandle> games = new ArrayList<>();
         try {
@@ -45,42 +50,51 @@ public final class ActiveGamesMenu extends Menu {
         for (int i = 0; i < PER_PAGE && start + i < games.size(); i++) {
             GameHandle game = games.get(start + i);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Etat : " + game.state().colored());
-            lore.add("&7Mode : &f" + game.mode().display() + " &7| Variante : &f" + game.variant().display());
-            lore.add("&7Theme : " + game.theme().colored());
-            lore.add("&7Joueurs : &f" + game.playerCount() + "&7/&f" + game.maxPlayers()
-                    + " &7| Equipes vivantes : &f" + game.aliveTeams());
-            lore.add("&7Duree : &f" + TimeUtil.duration(Math.max(0,
-                    (System.currentTimeMillis() - game.startedAt()) / 1000)));
+            lore.add(tr(viewer, "gui.admin.active-games.lore.state", "state", game.state().colored()));
+            lore.add(tr(viewer, "gui.admin.active-games.lore.mode",
+                    "mode", game.mode().display(), "variant", game.variant().display()));
+            lore.add(tr(viewer, "gui.common.theme", "theme", game.theme().colored()));
+            lore.add(tr(viewer, "gui.admin.active-games.lore.players",
+                    "players", game.playerCount(), "max", game.maxPlayers(),
+                    "alive", game.aliveTeams()));
+            lore.add(tr(viewer, "gui.common.duration", "duration",
+                    TimeUtil.duration(Math.max(0,
+                            (System.currentTimeMillis() - game.startedAt()) / 1000))));
             lore.add("");
-            lore.add("&eClique pour superviser");
-            set(i, Items.make(game.mode().icon(),
-                            "&e" + game.arenaName() + " &8#" + shortId(game.id()), lore),
+            lore.add(tr(viewer, "gui.admin.active-games.lore.click"));
+            set(i, Items.make(game.mode().icon(), tr(viewer, "gui.admin.active-games.entry",
+                            "arena", game.arenaName(), "id", shortId(game.id())), lore),
                     (player, click) -> service.open(player, new GameDetailMenu(service, game)));
         }
 
         if (games.isEmpty()) {
-            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "&7Aucune partie active",
-                    "&7Les parties apparaitront ici des qu'une",
-                    "&7file d'attente lancera une map."));
+            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+                    tr(viewer, "gui.admin.active-games.empty.name"),
+                    List.of(
+                            tr(viewer, "gui.admin.active-games.empty.lore.1"),
+                            tr(viewer, "gui.admin.active-games.empty.lore.2"))));
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage precedente",
-                "&7Page &f" + (page + 1) + "&7/&f" + (maxPage + 1)), (player, click) -> {
-            if (page > 0) {
-                page--;
-                refresh(player);
-            }
-        });
-        set(49, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(50, Items.make(Material.ARROW, "&ePage suivante"), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous"),
+                tr(viewer, "gui.common.page", "page", page + 1, "pages", maxPage + 1)),
+                (player, click) -> {
+                    if (page > 0) {
+                        page--;
+                        refresh(player);
+                    }
+                });
+        set(49, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(50, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(48, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(53, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(48, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 

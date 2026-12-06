@@ -2,6 +2,7 @@ package fr.chiasse.bedwars.lobby;
 
 import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.api.BwApi;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.model.GameModeType;
 import fr.chiasse.bedwars.model.GameSettings;
 import fr.chiasse.bedwars.model.GameVariant;
@@ -10,6 +11,8 @@ import fr.chiasse.bedwars.services.Services;
 import fr.chiasse.bedwars.util.Items;
 import fr.chiasse.bedwars.util.Text;
 import fr.chiasse.bedwars.util.TimeUtil;
+import fr.chiasse.bedwars.util.UiIcon;
+import fr.chiasse.bedwars.util.UiItems;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -17,6 +20,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -34,12 +38,17 @@ public final class QueueMenu extends LobbyMenu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.lobby.queue.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         drawFrame();
         BwApi api = Services.ready() ? Services.api() : null;
         if (api == null) {
-            set(22, Items.make(Material.BARRIER, "&cIndisponible"));
-            addClose(40);
+            set(22, UiItems.make(UiIcon.CLOSE, tr(viewer, "gui.lobby.queue.unavailable")));
+            addClose(40, viewer);
             return;
         }
         Map<GameModeType, Integer> counts = api.queues().counts();
@@ -50,16 +59,19 @@ public final class QueueMenu extends LobbyMenu {
             int min = Math.max(2, mode.teamSize() * 2);
             boolean inQueue = api.queues().inQueue(viewer.getUniqueId());
             List<String> lore = new ArrayList<>();
-            lore.add("&7Équipes : &f" + mode.teams() + " &7de &f" + mode.teamSize() + " joueur(s)");
-            lore.add("&7En attente : " + (waiting > 0 ? "&a" + waiting : "&c0") + " &8/ &7min. &e" + min);
+            lore.add(tr(viewer, "gui.lobby.queue.mode.teams",
+                    "teams", mode.teams(), "size", mode.teamSize()));
+            lore.add(tr(viewer, "gui.lobby.queue.mode.waiting",
+                    "waiting", waiting, "min", min));
             lore.add("");
             if (inQueue) {
-                lore.add("&eTu es déjà dans une file.");
-                lore.add("&7Clic pour la quitter.");
+                lore.add(tr(viewer, "gui.lobby.queue.mode.in-queue"));
+                lore.add(tr(viewer, "gui.lobby.queue.mode.leave"));
             } else {
-                lore.add("&aClic pour rejoindre la file.");
+                lore.add(tr(viewer, "gui.lobby.queue.mode.join"));
             }
-            ItemStack item = Items.make(mode.icon(), mode.colored() + " &f&l" + mode.display().toUpperCase(), lore);
+            ItemStack item = Items.make(mode.icon(), mode.colored() + " &f&l"
+                    + modeName(viewer, mode).toUpperCase(java.util.Locale.ROOT), lore);
             if (waiting >= min) {
                 Items.glow(item);
             }
@@ -81,42 +93,47 @@ public final class QueueMenu extends LobbyMenu {
         for (int i = 0; i < themes.size() && i < VOTE_SLOTS.length; i++) {
             ThemeId theme = themes.get(i);
             int count = votes.getOrDefault(theme, 0);
+            String themeId = theme.name().toLowerCase(Locale.ROOT);
             List<String> lore = new ArrayList<>();
-            lore.add("&7" + theme.description());
+            lore.add(tr(viewer, "gui.lobby.theme." + themeId + ".description"));
             lore.add("");
-            lore.add("&fVotes : &e" + count + " &8/ &7" + Math.max(1, voters));
-            lore.add("&7Clic pour voter pour ce thème.");
-            set(VOTE_SLOTS[i], Items.make(glass(theme), theme.colored() + " &f" + theme.display(), lore), player -> {
+            lore.add(tr(viewer, "gui.lobby.queue.vote.count", "votes", count, "voters", Math.max(1, voters)));
+            lore.add(tr(viewer, "gui.lobby.queue.vote.click"));
+            set(VOTE_SLOTS[i], Items.make(glass(theme),
+                    theme.colored() + " &f" + tr(viewer, "gui.lobby.theme." + themeId + ".name"), lore), player -> {
                 api.maps().vote(player.getUniqueId(), theme);
-                plugin.messages().sendRaw(player, "&eVote &8» &7Ton vote pour " + theme.colored() + " &7a été enregistré.");
+                Language language = plugin.messages().languageOf(player);
+                plugin.messages().sendRaw(player, plugin.messages().get(language,
+                        "gui.lobby.queue.vote.confirmed", "theme", theme.colored()));
                 refresh(player);
             });
         }
 
-        set(22, Items.make(Material.EMERALD, "&a&lLancer la recherche",
-                List.of("&7Clique sur un mode pour rejoindre",
-                        "&7sa file d'attente.",
-                        "",
-                        "&fTotal en attente : &e" + api.queues().totalWaiting())), player -> refresh(player));
+        set(22, UiItems.make(UiIcon.PLAY, tr(viewer, "gui.lobby.queue.play.name"),
+                trLore(viewer, "gui.lobby.queue.play.lore",
+                        "waiting", api.queues().totalWaiting())), player -> refresh(player));
 
-        set(24, Items.make(Material.COMPARATOR, "&b&lVotes de map",
-                List.of("&7Votants : &f" + voters,
-                        "&7Thème en tête : &f" + api.maps().winningTheme().map(ThemeId::colored).orElse("&7aucun"),
-                        "",
-                        "&7Les votes sont réinitialisés",
-                        "&7à chaque lancement de partie.")));
+        set(24, UiItems.make(UiIcon.VOTE, tr(viewer, "gui.lobby.queue.votes.name"),
+                trLore(viewer, "gui.lobby.queue.votes.lore",
+                        "voters", voters,
+                        "theme", api.maps().winningTheme()
+                                .map(theme -> tr(viewer, "gui.lobby.theme."
+                                        + theme.name().toLowerCase(Locale.ROOT) + ".name"))
+                                .orElse(tr(viewer, "gui.lobby.queue.votes.none")))));
 
-        set(40, Items.make(Material.BARRIER, "&cQuitter la file", List.of("&7Sort de la file d'attente.")),
-                player -> {
-                    if (api.queues().inQueue(player.getUniqueId())) {
-                        api.queues().leave(player);
-                        plugin.messages().send(player, "lobby.queue-left");
-                    } else {
-                        plugin.messages().sendRaw(player, "&7Tu n'es dans aucune file.");
-                    }
-                    refresh(player);
-                });
-        addClose(44);
+        set(40, UiItems.make(UiIcon.CLOSE, tr(viewer, "gui.lobby.queue.leave.name"),
+                trLore(viewer, "gui.lobby.queue.leave.lore")), player -> {
+            if (api.queues().inQueue(player.getUniqueId())) {
+                api.queues().leave(player);
+                plugin.messages().send(player, "lobby.queue-left");
+            } else {
+                plugin.messages().sendRaw(player,
+                        plugin.messages().get(plugin.messages().languageOf(player),
+                                "gui.lobby.queue.not-in-queue"));
+            }
+            refresh(player);
+        });
+        addClose(44, viewer);
 
         if (refreshTask == null) {
             refreshTask = plugin.tasks().timer(20, 20, () -> {

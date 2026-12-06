@@ -29,6 +29,11 @@ public final class GenerateMapMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.generate.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         ThemeId[] themes = ThemeId.values();
         for (int i = 0; i < themes.length && i < SLOTS.length; i++) {
@@ -37,7 +42,9 @@ public final class GenerateMapMenu extends Menu {
             List<String> lore = new ArrayList<>();
             lore.add("&7" + theme.description());
             lore.add("");
-            lore.add(active ? "&aTheme selectionne" : "&eClique pour selectionner");
+            lore.add(tr(viewer, active
+                    ? "gui.admin.generate.theme.selected"
+                    : "gui.common.click"));
             set(SLOTS[i], active
                             ? Items.glow(Items.make(Material.MAP, theme.colored(), lore))
                             : Items.make(Material.MAP, theme.colored(), lore),
@@ -47,11 +54,12 @@ public final class GenerateMapMenu extends Menu {
                     });
         }
 
-        set(33, Items.make(Material.IRON_SWORD, "&eMode : &f" + mode.display(),
-                        "&7Change le nombre d'equipes",
-                        "&7et la taille des equipes.",
+        set(33, Items.make(Material.IRON_SWORD,
+                        tr(viewer, "gui.admin.generate.mode.name", "mode", mode.display()),
+                        tr(viewer, "gui.admin.generate.mode.lore1"),
+                        tr(viewer, "gui.admin.generate.mode.lore2"),
                         "",
-                        "&eClique pour changer de mode"),
+                        tr(viewer, "gui.admin.generate.mode.click")),
                 (player, click) -> {
                     mode = switch (mode) {
                         case SOLO -> GameModeType.DUO;
@@ -63,15 +71,20 @@ public final class GenerateMapMenu extends Menu {
                 });
 
         List<String> generateLore = new ArrayList<>();
-        generateLore.add("&7Theme : " + (selected == null ? "&cnon choisi" : selected.colored()));
-        generateLore.add("&7Mode : &f" + mode.display());
+        generateLore.add(tr(viewer, "gui.common.theme", "theme",
+                selected == null
+                        ? tr(viewer, "gui.admin.generate.theme.none")
+                        : selected.colored()));
+        generateLore.add(tr(viewer, "gui.common.mode", "mode", mode.display()));
         generateLore.add("");
-        generateLore.add("&7La map est generee, validee puis");
-        generateLore.add("&7enregistree comme arene.");
+        generateLore.add(tr(viewer, "gui.admin.generate.summary.lore1"));
+        generateLore.add(tr(viewer, "gui.admin.generate.summary.lore2"));
         generateLore.add("");
-        generateLore.add(selected == null ? "&cChoisis un theme" : "&aClique pour generer");
+        generateLore.add(tr(viewer, selected == null
+                ? "gui.admin.generate.theme.choose"
+                : "gui.admin.generate.ready"));
         set(40, Items.make(selected == null ? Material.GRAY_CONCRETE : Material.EMERALD_BLOCK,
-                        "&aGenerer la map", generateLore),
+                        tr(viewer, "gui.admin.generate.name"), generateLore),
                 (player, click) -> {
                     if (selected == null) {
                         plugin.messages().send(player, "admin.theme-required");
@@ -80,8 +93,10 @@ public final class GenerateMapMenu extends Menu {
                     service.generateArena(player, selected, mode);
                 });
 
-        set(45, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 }

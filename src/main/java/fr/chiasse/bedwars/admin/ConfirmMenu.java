@@ -15,25 +15,50 @@ import java.util.List;
 public final class ConfirmMenu extends Menu {
 
     private final String description;
+    private final String descriptionKey;
+    private final Object[] descriptionPlaceholders;
     private final Runnable onConfirm;
     private final Runnable onCancel;
 
     public ConfirmMenu(ChiasseBedWars plugin, String description, Runnable onConfirm, Runnable onCancel) {
         super(plugin, "&8Confirmation", 3);
         this.description = description;
+        this.descriptionKey = null;
+        this.descriptionPlaceholders = null;
+        this.onConfirm = onConfirm;
+        this.onCancel = onCancel;
+    }
+
+    /**
+     * Confirmation dont la description est traduite dans la langue du spectateur.
+     */
+    public ConfirmMenu(ChiasseBedWars plugin, String descriptionKey, Object[] descriptionPlaceholders,
+                       Runnable onConfirm, Runnable onCancel) {
+        super(plugin, "&8Confirmation", 3);
+        this.description = null;
+        this.descriptionKey = descriptionKey;
+        this.descriptionPlaceholders = descriptionPlaceholders;
         this.onConfirm = onConfirm;
         this.onCancel = onCancel;
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.confirm.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         List<String> lore = new ArrayList<>();
-        lore.add("&7" + description);
+        lore.add(descriptionKey != null
+                ? tr(viewer, descriptionKey, descriptionPlaceholders)
+                : "&7" + description);
         lore.add("");
-        lore.add("&cCette action est irreversible.");
-        set(13, Items.make(Material.PAPER, "&eConfirmation demandee", lore));
+        lore.add(tr(viewer, "gui.admin.confirm.irreversible"));
+        set(13, Items.make(Material.PAPER, tr(viewer, "gui.admin.confirm.requested"), lore));
 
-        set(11, Items.make(Material.LIME_CONCRETE, "&aConfirmer", "&7Executer l'action."),
+        set(11, Items.make(Material.LIME_CONCRETE, tr(viewer, "gui.common.confirm"),
+                        tr(viewer, "gui.admin.confirm.confirm-lore")),
                 (player, click) -> {
                     player.closeInventory();
                     if (onConfirm != null) {
@@ -41,7 +66,8 @@ public final class ConfirmMenu extends Menu {
                     }
                 });
 
-        set(15, Items.make(Material.RED_CONCRETE, "&cAnnuler", "&7Retour sans rien changer."),
+        set(15, Items.make(Material.RED_CONCRETE, tr(viewer, "gui.common.cancel"),
+                        tr(viewer, "gui.admin.confirm.cancel-lore")),
                 (player, click) -> {
                     player.closeInventory();
                     if (onCancel != null) {

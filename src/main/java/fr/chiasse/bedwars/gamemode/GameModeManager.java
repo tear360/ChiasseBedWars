@@ -53,6 +53,9 @@ public final class GameModeManager {
         if (player == null) {
             return;
         }
+        if (new GameModeDialog(plugin).open(player)) {
+            return;
+        }
         try {
             new GameModeMenu(plugin).open(player);
         } catch (Throwable throwable) {

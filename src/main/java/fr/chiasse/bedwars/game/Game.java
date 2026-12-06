@@ -381,7 +381,7 @@ public final class Game implements GameHandle {
             task = null;
         }
         task = plugin.tasks().timer(0L, 20L, this::tick);
-        broadcast("&e&lLa partie démarre dans &f" + countdown + "&e&l secondes !");
+        broadcastKey("gui.game.start.countdown", "seconds", countdown);
     }
 
     private void ensureSpawnPlatforms() {
@@ -505,10 +505,11 @@ public final class Game implements GameHandle {
             }
             spawnPlayer(player, gp, true);
         }
-        broadcast("&a&lGO ! &7Détruisez les lits ennemis.");
+        broadcastKey("gui.game.start.go");
         playSoundAll(Sound.ENTITY_ENDER_DRAGON_GROWL, 0.7f, 1.2f);
         for (Player player : onlinePlayers()) {
-            player.sendTitle(Text.color("&a&lC'EST PARTI"), Text.color("&7Bonne chance !"), 10, 40, 10);
+            player.sendTitle(message(player, "gui.game.start.title"),
+                    message(player, "gui.game.start.subtitle"), 10, 40, 10);
         }
         Bukkit.getPluginManager().callEvent(new GameStartEvent(this));
         logReplay("game_start", mode.name() + ":" + arena.theme);
@@ -519,7 +520,7 @@ public final class Game implements GameHandle {
             countdown--;
             if (countdown == 30 || countdown == 20 || countdown == 15 || countdown == 10
                     || countdown == 5 || countdown == 3 || countdown == 2 || countdown == 1) {
-                broadcast("&eDépart dans &f" + countdown + "s");
+                broadcastKey("gui.game.countdown", "seconds", countdown);
                 playSoundAll(Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1f);
             }
             if (countdown <= 0) {
@@ -548,7 +549,7 @@ public final class Game implements GameHandle {
                 && now - startedAt > settings.deathmatchMinutes * 60_000L) {
             state = GameState.DEATHMATCH;
             events.enableSuddenDeath();
-            broadcast("&4&lLa mort subite commence !");
+            broadcastKey("gui.game.sudden-death");
         }
         if (settings.maxDurationMinutes > 0 && now - startedAt > settings.maxDurationMinutes * 60_000L) {
             endByScore("temps écoulé");
@@ -568,7 +569,8 @@ public final class Game implements GameHandle {
                 Player player = Bukkit.getPlayer(gp.uuid());
                 if (player != null) {
                     long seconds = Math.max(0, (gp.respawnAt() - now + 999) / 1000);
-                    player.sendActionBar(Text.c("&cRéapparition dans &f" + seconds + "s"));
+                    player.sendActionBar(Text.c(message(player, "gui.game.respawn.countdown",
+                            "seconds", seconds)));
                 }
                 continue;
             }
@@ -595,7 +597,8 @@ public final class Game implements GameHandle {
             giveKit(player, gp);
             gp.alive(true);
             gp.spectator(false);
-            player.sendTitle(Text.color("&a&lDE RETOUR"), Text.color("&7Protège ton lit !"), 5, 30, 10);
+            player.sendTitle(message(player, "gui.game.respawn.title"),
+                    message(player, "gui.game.respawn.subtitle"), 5, 30, 10);
         }
     }
 
@@ -610,7 +613,7 @@ public final class Game implements GameHandle {
                 gp.eliminated(true);
                 gp.spectator(true);
                 gp.disconnectedAt(0);
-                broadcast("&7" + gp.name() + " &7a été éliminé (déconnecté trop longtemps).");
+                broadcastKey("gui.game.abandoned", "player", gp.name());
                 checkEnd();
             }
         }
@@ -677,10 +680,12 @@ public final class Game implements GameHandle {
         if (player.getInventory().getItem(1) == null) {
             player.getInventory().setItem(1, new ItemStack(color.wool(), 16));
         }
-        player.getInventory().setItem(8, Items.make(Material.COMPASS, "&e&lBoutique",
-                "&7Clic droit pour ouvrir la boutique"));
-        player.getInventory().setItem(7, Items.make(Material.NETHER_STAR, "&b&lAméliorations d'équipe",
-                "&7Clic droit pour améliorer ton équipe"));
+        player.getInventory().setItem(8, Items.make(Material.COMPASS,
+                message(player, "gui.game.item.shop"),
+                message(player, "gui.game.item.shop-lore")));
+        player.getInventory().setItem(7, Items.make(Material.NETHER_STAR,
+                message(player, "gui.game.item.upgrades"),
+                message(player, "gui.game.item.upgrades-lore")));
         Upgrades.apply(player, teamOf(gp.uuid()));
     }
 
@@ -696,7 +701,7 @@ public final class Game implements GameHandle {
             if (location != null) {
                 player.teleport(location);
             }
-            player.sendMessage(Text.c("&7Tu rejoins la partie en spectateur."));
+            sendKey(player, "gui.game.spectator-join");
             return;
         }
         GamePlayer gp = new GamePlayer(uuid, player.getName());
@@ -709,7 +714,7 @@ public final class Game implements GameHandle {
         }
         player.getInventory().clear();
         if (state == GameState.WAITING || state == GameState.STARTING) {
-            player.sendMessage(Text.c("&aTu as rejoint la partie ! &7En attente de joueurs..."));
+            sendKey(player, "gui.game.joined");
         }
         scoreboard.apply(player);
         checkStartConditions();
@@ -724,7 +729,7 @@ public final class Game implements GameHandle {
             state = GameState.STARTING;
             countdown = Math.max(3, settings.startingCountdownSeconds);
             task = plugin.tasks().timer(0L, 20L, this::tick);
-            broadcast("&e&lAssez de joueurs ! Départ dans &f" + countdown + "s");
+            broadcastKey("gui.game.enough-players", "seconds", countdown);
         }
     }
 
@@ -766,7 +771,7 @@ public final class Game implements GameHandle {
             }
             gp.disconnectedAt(System.currentTimeMillis());
             gp.alive(false);
-            broadcast("&7" + gp.name() + " &7s'est déconnecté. Sa place est réservée 3 minutes.");
+            broadcastKey("gui.game.disconnected", "player", gp.name());
             return;
         }
         GameTeam team = teamOf(uuid);
@@ -815,7 +820,7 @@ public final class Game implements GameHandle {
         gp.disconnectedAt(0);
         gp.alive(!gp.spectator());
         combat.restore(player, gp);
-        broadcast("&a" + player.getName() + " &7s'est reconnecté.");
+        broadcastKey("gui.game.reconnected", "player", player.getName());
         return true;
     }
 
@@ -894,8 +899,10 @@ public final class Game implements GameHandle {
                 continue;
             }
             boolean won = gp.team() != null && gp.team() == winnerTeam;
-            player.sendTitle(won ? Text.color("&6&lVICTOIRE") : Text.color("&c&lDÉFAITE"),
-                    Text.color(won ? "&fTon équipe a gagné !" : "&7Une prochaine fois..."), 10, 70, 20);
+            player.sendTitle(
+                    message(player, won ? "gui.game.end.victory-title" : "gui.game.end.defeat-title"),
+                    message(player, won ? "gui.game.end.victory-subtitle" : "gui.game.end.defeat-subtitle"),
+                    10, 70, 20);
             player.playSound(player.getLocation(), won ? Sound.UI_TOAST_CHALLENGE_COMPLETE
                     : Sound.ENTITY_VILLAGER_NO, 1f, 1f);
             player.setInvulnerable(true);
@@ -1042,11 +1049,11 @@ public final class Game implements GameHandle {
             if (gp != null) {
                 gp.addBed();
             }
-            broadcast("&c&lLIT DÉTRUIT &7: " + team.colored() + " &7par &f" + breaker.getName());
+            broadcastKey("gui.game.bed.broadcast", "team", team.colored(), "player", breaker.getName());
             playSoundAll(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.2f);
             for (Player player : onlinePlayers()) {
-                player.sendTitle(Text.color(team.color().colorCode() + "&lLIT DÉTRUIT"),
-                        Text.color("&7" + team.colored() + " &7ne peut plus réapparaître"), 5, 40, 10);
+                player.sendTitle(message(player, "gui.game.bed.title"),
+                        message(player, "gui.game.bed.subtitle", "team", team.colored()), 5, 40, 10);
             }
             try {
                 Bukkit.getPluginManager().callEvent(new BedBreakEvent(this, breaker.getUniqueId(), team.color()));
@@ -1066,7 +1073,7 @@ public final class Game implements GameHandle {
         if (victim != null) {
             Player player = Bukkit.getPlayer(victim.uuid());
             if (player != null) {
-                player.sendMessage(Text.c("&c&lVotre lit a été détruit ! Plus de réapparition."));
+                sendKey(player, "gui.game.bed.own-destroyed");
             }
         }
     }
@@ -1093,7 +1100,7 @@ public final class Game implements GameHandle {
                 team.bedBlocks().clear();
             }
         }
-        broadcast("&c&l" + reason + " &7: tous les lits sont détruits !");
+        broadcastKey("gui.game.bed.all-destroyed");
         playSoundAll(Sound.ENTITY_ENDER_DRAGON_GROWL, 0.8f, 0.8f);
         logReplay("beds_destroyed", reason);
     }
@@ -1235,6 +1242,47 @@ public final class Game implements GameHandle {
     public void broadcast(String message) {
         for (Player player : onlinePlayers()) {
             player.sendMessage(Text.c("&8[&cBW&8] &r" + message));
+        }
+    }
+
+    /** Message traduit pour un joueur donne. */
+    public String message(Player player, String key, Object... placeholders) {
+        return plugin.messages().get(plugin.messages().languageOf(player), key, placeholders);
+    }
+
+    /** Envoie un message cle a un joueur, dans sa langue. */
+    public void sendKey(Player player, String key, Object... placeholders) {
+        if (player != null) {
+            player.sendMessage(Text.c("&8[&cBW&8] &r" + message(player, key, placeholders)));
+        }
+    }
+
+    /** Diffusion traduite : chaque destinataire recoit sa langue. */
+    public void broadcastKey(String key, Object... placeholders) {
+        for (Player player : onlinePlayers()) {
+            player.sendMessage(Text.c("&8[&cBW&8] &r" + message(player, key, placeholders)));
+        }
+    }
+
+    public void announceKey(String key, Sound sound, Object... placeholders) {
+        broadcastKey(key, placeholders);
+        playSoundAll(sound, 0.9f, 1f);
+    }
+
+    public void announceTeamKey(TeamColor color, String key, Sound sound, Object... placeholders) {
+        GameTeam team = teams.get(color);
+        if (team == null) {
+            return;
+        }
+        for (UUID member : team.members()) {
+            Player player = Bukkit.getPlayer(member);
+            if (player == null) {
+                continue;
+            }
+            player.sendMessage(Text.c("&8[&cBW&8] &r" + message(player, key, placeholders)));
+            if (sound != null) {
+                player.playSound(player.getLocation(), sound, 0.9f, 1f);
+            }
         }
     }
 
@@ -1585,9 +1633,9 @@ public final class Game implements GameHandle {
             direction.normalize();
             Vector perpendicular = new Vector(-direction.getZ(), 0, direction.getX());
             spawnNpc(team, spawn.clone().add(perpendicular.clone().multiply(2)), "shop",
-                    "&a&lBOUTIQUE");
+                    plugin.messages().get("gui.game.npc.shop"));
             spawnNpc(team, spawn.clone().add(perpendicular.clone().multiply(-2)), "upgrade",
-                    "&b&lAMÉLIORATIONS");
+                    plugin.messages().get("gui.game.npc.upgrade"));
         }
     }
 
@@ -1668,9 +1716,9 @@ public final class Game implements GameHandle {
                     org.bukkit.potion.PotionEffectType.WEAKNESS, 120, 0, true, true, true));
             player.addPotionEffect(new org.bukkit.potion.PotionEffect(
                     org.bukkit.potion.PotionEffectType.SLOWNESS, 80, 1, true, true, true));
-            player.sendActionBar(Text.c("&5Tu as déclenché un piège !"));
-            announceTeam(team.color(), "&5Piège déclenché par &f" + player.getName()
-                    + " &7! Il est affaibli.", Sound.BLOCK_TRIPWIRE_CLICK_ON);
+            player.sendActionBar(Text.c(message(player, "gui.game.trap.triggered")));
+            announceTeamKey(team.color(), "gui.game.trap.announce", Sound.BLOCK_TRIPWIRE_CLICK_ON,
+                    "player", player.getName());
             logReplay("trap", team.color().name());
             return;
         }

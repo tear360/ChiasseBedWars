@@ -1,6 +1,7 @@
 package fr.chiasse.bedwars.ending;
 
 import fr.chiasse.bedwars.ChiasseBedWars;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.model.GameSummary;
 import fr.chiasse.bedwars.model.PlayerResult;
 import fr.chiasse.bedwars.model.TeamColor;
@@ -54,23 +55,33 @@ public final class PodiumBuilder {
         buildStep(world, baseX + 5, baseY, baseZ, 2, Material.IRON_BLOCK, Material.SMOOTH_QUARTZ);
         buildStep(world, baseX + 10, baseY, baseZ, 1, Material.COPPER_BLOCK, Material.SMOOTH_QUARTZ);
 
-        String winnerName = winnerName(summary);
+        Language language = plugin.messages().defaultLanguage();
+        String winnerName = winnerName(language, summary);
         TeamColor winnerColor = TeamColor.parse(summary.winnerTeam);
         spawnHologram(world, new Location(world, baseX + 1.5, baseY + 4.2, baseZ + 1.5),
-                "&6&lPODIUM\n&e" + winnerName);
+                plugin.messages().get(language, "gui.ending.podium.first", "winner", winnerName));
         spawnHologram(world, new Location(world, baseX + 6.5, baseY + 3.2, baseZ + 1.5),
-                "&f&l2e\n&7" + winnerColor.colored());
+                plugin.messages().get(language, "gui.ending.podium.second", "team",
+                        winnerColor == null
+                                ? plugin.messages().get(language, "gui.ending.podium.none")
+                                : winnerColor.colored()));
         spawnHologram(world, new Location(world, baseX + 11.5, baseY + 2.2, baseZ + 1.5),
-                "&7&l3e\n&8Place d'honneur");
+                plugin.messages().get(language, "gui.ending.podium.third"));
 
         int index = 0;
         for (PodiumCategory category : categories) {
             PlayerResult best = category.best(summary);
-            String name = best == null ? "Aucun" : best.name;
+            String name = best == null || best.name == null
+                    ? plugin.messages().get(language, "gui.ending.podium.none")
+                    : best.name;
             int value = category.value(best);
             spawnHologram(world,
                     new Location(world, baseX + index * 4 + 1.5, baseY + 6.0, baseZ + 1.5),
-                    category.title() + "\n&e" + (name == null ? "—" : name) + "\n&7" + category.unit() + " : &f" + value);
+                    plugin.messages().get(language, "gui.ending.podium.category",
+                            "title", plugin.messages().get(language, category.titleKey()),
+                            "name", name,
+                            "unit", plugin.messages().get(language, category.unitKey()),
+                            "value", value));
             index++;
         }
         built = true;
@@ -110,11 +121,12 @@ public final class PodiumBuilder {
         }
     }
 
-    private String winnerName(GameSummary summary) {
+    private String winnerName(Language language, GameSummary summary) {
         if (summary.winnerTeam == null) {
-            return "Match nul";
+            return plugin.messages().get(language, "gui.ending.podium.draw");
         }
-        return TeamColor.parse(summary.winnerTeam).colored() + " &fremporte la partie";
+        return plugin.messages().get(language, "gui.ending.podium.winner",
+                "team", TeamColor.parse(summary.winnerTeam).colored());
     }
 
     /** Retire les hologrammes et restaure les blocs. */

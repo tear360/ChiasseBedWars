@@ -37,6 +37,13 @@ public final class GeneratorListMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return arenaFilter == null
+                ? tr(viewer, "gui.admin.generators.title")
+                : tr(viewer, "gui.admin.generators.title-filtered", "arena", arenaFilter);
+    }
+
+    @Override
     public void build(Player viewer) {
         List<Entry> entries = new ArrayList<>();
         try {
@@ -67,17 +74,20 @@ public final class GeneratorListMenu extends Menu {
             Entry entry = entries.get(start + i);
             GeneratorPoint generator = entry.generator();
             Location location = generator.toLocation(entry.arena().bukkitWorld());
-            String coords = location == null ? "monde indisponible"
+            String coords = location == null
+                    ? tr(viewer, "gui.admin.generators.unknown-world")
                     : location.getBlockX() + "," + location.getBlockY() + "," + location.getBlockZ();
             List<String> lore = new ArrayList<>();
-            lore.add("&7Arene : &f" + entry.arena().name);
-            lore.add("&7Equipe : " + (generator.isCenter() ? "&7centre"
-                    : TeamColor.parse(generator.team).colored()));
-            lore.add("&7Type : " + generator.type.colored());
-            lore.add("&7Tier : &f" + generator.tier);
-            lore.add("&7Position : &f" + coords);
+            lore.add(tr(viewer, "gui.common.arena", "arena", entry.arena().name));
+            lore.add(tr(viewer, "gui.common.team", "team",
+                    generator.isCenter()
+                            ? tr(viewer, "gui.admin.generators.center")
+                            : TeamColor.parse(generator.team).colored()));
+            lore.add(tr(viewer, "gui.admin.generators.lore.type", "type", generator.type.colored()));
+            lore.add(tr(viewer, "gui.admin.generators.lore.tier", "tier", generator.tier));
+            lore.add(tr(viewer, "gui.admin.generators.lore.position", "coords", coords));
             lore.add("");
-            lore.add("&eClique pour te teleporter");
+            lore.add(tr(viewer, "gui.admin.generators.lore.click"));
             set(i, Items.make(generator.type.material(),
                             "&f" + generator.type.display() + " &8- &7" + entry.arena().name, lore),
                     (player, click) -> {
@@ -94,25 +104,29 @@ public final class GeneratorListMenu extends Menu {
         }
 
         if (entries.isEmpty()) {
-            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "&7Aucun generateur",
-                    "&7Ajoute des generateurs via le map editor."));
+            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+                    tr(viewer, "gui.admin.generators.empty.name"),
+                    tr(viewer, "gui.admin.generators.empty.lore")));
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage precedente"), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), (player, click) -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(49, Items.make(Material.ARROW, "&ePage suivante"), (player, click) -> {
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(48, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(50, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(53, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(48, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(50, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 }

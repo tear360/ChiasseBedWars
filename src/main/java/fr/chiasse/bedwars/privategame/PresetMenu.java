@@ -27,6 +27,11 @@ public final class PresetMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "private.preset-menu");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.BLACK_STAINED_GLASS_PANE, " ");
         Map<String, GameSettings> presets = service.presets().list(viewer.getUniqueId());
@@ -36,15 +41,14 @@ public final class PresetMenu extends Menu {
                 break;
             }
             GameSettings settings = entry.getValue();
-            List<String> lore = new ArrayList<>();
-            lore.add("&7Équipes : &f" + settings.teamCount + " &7x &f" + settings.teamSize);
-            lore.add("&7Générateurs : &f" + settings.generatorMultiplier + "x");
-            lore.add("&7Réapparition : &f" + settings.respawnSeconds + "s");
-            lore.add("&7Événements : " + (settings.eventsEnabled ? "&aOui" : "&cNon"));
-            lore.add("&7Thème : " + fr.chiasse.bedwars.model.ThemeId.parse(settings.theme).colored());
-            lore.add("");
-            lore.add("&eClic gauche &7: charger");
-            lore.add("&cClic droit &7: supprimer");
+            List<String> lore = trLore(viewer, "gui.private.preset.lore",
+                    "teams", settings.teamCount,
+                    "size", settings.teamSize,
+                    "multiplier", settings.generatorMultiplier,
+                    "seconds", settings.respawnSeconds,
+                    "events", tr(viewer, settings.eventsEnabled ? "gui.common.yes" : "gui.common.no"),
+                    "theme", tr(viewer, "gui.theme."
+                            + fr.chiasse.bedwars.model.ThemeId.parse(settings.theme).key() + ".name"));
             set(slot, Items.make(Material.PAPER, "&f" + entry.getKey(), lore), (player, click) -> {
                 if (click.isRightClick()) {
                     if (service.presets().delete(player.getUniqueId(), entry.getKey())) {
@@ -74,13 +78,12 @@ public final class PresetMenu extends Menu {
             slot++;
         }
         if (presets.isEmpty()) {
-            set(22, Items.make(Material.PAPER, "&7Aucun preset",
-                    List.of("&7Configure la partie puis sauvegarde-la.")));
+            set(22, Items.make(Material.PAPER, tr(viewer, "gui.private.preset.empty.name"),
+                    trLore(viewer, "gui.private.preset.empty.lore")));
         }
 
-        set(49, Items.make(Material.EMERALD, "&aSauvegarder la configuration actuelle",
-                List.of("&7Crée un nouveau preset à partir",
-                        "&7des réglages actuels.")), player -> {
+        set(49, Items.make(Material.EMERALD, tr(viewer, "gui.private.preset.save.name"),
+                trLore(viewer, "gui.private.preset.save.lore")), player -> {
             String name = service.presets().nextName(player.getUniqueId());
             if (name == null) {
                 plugin.messages().send(player, "private.preset-full");
@@ -94,7 +97,7 @@ public final class PresetMenu extends Menu {
             refresh(player);
         });
 
-        set(45, Items.make(Material.ARROW, "&7Retour"),
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
                 player -> new PrivateGameMenu(plugin, service, session).open(player));
     }
 }

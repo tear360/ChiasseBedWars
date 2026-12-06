@@ -1,5 +1,5 @@
 name: ChiasseGames
-version: 2.0.2
+version: 2.1.0
 main: fr.chiasse.bedwars.ChiasseBedWars
 api-version: '26.2'
 authors: [Chiasse]
@@ -20,6 +20,10 @@ commands:
     description: Commandes du mode SheepWars.
     usage: /sw help
     aliases: [sheepwars]
+  bomberman:
+    description: Rejoindre ou quitter une partie Bomberman.
+    usage: /bomberman [menu|join|leave|start|status]
+    aliases: [bm, bomb]
   bugreport:
     description: Signaler un bug aux administrateurs.
     usage: /bugreport <description du bug>
@@ -104,6 +108,12 @@ permissions:
     default: true
   chiasse.bedwars.sheepwars.admin:
     description: Administration SheepWars (maps, moutons, statut).
+    default: op
+  chiasse.bedwars.bomberman.play:
+    description: Jouer a Bomberman.
+    default: true
+  chiasse.bedwars.bomberman.admin:
+    description: Administration Bomberman (lancement force, statut).
     default: op
   chiasse.bedwars.rank.vip:
     description: Rang VIP.

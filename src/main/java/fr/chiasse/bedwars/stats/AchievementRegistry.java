@@ -100,11 +100,15 @@ public final class AchievementRegistry {
         if (player == null) {
             return;
         }
+        fr.chiasse.bedwars.i18n.Language language = plugin.messages().languageOf(player);
         player.sendMessage(Text.c("&8&m--------------------------------"));
-        player.sendMessage(Text.c("&6&lSUCCÈS DÉBLOQUÉ &8» &f" + achievement.display));
-        player.sendMessage(Text.c("&7" + achievement.description));
+        player.sendMessage(Text.c(plugin.messages().get(language, "gui.stats.achievement.toast-title",
+                "name", plugin.messages().get(language, "gui.stats.achievement." + achievement.id + ".name"))));
+        player.sendMessage(Text.c("&7" + plugin.messages().get(language,
+                "gui.stats.achievement." + achievement.id + ".description")));
         if (achievement.xp > 0 || achievement.coins > 0) {
-            player.sendMessage(Text.c("&7Récompense : &b+" + achievement.xp + " XP &7et &6+" + achievement.coins + " pièces"));
+            player.sendMessage(Text.c(plugin.messages().get(language, "gui.stats.achievement.toast-reward",
+                    "xp", achievement.xp, "coins", achievement.coins)));
         }
         player.sendMessage(Text.c("&8&m--------------------------------"));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);

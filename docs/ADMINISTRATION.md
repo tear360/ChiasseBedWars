@@ -27,7 +27,7 @@ Inventaire d'administration avec accès à :
 | **Joueurs** | Joueurs connectés, téléportation, statistiques |
 | **Performance** | TPS, mémoire, entités, chunks, durée des ticks |
 | **Erreurs** | Erreurs récentes, alertes (`metrics.error-alert-threshold`) |
-| **Bugs** | Rapports ouverts/acceptés/refusés, détail, changement de statut |
+| **Bugs** | Rapports ouverts/acceptés/résolus/refusés, détail, changement de statut |
 | **Confirmations** | Toute action destructive passe par un menu de confirmation |
 
 La navigation se fait au clic ; les menus se rafraîchissent pour refléter l'état courant.
@@ -49,7 +49,7 @@ La navigation se fait au clic ; les menus se rafraîchissent pour refléter l'é
 /bw map save <nom> <arène>    # fige une arène en template réutilisable
 /bw map validate <arène>      # rapport détaillé de validation
 /bw map delete <nom>
-/bw bugs [open|accepted|rejected|export]
+/bw bugs [open|accepted|resolved|rejected|export]
 ```
 
 ---
@@ -113,19 +113,24 @@ est joint automatiquement. Validations : longueur, anti-spam, nombre de rapports
 ```text
 /bw bugs            # GUI des bugs ouverts
 /bw bugs accepted   # bugs acceptés
+/bw bugs resolved   # bugs résolus
 /bw bugs rejected   # bugs refusés
 /bw bugs export     # réécrit/rouvre le fichier texte
 ```
 
-Depuis le GUI : ouvrir un bug, lire le message et le contexte, **accepter**, **refuser**
-(avec note), revenir à la liste.
+Depuis le GUI : ouvrir un bug, lire le message et le contexte, **accepter**, **marquer
+comme résolu**, **refuser** (avec note), revenir à la liste.
+
+Un bug **résolu** reste conservé dans l'historique JSON, mais il est retiré du fichier
+texte des bugs acceptés.
 
 ### 4.3 Fichier texte des bugs acceptés
 
 Chemin : `plugins/ChiasseBedWars/bugs/bugs-accepted.txt`
 
-Il est réécrit à chaque acceptation/refus : il contient toujours l'ensemble des bugs
-acceptés, prêts à être transmis (FTP, panel, copier-coller). Format :
+Il est réécrit à chaque changement de statut : il contient toujours l'ensemble des bugs
+acceptés, prêts à être transmis (FTP, panel, copier-coller). Les bugs résolus et refusés
+n'y figurent pas. Format :
 
 ```text
 === Bug #bd425e7b — 05/12/2026 17:12 ===

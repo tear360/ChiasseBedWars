@@ -23,6 +23,11 @@ public final class QueuesMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.queues.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         int total = 0;
         int slot = 10;
@@ -31,23 +36,29 @@ public final class QueuesMenu extends Menu {
                 int count = safeSize(mode, variant);
                 total += count;
                 List<String> lore = new ArrayList<>();
-                lore.add("&7File : &f" + mode.display() + " &7/ " + variant.colored());
-                lore.add("&7Joueurs en attente : &f" + count);
-                lore.add("&7Taille d'equipe : &f" + mode.teamSize() + " &7| Equipes : &f" + mode.teams());
-                lore.add("&7Capacite : &f" + mode.maxPlayers());
+                lore.add(tr(viewer, "gui.admin.queues.lore.queue",
+                        "mode", mode.display(), "variant", variant.colored()));
+                lore.add(tr(viewer, "gui.admin.queues.lore.waiting", "count", count));
+                lore.add(tr(viewer, "gui.admin.queues.lore.team-size",
+                        "size", mode.teamSize(), "teams", mode.teams()));
+                lore.add(tr(viewer, "gui.admin.queues.lore.capacity", "count", mode.maxPlayers()));
                 set(slot++, Items.make(variant == GameVariant.RATED ? Material.GOLD_INGOT : mode.icon(),
                         "&e" + mode.display() + " &7- " + variant.display(), lore));
             }
         }
 
-        set(4, Items.make(Material.HOPPER, "&eFiles d'attente",
-                "&7Joueurs en attente au total : &f" + total,
-                "&7Parties actives : &f" + service.activeGames(),
-                "&7Joueurs connectes : &f" + org.bukkit.Bukkit.getOnlinePlayers().size()));
+        set(4, Items.make(Material.HOPPER, tr(viewer, "gui.admin.queues.header.title"),
+                tr(viewer, "gui.admin.queues.header.total", "count", total),
+                tr(viewer, "gui.admin.queues.header.games", "count", service.activeGames()),
+                tr(viewer, "gui.admin.queues.header.online",
+                        "count", org.bukkit.Bukkit.getOnlinePlayers().size())));
 
-        set(31, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(39, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
-        set(41, Items.make(Material.ARROW, "&7Retour"), (player, click) -> plugin.menus().back(player));
+        set(31, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(39, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
+        set(41, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
+                (player, click) -> plugin.menus().back(player));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 

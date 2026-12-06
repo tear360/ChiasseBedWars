@@ -10,6 +10,7 @@ public class BugReport {
     public enum Status {
         OPEN("Nouveau", "&e"),
         ACCEPTED("Accepté", "&a"),
+        RESOLVED("Résolu", "&b"),
         REJECTED("Refusé", "&c");
 
         private final String display;

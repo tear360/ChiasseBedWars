@@ -4,10 +4,11 @@ import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.api.BwApi;
 import fr.chiasse.bedwars.services.Services;
 import fr.chiasse.bedwars.util.Items;
+import fr.chiasse.bedwars.util.UiIcon;
+import fr.chiasse.bedwars.util.UiItems;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -23,45 +24,48 @@ public final class ServerMenu extends LobbyMenu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, privateMode ? "gui.lobby.server.private-title" : "gui.lobby.server.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         drawFrame();
-        set(4, Items.make(privateMode ? Material.PINK_BED : Material.NETHER_STAR,
-                privateMode ? "&d&lPARTIES PRIVÉES" : "&b&lCHIASSE GAMES",
-                privateMode
-                        ? List.of("&7Crée une partie sur mesure :",
-                        "&8• &7nombre d'équipes et de joueurs",
-                        "&8• &7vitesse des générateurs",
-                        "&8• &7règles de réapparition",
-                        "&8• &7événements et améliorations",
-                        "",
-                        "&e/bw private create &7pour commencer")
-                        : List.of("&7BedWars & SheepWars, maps",
-                        "&7générées à la volée.",
-                        "",
-                        "&fJoueurs : &a" + plugin.getServer().getOnlinePlayers().size(),
-                        "&fParties : &c" + (api() == null ? 0 : api().games().count()))));
+        set(4, privateMode
+                ? Items.make(Material.PINK_BED, tr(viewer, "gui.lobby.server.private.name"),
+                        trLore(viewer, "gui.lobby.server.private.lore"))
+                : UiItems.make(UiIcon.SERVER, tr(viewer, "gui.lobby.server.name"),
+                        trLore(viewer, "gui.lobby.server.lore",
+                                "players", plugin.getServer().getOnlinePlayers().size(),
+                                "games", api() == null ? 0 : api().games().count())));
 
-        set(11, Items.make(Material.COMPASS, "&e&lFiles d'attente",
-                List.of("&7Solo, Duo, Trio, Squad.")), player -> new QueueMenu(plugin).open(player));
-        set(13, Items.make(Material.NETHER_STAR, "&d&lCosmétiques",
-                List.of("&7Effets et animations.")), player -> withApi(player, api -> api.cosmetics().openMenu(player)));
-        set(15, Items.make(Material.PAPER, "&f&lStatistiques",
-                List.of("&7Tes performances.")), player -> withApi(player,
+        set(11, UiItems.make(UiIcon.QUEUE, tr(viewer, "gui.lobby.server.queues.name"),
+                trLore(viewer, "gui.lobby.server.queues.lore")),
+                player -> new QueueMenu(plugin).open(player));
+        set(13, UiItems.make(UiIcon.COSMETICS, tr(viewer, "gui.lobby.server.cosmetics.name"),
+                trLore(viewer, "gui.lobby.server.cosmetics.lore")),
+                player -> withApi(player, api -> api.cosmetics().openMenu(player)));
+        set(15, UiItems.make(UiIcon.STATS, tr(viewer, "gui.lobby.server.stats.name"),
+                trLore(viewer, "gui.lobby.server.stats.lore")), player -> withApi(player,
                 api -> api.stats().openMenu(player, api.profiles().get(player.getUniqueId(), player.getName()))));
-        set(20, Items.make(Material.PLAYER_HEAD, "&a&lAmis",
-                List.of("&7Liste et invitations.")), player -> withApi(player, api -> api.social().openMenu(player)));
-        set(22, Items.make(Material.DIAMOND_SWORD, "&b&lEntraînement",
-                List.of("&7Bridging, PvP, lits.")), player -> withApi(player, api -> api.training().openMenu(player)));
-        set(24, Items.make(Material.BOOK, "&9&lReplays",
-                List.of("&7Revoyez vos parties.")), player -> withApi(player, api -> api.replays().openMenu(player)));
-        set(29, Items.make(Material.GOLD_BLOCK, "&6&lClassements",
-                List.of("&7Top joueurs et divisions.")), player -> new LeaderboardMenu(plugin, 0).open(player));
-        set(31, Items.make(Material.WRITABLE_BOOK, "&e&lVote de map",
-                List.of("&7Choisis le thème de la prochaine", "&7génération.")), player -> new QueueMenu(plugin).open(player));
-        set(33, Items.make(Material.REDSTONE_TORCH, "&c&lSignaler un bug",
-                List.of("&7Utilise &f/bugreport <bug>",
-                        "&7pour prévenir l'équipe.")));
-        addClose(40);
+        set(20, Items.make(Material.PLAYER_HEAD, tr(viewer, "gui.lobby.server.friends.name"),
+                trLore(viewer, "gui.lobby.server.friends.lore")),
+                player -> withApi(player, api -> api.social().openMenu(player)));
+        set(22, UiItems.make(UiIcon.TRAINING, tr(viewer, "gui.lobby.server.training.name"),
+                trLore(viewer, "gui.lobby.server.training.lore")),
+                player -> withApi(player, api -> api.training().openMenu(player)));
+        set(24, UiItems.make(UiIcon.REPLAYS, tr(viewer, "gui.lobby.server.replays.name"),
+                trLore(viewer, "gui.lobby.server.replays.lore")),
+                player -> withApi(player, api -> api.replays().openMenu(player)));
+        set(29, UiItems.make(UiIcon.LEADERBOARD, tr(viewer, "gui.lobby.server.leaderboard.name"),
+                trLore(viewer, "gui.lobby.server.leaderboard.lore")),
+                player -> new LeaderboardMenu(plugin, 0).open(player));
+        set(31, UiItems.make(UiIcon.VOTE, tr(viewer, "gui.lobby.server.vote.name"),
+                trLore(viewer, "gui.lobby.server.vote.lore")),
+                player -> new QueueMenu(plugin).open(player));
+        set(33, Items.make(Material.REDSTONE_TORCH, tr(viewer, "gui.lobby.server.bug.name"),
+                trLore(viewer, "gui.lobby.server.bug.lore")));
+        addClose(40, viewer);
     }
 
     private BwApi api() {

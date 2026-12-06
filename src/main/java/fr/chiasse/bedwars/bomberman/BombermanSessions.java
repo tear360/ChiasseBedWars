@@ -1,0 +1,106 @@
+package fr.chiasse.bedwars.bomberman;
+
+import fr.chiasse.bedwars.ChiasseBedWars;
+import org.bukkit.Bukkit;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Registre des parties Bomberman (une arene, donc une partie a la fois).
+ */
+public final class BombermanSessions {
+
+    private final ChiasseBedWars plugin;
+    private final BombermanModule module;
+    private final BombermanArena arena;
+    private final BombermanConfig config;
+    private final Map<UUID, BombermanSession> byPlayer = new LinkedHashMap<>();
+    private BombermanSession active;
+
+    public BombermanSessions(ChiasseBedWars plugin, BombermanModule module,
+                             BombermanArena arena, BombermanConfig config) {
+        this.plugin = plugin;
+        this.module = module;
+        this.arena = arena;
+        this.config = config;
+    }
+
+    public BombermanSession start(Collection<UUID> candidates) {
+        if (active != null && active.state() != BombermanSession.State.STOPPED) {
+            return null;
+        }
+        List<UUID> valid = new ArrayList<>();
+        for (UUID uuid : candidates) {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null && player.isOnline() && byPlayer.get(uuid) == null) {
+                valid.add(uuid);
+            }
+            if (valid.size() >= config.maxPlayers()) {
+                break;
+            }
+        }
+        if (valid.size() < config.minPlayers()) {
+            return null;
+        }
+        BombermanSession session = new BombermanSession(plugin, module, arena, config, this);
+        active = session;
+        for (UUID uuid : valid) {
+            byPlayer.put(uuid, session);
+        }
+        session.start(valid);
+        if (session.state() == BombermanSession.State.STOPPED) {
+            active = null;
+            byPlayer.clear();
+        }
+        return session;
+    }
+
+    public BombermanSession byPlayer(UUID uuid) {
+        BombermanSession session = byPlayer.get(uuid);
+        if (session != null && session.state() == BombermanSession.State.STOPPED) {
+            byPlayer.remove(uuid);
+            return null;
+        }
+        return session;
+    }
+
+    public BombermanSession byWorld(World world) {
+        if (world == null || arena.world() == null) {
+            return null;
+        }
+        return world.getName().equals(arena.world().getName()) ? active : null;
+    }
+
+    public BombermanSession active() {
+        return active;
+    }
+
+    public int playing() {
+        return active == null ? 0 : active.aliveCount();
+    }
+
+    public void remove(BombermanSession session) {
+        if (session == null) {
+            return;
+        }
+        byPlayer.entrySet().removeIf(entry -> entry.getValue() == session);
+        if (active == session) {
+            active = null;
+        }
+    }
+
+    public void shutdown() {
+        if (active != null) {
+            active.stop("arret du serveur");
+        }
+        byPlayer.clear();
+        active = null;
+    }
+}

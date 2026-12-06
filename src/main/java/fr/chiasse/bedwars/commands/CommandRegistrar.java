@@ -29,6 +29,9 @@ public final class CommandRegistrar {
         if (plugin.sheepWars() != null) {
             bind(plugin, "sw", new fr.chiasse.bedwars.sheepwars.command.SwCommand(plugin, plugin.sheepWars()));
         }
+        if (plugin.bomberman() != null) {
+            bind(plugin, "bomberman", new fr.chiasse.bedwars.bomberman.BombermanCommand(plugin));
+        }
         if (plugin.auth() != null && plugin.auth().service() != null) {
             fr.chiasse.bedwars.auth.AuthCommand auth =
                     new fr.chiasse.bedwars.auth.AuthCommand(plugin, plugin.auth().service());

@@ -27,6 +27,11 @@ public final class UpgradeMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.shop.upgrades.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
         GameTeam team = game.team(teamColor);
@@ -40,21 +45,24 @@ public final class UpgradeMenu extends Menu {
             int next = level + 1;
             boolean maxed = level >= Math.min(maxTier, upgrade.maxLevel());
             List<String> lore = new ArrayList<>();
-            lore.add(upgrade.description());
+            lore.add(tr(viewer, upgrade.descriptionKey()));
             lore.add("");
-            lore.add("&7Niveau actuel: &f" + (level == 0 ? "Aucun" : Upgrades.roman(level)));
+            lore.add(tr(viewer, "gui.shop.upgrades.current",
+                    "level", level == 0 ? tr(viewer, "gui.shop.upgrades.none") : Upgrades.roman(level)));
             if (maxed) {
-                lore.add("&aNiveau maximum atteint");
+                lore.add(tr(viewer, "gui.shop.upgrades.maxed"));
             } else {
                 ShopCatalog.Currency currency = Upgrades.currency(upgrade, next);
                 int price = Upgrades.price(upgrade, next);
-                lore.add("&7Suivant: &f" + Upgrades.roman(next));
-                lore.add("&7Prix: " + currency.colored() + " x" + price);
+                lore.add(tr(viewer, "gui.shop.upgrades.next", "level", Upgrades.roman(next)));
+                lore.add(tr(viewer, "gui.shop.price",
+                        "currency", tr(viewer, currency.nameKey()), "price", price));
                 lore.add("");
-                lore.add("&eClique pour améliorer");
+                lore.add(tr(viewer, "gui.shop.upgrades.click"));
             }
             ItemStack icon = Items.make(upgrade.icon(),
-                    (maxed ? "&a" : "&b") + upgrade.name() + " &7" + (level == 0 ? "" : Upgrades.roman(level)),
+                    (maxed ? "&a" : "&b") + tr(viewer, upgrade.nameKey())
+                            + " &7" + (level == 0 ? "" : Upgrades.roman(level)),
                     lore);
             if (level > 0) {
                 Items.glow(icon);
@@ -65,7 +73,7 @@ public final class UpgradeMenu extends Menu {
                 break;
             }
         }
-        set(22, Items.make(Material.ARROW, "&7Retour à la boutique"),
+        set(22, Items.make(Material.ARROW, tr(viewer, "gui.shop.back")),
                 player -> new ShopMenu(game, ShopCatalog.category("blocks")).open(player));
     }
 
@@ -75,14 +83,15 @@ public final class UpgradeMenu extends Menu {
             return;
         }
         if (!game.plugin().config().module("gameplay") || !game.settings().upgradesEnabled) {
-            player.sendMessage(Text.c("&cLes améliorations sont désactivées dans cette partie."));
+            player.sendMessage(tr(player, "gui.shop.upgrades.disabled"));
             return;
         }
         ShopCatalog.Currency currency = Upgrades.currency(upgrade, nextLevel);
         int price = Upgrades.price(upgrade, nextLevel);
         if (ShopMenu.count(player, currency.material()) < price) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.7f, 1f);
-            player.sendMessage(Text.c("&cIl te manque des " + currency.display() + "."));
+            player.sendMessage(tr(player, "gui.shop.upgrades.missing",
+                    "currency", tr(player, currency.nameKey())));
             return;
         }
         if (!ShopMenu.remove(player, currency.material(), price)) {
@@ -94,13 +103,15 @@ public final class UpgradeMenu extends Menu {
                 Player online = org.bukkit.Bukkit.getPlayer(member.uuid());
                 if (online != null) {
                     Upgrades.apply(online, team);
-                    online.sendMessage(Text.c("&a&lAMÉLIORATION &7: " + upgrade.name()
-                            + " &f" + Upgrades.roman(nextLevel) + " &7pour votre équipe !"));
+                    online.sendMessage(tr(online, "gui.shop.upgrades.bought",
+                            "upgrade", tr(online, upgrade.nameKey()),
+                            "level", Upgrades.roman(nextLevel)));
                 }
             }
         }
-        game.announceTeam(team.color(), "&b" + upgrade.name() + " &f" + Upgrades.roman(nextLevel)
-                + " &7acheté !", Sound.ENTITY_PLAYER_LEVELUP);
+        game.announceTeam(team.color(), game.plugin().messages().get("gui.shop.upgrades.bought-team",
+                "upgrade", game.plugin().messages().get(upgrade.nameKey()),
+                "level", Upgrades.roman(nextLevel)), Sound.ENTITY_PLAYER_LEVELUP);
         game.logReplay("upgrade", upgrade.key() + ":" + nextLevel);
         refresh(player);
     }

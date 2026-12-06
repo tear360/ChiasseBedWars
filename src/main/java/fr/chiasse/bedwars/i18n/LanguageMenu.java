@@ -24,6 +24,11 @@ public final class LanguageMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "language.menu-title");
+    }
+
+    @Override
     public void build(Player viewer) {
         Language current = plugin.messages().languageOf(viewer);
         List<Language> languages = List.of(Language.values());
@@ -31,11 +36,11 @@ public final class LanguageMenu extends Menu {
             Language language = languages.get(index);
             List<String> lore = new ArrayList<>();
             if (language == current) {
-                lore.add(plugin.messages().get("language.current"));
+                lore.add(tr(viewer, "language.current"));
             } else {
-                lore.add(plugin.messages().get("language.click"));
+                lore.add(tr(viewer, "language.click"));
             }
-            lore.add(plugin.messages().get(language, "language.server-default",
+            lore.add(tr(viewer, "language.server-default",
                     "language", plugin.messages().defaultLanguage().display()));
             ItemStack item = Items.make(language.icon(),
                     (language == current ? "&a" : "&f") + language.display(), lore);

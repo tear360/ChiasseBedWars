@@ -15,10 +15,11 @@ public final class LobbyNpc {
     public String id;
     public String displayName;
     public String action;
-    public EntityType type = EntityType.VILLAGER;
+    public EntityType type = EntityType.MANNEQUIN;
     public Location location;
     public UUID entityId;
     public String headPlayer;
+    public String skin = "Steve";
     public List<String> description = new ArrayList<>();
 
     public LobbyNpc(String id, String displayName, String action, EntityType type, Location location) {
@@ -38,6 +39,13 @@ public final class LobbyNpc {
 
     public LobbyNpc describe(String... lines) {
         this.description = List.of(lines);
+        return this;
+    }
+
+    /** Skin de joueur utilise par le mannequin 3D. */
+    public LobbyNpc skin(String playerName) {
+        this.skin = playerName;
+        this.headPlayer = playerName;
         return this;
     }
 }

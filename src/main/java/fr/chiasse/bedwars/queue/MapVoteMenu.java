@@ -56,6 +56,11 @@ public final class MapVoteMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.vote.title");
+    }
+
+    @Override
     public void closed(Player player) {
         super.closed(player);
         cancelRefresh();
@@ -85,6 +90,10 @@ public final class MapVoteMenu extends Menu {
         }
     }
 
+    private String themeName(Player viewer, ThemeId theme) {
+        return tr(viewer, "gui.theme." + theme.key() + ".name");
+    }
+
     @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
@@ -101,33 +110,37 @@ public final class MapVoteMenu extends Menu {
             int count = votes.getOrDefault(theme, 0);
             double share = total <= 0 ? 0 : (double) count / total;
             List<String> lore = new ArrayList<>();
-            lore.add("&7" + theme.description());
+            lore.add("&7" + tr(viewer, "gui.theme." + theme.key() + ".description"));
             lore.add("");
-            lore.add("&7Votes : &f" + count + " &8(&f" + Math.round(share * 100) + "%&8)");
+            lore.add(tr(viewer, "gui.vote.votes", "count", count,
+                    "percent", Math.round(share * 100)));
             lore.add("&7" + Text.bar(share, 14, "&a", "&8") + "&r");
             lore.add("");
             if (winner.isPresent() && winner.get() == theme) {
-                lore.add("&6★ Thème en tête");
+                lore.add(tr(viewer, "gui.vote.leading"));
             }
-            lore.add("&eClique pour voter");
+            lore.add(tr(viewer, "gui.vote.click"));
             Material icon = ICONS.getOrDefault(theme, Material.GRASS_BLOCK);
-            set(SLOTS[index], Items.make(icon, theme.colored(), lore), (player, click) -> {
+            set(SLOTS[index], Items.make(icon, themeName(viewer, theme), lore), (player, click) -> {
                 MapService mapService = maps();
                 if (mapService == null) {
                     plugin.messages().send(player, "general.disabled");
                     return;
                 }
                 mapService.vote(player.getUniqueId(), theme);
-                plugin.messages().send(player, "vote.registered", "theme", theme.colored());
+                plugin.messages().send(player, "vote.registered", "theme", themeName(viewer, theme));
                 player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 0.7f, 1.5f);
                 refresh(player);
             });
         }
-        set(31, Items.make(Material.BOOK, "&fVotes : &e" + total + " &7joueur(s)",
-                List.of("&7Le thème le plus voté est utilisé",
-                        "&7pour la prochaine partie.",
-                        winner.map(theme -> "&7En tête : " + theme.colored()).orElse("&7Aucun vote"))));
-        set(27, Items.make(Material.ARROW, "&7Retour"),
+        set(31, Items.make(Material.BOOK,
+                tr(viewer, "gui.vote.total.line", "count", total),
+                List.of(tr(viewer, "gui.vote.total.lore.1"),
+                        tr(viewer, "gui.vote.total.lore.2"),
+                        winner.map(theme -> tr(viewer, "gui.vote.current",
+                                        "theme", themeName(viewer, theme)))
+                                .orElse(tr(viewer, "gui.vote.none")))));
+        set(27, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
                 player -> new QueueMenu(plugin).openLive(player));
     }
 }

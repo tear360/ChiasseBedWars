@@ -23,122 +23,143 @@ public final class AdminPanelMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.panel.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         ChiasseBedWars plugin = service.plugin();
 
-        set(4, Items.make(Material.NETHER_STAR, "&c&lChiasseBedWars &7- &fAdministration",
-                        "&7Gestion complete du serveur en jeu.",
+        set(4, Items.make(Material.NETHER_STAR, tr(viewer, "gui.admin.panel.header.name"),
+                List.of(
+                        tr(viewer, "gui.admin.panel.header.description"),
                         "",
-                        "&7Parties : &f" + service.activeGames(),
-                        "&7Arenes : &f" + service.arenaCount(),
-                        "&7Mondes : &f" + service.loadedWorlds(),
-                        "&7File d'attente : &f" + service.waitingPlayers() + " joueur(s)",
-                        "&7Bugs ouverts : &f" + service.openBugs(),
-                        "&7Erreurs : &f" + service.errorCount()));
+                        tr(viewer, "gui.admin.panel.header.games", "count", service.activeGames()),
+                        tr(viewer, "gui.admin.panel.header.arenas", "count", service.arenaCount()),
+                        tr(viewer, "gui.admin.panel.header.worlds", "count", service.loadedWorlds()),
+                        tr(viewer, "gui.admin.panel.header.queue", "count", service.waitingPlayers()),
+                        tr(viewer, "gui.admin.panel.header.bugs", "count", service.openBugs()),
+                        tr(viewer, "gui.admin.panel.header.errors", "count", service.errorCount()))));
 
-        set(10, Items.make(Material.COMPASS, "&eParties actives",
-                        "&7Voir et superviser les parties",
-                        "&7en cours sur le serveur.",
-                        "",
-                        "&f" + service.activeGames() + " &7partie(s) active(s)",
-                        "&eClique pour ouvrir"),
+        set(10, Items.make(Material.COMPASS, tr(viewer, "gui.admin.panel.games.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.games.lore.1"),
+                                tr(viewer, "gui.admin.panel.games.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.games.count", "count", service.activeGames()),
+                                tr(viewer, "gui.admin.panel.games.click"))),
                 (player, click) -> service.openGames(player));
 
-        set(12, Items.make(Material.GRASS_BLOCK, "&aMondes charges",
-                        "&7Lister les mondes, voir les",
-                        "&7joueurs et nettoyer les temporaires.",
-                        "",
-                        "&f" + service.loadedWorlds() + " &7monde(s)",
-                        "&eClique pour ouvrir"),
+        set(12, Items.make(Material.GRASS_BLOCK, tr(viewer, "gui.admin.panel.worlds.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.worlds.lore.1"),
+                                tr(viewer, "gui.admin.panel.worlds.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.worlds.count", "count", service.loadedWorlds()),
+                                tr(viewer, "gui.admin.panel.worlds.click"))),
                 (player, click) -> service.openWorlds(player));
 
-        set(14, Items.make(Material.HOPPER, "&6Files d'attente",
-                        "&7Compteurs par mode et variante.",
-                        "",
-                        "&f" + service.waitingPlayers() + " &7joueur(s) en attente",
-                        "&eClique pour ouvrir"),
+        set(14, Items.make(Material.HOPPER, tr(viewer, "gui.admin.panel.queues.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.queues.lore.1"),
+                                "",
+                                tr(viewer, "gui.admin.panel.queues.count", "count", service.waitingPlayers()),
+                                tr(viewer, "gui.admin.panel.queues.click"))),
                 (player, click) -> service.openQueues(player));
 
-        set(16, Items.make(Material.BRICKS, "&6Arenes",
-                        "&7Creer, supprimer, editer une arene",
-                        "&7et gerer la map editor.",
-                        "",
-                        "&f" + service.arenaCount() + " &7arene(s)",
-                        "&eClique pour ouvrir"),
+        set(16, Items.make(Material.BRICKS, tr(viewer, "gui.admin.panel.arenas.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.arenas.lore.1"),
+                                tr(viewer, "gui.admin.panel.arenas.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.arenas.count", "count", service.arenaCount()),
+                                tr(viewer, "gui.admin.panel.arenas.click"))),
                 (player, click) -> service.open(player, new ArenasMenu(service, 0)));
 
-        set(19, Items.make(Material.MAP, "&bGenerer une map",
-                        "&7Generation procedurale validee",
-                        "&7selon le theme et le mode.",
-                        "",
-                        "&eClique pour choisir un theme"),
+        set(19, Items.make(Material.MAP, tr(viewer, "gui.admin.panel.generate.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.generate.lore.1"),
+                                tr(viewer, "gui.admin.panel.generate.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.generate.click"))),
                 (player, click) -> service.open(player, new GenerateMapMenu(service, null, null)));
 
-        set(21, Items.make(Material.REDSTONE, "&cGenerateurs",
-                        "&7Inspecter les generateurs",
-                        "&7des arenes et des parties.",
-                        "",
-                        "&eClique pour ouvrir"),
+        set(21, Items.make(Material.REDSTONE, tr(viewer, "gui.admin.panel.generators.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.generators.lore.1"),
+                                tr(viewer, "gui.admin.panel.generators.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.generators.click"))),
                 (player, click) -> service.openGenerators(player));
 
-        set(23, Items.make(Material.IRON_DOOR, "&dParties privees",
-                        "&7Superviser les parties privees",
-                        "&7et les arreter si besoin.",
-                        "",
-                        "&f" + service.privateGames() + " &7partie(s) privee(s)",
-                        "&eClique pour ouvrir"),
+        set(23, Items.make(Material.IRON_DOOR, tr(viewer, "gui.admin.panel.private.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.private.lore.1"),
+                                tr(viewer, "gui.admin.panel.private.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.private.count", "count", service.privateGames()),
+                                tr(viewer, "gui.admin.panel.private.click"))),
                 (player, click) -> service.open(player, new PrivateGamesMenu(service, 0)));
 
         int open = 0;
         int accepted = 0;
+        int resolved = 0;
         try {
             if (service.bugs() != null) {
                 open = service.bugs().count(BugReport.Status.OPEN);
                 accepted = service.bugs().count(BugReport.Status.ACCEPTED);
+                resolved = service.bugs().count(BugReport.Status.RESOLVED);
             }
         } catch (Exception ignored) {
             // module desactive
         }
         List<String> bugLore = new ArrayList<>();
-        bugLore.add("&7Trier les signalements des joueurs.");
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.lore.1"));
         bugLore.add("");
-        bugLore.add("&eNouveaux : &f" + open);
-        bugLore.add("&aAcceptes : &f" + accepted);
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.open", "count", open));
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.accepted", "count", accepted));
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.resolved", "count", resolved));
         bugLore.add("");
-        bugLore.add("&7Les bugs acceptes alimentent");
-        bugLore.add("&fbugs-accepted.txt");
-        bugLore.add("&eClique pour ouvrir");
-        set(25, Items.make(Material.PAPER, "&eSignalements de bugs", bugLore),
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.lore.2"));
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.file"));
+        bugLore.add(tr(viewer, "gui.admin.panel.bugs.click"));
+        set(25, Items.make(Material.PAPER, tr(viewer, "gui.admin.panel.bugs.name"), bugLore),
                 (player, click) -> service.openBugPanel(player));
 
-        set(28, Items.make(Material.BARRIER, "&cErreurs du plugin",
-                        "&7Consulter les dernieres erreurs",
-                        "&7et les alertes repetees.",
-                        "",
-                        "&f" + service.errorCount() + " &7erreur(s) au total",
-                        "&eClique pour ouvrir"),
+        set(28, Items.make(Material.BARRIER, tr(viewer, "gui.admin.panel.errors.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.errors.lore.1"),
+                                tr(viewer, "gui.admin.panel.errors.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.errors.count", "count", service.errorCount()),
+                                tr(viewer, "gui.admin.panel.errors.click"))),
                 (player, click) -> service.openErrors(player));
 
-        set(30, Items.make(Material.CLOCK, "&bPerformance",
-                        "&7TPS, memoire, temps de generation,",
-                        "&7duree moyenne des parties.",
-                        "",
-                        "&eClique pour ouvrir"),
+        set(30, Items.make(Material.CLOCK, tr(viewer, "gui.admin.panel.performance.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.performance.lore.1"),
+                                tr(viewer, "gui.admin.panel.performance.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.performance.click"))),
                 (player, click) -> service.openPerformance(player));
 
-        set(32, Items.make(Material.REDSTONE_TORCH, service.debug() ? "&aMode debug : ACTIF" : "&7Mode debug : inactif",
-                        "&7Diffuse les evenements BedWars",
-                        "&7aux administrateurs en jeu.",
-                        "",
-                        "&eClique pour basculer"),
+        set(32, Items.make(Material.REDSTONE_TORCH,
+                        tr(viewer, service.debug() ? "gui.admin.panel.debug.on" : "gui.admin.panel.debug.off"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.debug.lore.1"),
+                                tr(viewer, "gui.admin.panel.debug.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.debug.click"))),
                 (player, click) -> {
                     service.toggleDebug(player);
                     refresh(player);
                 });
 
-        set(34, Items.make(Material.RECOVERY_COMPASS, "&dReplays",
-                        "&7Consulter les replays enregistres.",
-                        "&eClique pour ouvrir"),
+        set(34, Items.make(Material.RECOVERY_COMPASS, tr(viewer, "gui.admin.panel.replays.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.replays.lore.1"),
+                                tr(viewer, "gui.admin.panel.replays.click"))),
                 (player, click) -> {
                     if (service.replays() == null) {
                         plugin.messages().send(player, "admin.unavailable", "feature", "replays");
@@ -148,33 +169,37 @@ public final class AdminPanelMenu extends Menu {
                     service.replays().openMenu(player);
                 });
 
-        set(38, Items.make(Material.BOOK, "&fStatut du serveur (/bw status)",
-                        "&7Rapport complet : uptime, TPS,",
-                        "&7memoire, modules, bugs.",
-                        "",
-                        "&eClique pour afficher"),
+        set(38, Items.make(Material.BOOK, tr(viewer, "gui.admin.panel.status.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.status.lore.1"),
+                                tr(viewer, "gui.admin.panel.status.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.status.click"))),
                 (player, click) -> {
                     player.closeInventory();
                     service.sendStatus(player);
                 });
 
-        set(40, Items.make(Material.CHEST, "&aSauvegarder les donnees",
-                        "&7Force l'ecriture des profils",
-                        "&7et des arenes sur le disque.",
-                        "",
-                        "&eClique pour sauvegarder"),
+        set(40, Items.make(Material.CHEST, tr(viewer, "gui.admin.panel.save.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.save.lore.1"),
+                                tr(viewer, "gui.admin.panel.save.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.panel.save.click"))),
                 (player, click) -> {
                     player.closeInventory();
                     service.saveEverything(player);
                 });
 
-        set(42, Items.make(Material.KNOWLEDGE_BOOK, "&eRecharger la configuration",
-                        "&7Recharge config.yml et messages.yml.",
-                        "",
-                        "&eClique pour recharger"),
+        set(42, Items.make(Material.KNOWLEDGE_BOOK, tr(viewer, "gui.admin.panel.reload.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.panel.reload.lore.1"),
+                                "",
+                                tr(viewer, "gui.admin.panel.reload.click"))),
                 (player, click) -> service.reloadConfig(player));
 
-        set(49, Items.make(Material.ARROW, "&7Fermer"), (player, click) -> player.closeInventory());
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.BLACK_STAINED_GLASS_PANE, " ");
     }
 }

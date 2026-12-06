@@ -55,7 +55,7 @@ public final class SpectatorCamera {
         player.setFlying(true);
         targets.remove(player.getUniqueId());
         applySpeed(player);
-        player.sendActionBar(Text.c("&7Caméra libre &8- &fmolette pour voler, &7clic droit pour changer"));
+        player.sendActionBar(Text.c(tr(player, "gui.replay.camera.action.free")));
     }
 
     /** Suit une entité (joueur ou PNJ de replay). */
@@ -68,13 +68,13 @@ public final class SpectatorCamera {
                 .findFirst()
                 .orElse(null);
         if (entity == null) {
-            player.sendActionBar(Text.c("&cCible introuvable"));
+            player.sendActionBar(Text.c(tr(player, "gui.replay.camera.action.target-missing")));
             return false;
         }
         player.setGameMode(GameMode.SPECTATOR);
         player.setSpectatorTarget(entity);
         targets.put(player.getUniqueId(), targetId);
-        player.sendActionBar(Text.c("&7Caméra &f" + entity.getName()));
+        player.sendActionBar(Text.c(tr(player, "gui.replay.camera.action.following", "name", entity.getName())));
         return true;
     }
 
@@ -118,7 +118,8 @@ public final class SpectatorCamera {
         }
         speeds.put(player.getUniqueId(), Math.max(0.2, Math.min(4.0, multiplier)));
         applySpeed(player);
-        player.sendActionBar(Text.c("&7Vitesse caméra &f" + String.format("%.1f", multiplier) + "x"));
+        player.sendActionBar(Text.c(tr(player, "gui.replay.camera.action.speed",
+                "speed", String.format("%.1f", multiplier))));
     }
 
     public double speed(Player player) {
@@ -155,7 +156,7 @@ public final class SpectatorCamera {
         if (target != null) {
             player.setSpectatorTarget(target);
         }
-        player.sendActionBar(Text.c("&7Perspective &fpremière personne"));
+        player.sendActionBar(Text.c(tr(player, "gui.replay.camera.action.first")));
     }
 
     public void thirdPerson(Player player) {
@@ -167,7 +168,7 @@ public final class SpectatorCamera {
         }
         player.setAllowFlight(true);
         player.setFlying(true);
-        player.sendActionBar(Text.c("&7Perspective &ftroisième personne (caméra libre)"));
+        player.sendActionBar(Text.c(tr(player, "gui.replay.camera.action.third")));
     }
 
     /** Quitte le mode spectateur. */
@@ -190,6 +191,18 @@ public final class SpectatorCamera {
     }
 
     public Component modeLabel(Mode mode) {
-        return Text.c("&7Caméra: &f" + mode.display());
+        return Text.c(tr(null, "gui.replay.camera.action.label", "mode", mode.display()));
+    }
+
+    /** Texte traduit dans la langue du joueur (langue par defaut si null). */
+    private static String tr(Player player, String key, Object... placeholders) {
+        fr.chiasse.bedwars.ChiasseBedWars plugin = fr.chiasse.bedwars.ChiasseBedWars.get();
+        if (plugin == null || plugin.messages() == null) {
+            return key;
+        }
+        fr.chiasse.bedwars.i18n.Language language = player == null
+                ? plugin.messages().defaultLanguage()
+                : plugin.messages().languageOf(player);
+        return plugin.messages().get(language, key, placeholders);
     }
 }

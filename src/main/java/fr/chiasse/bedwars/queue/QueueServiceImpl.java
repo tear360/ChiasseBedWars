@@ -470,9 +470,10 @@ public final class QueueServiceImpl implements QueueService {
             return;
         }
         try {
+            fr.chiasse.bedwars.i18n.Language language = plugin.messages().languageOf(player);
             player.showTitle(Title.title(
-                    Text.c(plugin.messages().get("queue.title")),
-                    Text.c(plugin.messages().get("queue.subtitle",
+                    Text.c(plugin.messages().get(language, "queue.title")),
+                    Text.c(plugin.messages().get(language, "queue.subtitle",
                             "mode", queue.mode().display(),
                             "variant", queue.variant().display(),
                             "count", queue.size(),

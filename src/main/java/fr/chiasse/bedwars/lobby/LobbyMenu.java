@@ -3,6 +3,8 @@ package fr.chiasse.bedwars.lobby;
 import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.menu.Menu;
 import fr.chiasse.bedwars.util.Items;
+import fr.chiasse.bedwars.util.UiIcon;
+import fr.chiasse.bedwars.util.UiItems;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -19,11 +21,14 @@ public abstract class LobbyMenu extends Menu {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
-    protected void addBack(int slot) {
-        set(slot, Items.make(Material.ARROW, "&7« Retour"), player -> plugin.menus().back(player));
+    /** Bouton retour traduit dans la langue du spectateur. */
+    protected void addBack(int slot, Player viewer) {
+        set(slot, UiItems.make(UiIcon.BACK, tr(viewer, "gui.common.back")), player -> plugin.menus().back(player));
     }
 
-    protected void addClose(int slot) {
-        set(slot, Items.make(Material.BARRIER, "&cFermer"), (org.bukkit.entity.Player player) -> player.closeInventory());
+    /** Bouton fermer traduit dans la langue du spectateur. */
+    protected void addClose(int slot, Player viewer) {
+        set(slot, UiItems.make(UiIcon.CLOSE, tr(viewer, "gui.common.close")),
+                (Player player) -> player.closeInventory());
     }
 }

@@ -1,5 +1,7 @@
 package fr.chiasse.bedwars.ending;
 
+import fr.chiasse.bedwars.core.Messages;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.model.GameSummary;
 import fr.chiasse.bedwars.model.PlayerResult;
 import org.bukkit.Material;
@@ -11,6 +13,10 @@ import java.util.function.ToIntFunction;
 /**
  * Catégorie du podium : un intitulé, une icône et une mesure sur les résultats.
  * La liste utilisée par la cérémonie est configurable.
+ *
+ * <p>Les textes affichés passent par les clés {@code gui.ending.category.<clé>.*}
+ * afin d'être traduits dans la langue de chaque spectateur ; {@link #title()} et
+ * {@link #unit()} restent les libellés français de secours.</p>
  */
 public final class PodiumCategory {
 
@@ -36,6 +42,16 @@ public final class PodiumCategory {
 
     public String title() {
         return title;
+    }
+
+    /** Clé de traduction de l'intitulé de la catégorie. */
+    public String titleKey() {
+        return "gui.ending.category." + key + ".title";
+    }
+
+    /** Clé de traduction de l'unité affichée. */
+    public String unitKey() {
+        return "gui.ending.category." + key + ".unit";
     }
 
     public String iconName() {
@@ -73,18 +89,25 @@ public final class PodiumCategory {
         return best;
     }
 
-    public List<String> lore(GameSummary summary) {
+    /** Lore traduite dans la langue demandée. */
+    public List<String> lore(GameSummary summary, Messages messages, Language language) {
         List<String> lore = new ArrayList<>();
         PlayerResult best = best(summary);
         if (best == null || value(best) <= 0) {
-            lore.add("&7Aucun joueur classé");
-            lore.add("&8—");
+            lore.add(messages.get(language, "gui.ending.category.none"));
+            lore.add(messages.get(language, "gui.ending.category.dash"));
             return lore;
         }
-        lore.add("&f" + (best.name == null ? "Inconnu" : best.name));
-        lore.add("&7" + unit + " : &e" + value(best));
+        lore.add(messages.get(language, "gui.ending.category.player",
+                "player", best.name == null
+                        ? messages.get(language, "gui.ending.category.unknown")
+                        : best.name));
+        lore.add(messages.get(language, "gui.ending.category.value",
+                "unit", messages.get(language, unitKey()),
+                "value", value(best)));
         if (best.team != null) {
-            lore.add("&7Équipe : " + fr.chiasse.bedwars.model.TeamColor.parse(best.team).colored());
+            lore.add(messages.get(language, "gui.common.team",
+                    "team", fr.chiasse.bedwars.model.TeamColor.parse(best.team).colored()));
         }
         return lore;
     }

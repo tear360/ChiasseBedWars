@@ -25,30 +25,35 @@ public final class LobbySocialMenu extends LobbyMenu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.lobby.social.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         drawFrame();
         for (int i = 0; i < LobbySocial.EMOTES.size(); i++) {
             final int index = i;
             set(10 + i, Items.make(EMOTE_ICONS[i % EMOTE_ICONS.length],
-                    "&e&l" + LobbySocial.EMOTES.get(i),
-                    List.of("&7Envoie cette émote dans le", "&7chat local du lobby.")),
+                    tr(viewer, "gui.lobby.emote." + index + ".name"),
+                    trLore(viewer, "gui.lobby.emote.lore")),
                     player -> social.emote(player, index));
         }
-        set(28, Items.make(Material.PLAYER_HEAD, "&a&lInviter mes amis",
-                List.of("&7Envoie une invitation de party", "&7à tous tes amis en ligne.")),
+        set(28, Items.make(Material.PLAYER_HEAD, tr(viewer, "gui.lobby.social.invite.name"),
+                trLore(viewer, "gui.lobby.social.invite.lore")),
                 social::inviteOnlineFriends);
-        set(30, Items.make(Material.ENDER_PEARL, "&b&lRejoindre ma party",
-                List.of("&7Téléporte-toi vers ton chef", "&7de party.")),
+        set(30, Items.make(Material.ENDER_PEARL, tr(viewer, "gui.lobby.social.party.name"),
+                trLore(viewer, "gui.lobby.social.party.lore")),
                 social::teleportToParty);
-        set(32, Items.make(Material.LEATHER_BOOTS, "&e&lParcours",
-                List.of("&7Retourne au départ du", "&7parcours du lobby.")),
-                player -> plugin.messages().sendRaw(player, "&bParcours &8» &7Le départ se trouve au nord."));
-        set(34, Items.make(Material.BELL, "&6&lRécompense",
-                List.of("&7Ouvre le coffre quotidien.")),
+        set(32, Items.make(Material.LEATHER_BOOTS, tr(viewer, "gui.lobby.social.parkour.name"),
+                trLore(viewer, "gui.lobby.social.parkour.lore")),
+                player -> plugin.messages().sendRaw(player, tr(player, "gui.lobby.social.parkour.hint")));
+        set(34, Items.make(Material.BELL, tr(viewer, "gui.lobby.social.reward.name"),
+                trLore(viewer, "gui.lobby.social.reward.lore")),
                 player -> {
                     player.closeInventory();
                     social.openDaily(player);
                 });
-        addClose(40);
+        addClose(40, viewer);
     }
 }

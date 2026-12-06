@@ -10,7 +10,6 @@ import fr.chiasse.bedwars.model.GameSettings;
 import fr.chiasse.bedwars.model.GameVariant;
 import fr.chiasse.bedwars.services.Services;
 import fr.chiasse.bedwars.util.Items;
-import fr.chiasse.bedwars.util.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -44,6 +43,11 @@ public final class QueueMenu extends Menu {
             }
             refresh(viewer);
         });
+    }
+
+    @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "queue.menu-title");
     }
 
     @Override
@@ -89,10 +93,8 @@ public final class QueueMenu extends Menu {
             addModeButton(service, viewer, RATED_SLOTS[index], mode, GameVariant.RATED, !ratedEnabled);
         }
 
-        set(31, Items.make(Material.COMPASS, "&eVoter pour une map",
-                        List.of("&7Choisis le thème de la prochaine partie.",
-                                "&7Les votes sont mis à jour en direct.", "",
-                                "&eClique pour ouvrir le vote")),
+        set(31, Items.make(Material.COMPASS, tr(viewer, "gui.queue.vote.name"),
+                        trLore(viewer, "gui.queue.vote.lore")),
                 player -> {
                     player.closeInventory();
                     new MapVoteMenu(plugin).openLive(player);
@@ -100,19 +102,16 @@ public final class QueueMenu extends Menu {
 
         PartyView party = partyOf(viewer);
         if (party != null) {
-            List<String> lore = new ArrayList<>();
-            lore.add("&7Membres : &f" + party.size());
-            lore.add("&7Chef : &f" + name(party.leader()));
-            lore.add("");
-            lore.add("&7Ta party sera regroupée dans la même équipe.");
-            set(29, Items.make(Material.PLAYER_HEAD, "&dTa party", lore));
+            List<String> lore = new ArrayList<>(trLore(viewer, "gui.queue.party.lore",
+                    "size", party.size(), "leader", name(party.leader())));
+            set(29, Items.make(Material.PLAYER_HEAD, tr(viewer, "gui.queue.party.value"), lore));
         } else {
-            set(29, Items.make(Material.PLAYER_HEAD, "&dAucune party",
-                    List.of("&7Utilise &f/party invite <joueur>",
-                            "&7pour jouer à plusieurs.")));
+            set(29, Items.make(Material.PLAYER_HEAD, tr(viewer, "gui.queue.no-party.name"),
+                    trLore(viewer, "gui.queue.no-party.lore")));
         }
 
-        set(33, Items.make(Material.BARRIER, "&cQuitter la file", List.of("&7Annule ta recherche.")),
+        set(33, Items.make(Material.BARRIER, tr(viewer, "gui.queue.leave.name"),
+                        trLore(viewer, "gui.queue.leave.lore")),
                 player -> {
                     QueueService queues = queues();
                     if (queues == null) {
@@ -128,9 +127,9 @@ public final class QueueMenu extends Menu {
                 });
 
         int total = service == null ? 0 : service.totalWaiting();
-        set(4, Items.make(Material.CLOCK, "&fEn attente : &e" + total,
-                List.of("&7Toutes files confondues.",
-                        "&7Les parties démarrent automatiquement.")));
+        set(4, Items.make(Material.CLOCK,
+                tr(viewer, "gui.queue.waiting.value", "count", total),
+                trLore(viewer, "gui.queue.waiting.lore")));
     }
 
     private void addModeButton(QueueService service, Player viewer, int slot, GameModeType mode,
@@ -140,20 +139,21 @@ public final class QueueMenu extends Menu {
                 plugin.config().integer("queue.min-players", 2), mode.teamSize() * 2)));
         int estimate = estimateWait(count, min);
         List<String> lore = new ArrayList<>();
-        lore.add("&7Format : &f" + mode.teamSize() + "v" + mode.teamSize()
-                + " &8(&f" + mode.teams() + " équipes&8)");
-        lore.add("&7En attente : &f" + count + "&7/&f" + min);
-        lore.add("&7Temps estimé : &f" + (estimate < 0 ? "—" : estimate + "s"));
+        lore.add(tr(viewer, "gui.queue.mode.format",
+                "size", mode.teamSize(), "teams", mode.teams()));
+        lore.add(tr(viewer, "gui.queue.mode.waiting", "count", count, "min", min));
+        lore.add(tr(viewer, "gui.queue.mode.estimate",
+                "wait", estimate < 0 ? tr(viewer, "gui.queue.mode.none") : estimate + "s"));
         lore.add("");
         if (locked) {
-            lore.add("&cDésactivé par la configuration.");
+            lore.add(tr(viewer, "gui.queue.mode.locked"));
         } else if (service != null && service.inQueue(viewer.getUniqueId())) {
-            lore.add("&7Tu es déjà en file.");
-            lore.add("&cClique pour quitter ta file");
+            lore.add(tr(viewer, "gui.queue.mode.queued"));
         } else {
-            lore.add("&eClique pour rejoindre");
+            lore.add(tr(viewer, "gui.queue.mode.join"));
         }
-        String name = "&f" + mode.colored() + " &8» &7" + variant.colored();
+        String name = tr(viewer, "gui.queue.mode.name",
+                "mode", mode.colored(), "variant", variant.colored());
         Material icon = variant == GameVariant.RATED ? Material.NETHER_STAR : mode.icon();
         set(slot, Items.glow(Items.make(icon, name, lore)), (player, click) -> {
             if (locked) {
@@ -197,6 +197,6 @@ public final class QueueMenu extends Menu {
 
     private String name(java.util.UUID uuid) {
         Player online = Bukkit.getPlayer(uuid);
-        return online == null ? "Joueur" : online.getName();
+        return online == null ? plugin.messages().get("gui.queue.unknown-player") : online.getName();
     }
 }

@@ -1,0 +1,36 @@
+# Vérifie les interfaces en russe : menus, noms d'items, hologrammes et PNJ.
+wait 4000
+cmd /language ru
+wait 800
+mark === menu principal RU ===
+use 0
+wait 2500
+close
+wait 500
+mark === stats RU ===
+cmd /stats
+wait 1500
+close
+wait 400
+mark === cosmetiques RU ===
+cmd /cosmetics
+wait 1500
+close
+wait 400
+mark === entrainement RU ===
+cmd /train
+wait 1500
+close
+wait 400
+mark === party RU ===
+cmd /party
+wait 1500
+close
+wait 400
+mark === menu langues RU ===
+cmd /language
+wait 1500
+close
+wait 400
+mark === fin RU ===
+quit

@@ -24,7 +24,7 @@ dans le dossier du plugin.
 
 ## Téléchargement et installation
 
-Récupérez `ChiasseGames-2.0.2.jar` (et, en option,
+Récupérez `ChiasseGames-2.1.0.jar` (et, en option,
 `ChiasseResourcePack.zip` pour les moutons 3D) dans la
 [dernière release](https://github.com/tear360/ChiasseBedWars/releases/latest).
 
@@ -36,7 +36,7 @@ Récupérez `ChiasseGames-2.0.2.jar` (et, en option,
 
 ```text
 plugins/
-└── ChiasseGames-2.0.2.jar
+└── ChiasseGames-2.1.0.jar
 ```
 
 1. Copier le JAR dans `plugins/`.
@@ -96,7 +96,8 @@ Architecture et ajout d'un troisième mode : [docs/GAME_MODES.md](docs/GAME_MODE
 - **Statistiques séparées** : XP, niveau, éliminations, moutons lancés/touchés, précision,
   laines, neutres, classement.
 - **Replays** JSON des lancements, impacts, morts et bonus.
-- **Resource pack** : 10 modèles 3D, 20 textures, 11 sons (`Chiasse Resource Pack`).
+- **Resource pack** : 10 modèles 3D, 20 textures, 11 sons et 15 icônes d'interface
+  (`Chiasse Resource Pack`).
 
 ---
 
@@ -191,12 +192,15 @@ templates (copie de monde, aucune régénération). Détails SheepWars :
 
 ---
 
-## Resource pack (moutons 3D)
+## Resource pack (moutons 3D et icônes d'interface)
 
 Le pack est **facultatif** : sans lui, les moutons apparaissent comme des œufs
-d'apparition et le gameplay est identique.
+d'apparition, les icônes UI reprennent leur matériau vanilla et le gameplay est identique.
+Les menus principaux disposent aussi de **dialogs Paper avec boutons** (`/games` et le
+menu Serveur), avec retour possible vers les menus en coffre.
 
 ```bash
+python tools/generate_ui_assets.py
 python tools/build_resource_pack.py
 # dist/ChiasseResourcePack.zip + dist/ChiasseResourcePack.sha1
 ```
@@ -206,8 +210,9 @@ python tools/build_resource_pack.py
 resource-pack:
   enabled: true
   required: false
-  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v1.1.0/ChiasseResourcePack.zip"
-  sha1: "d1eca591268d54269b5e0c78bef1287d0dc2b7fc"
+  # Joindre le ZIP de dist/ à cette release avant d'activer l'envoi.
+  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v2.1.0/ChiasseResourcePack.zip"
+  sha1: "8ce2cd032245c95bab559d3e8680bb4000527b73"
 ```
 
 Le plugin n'héberge pas le pack : il l'envoie aux joueurs depuis l'URL fournie.
@@ -240,7 +245,7 @@ language: fr
 ```bash
 # Java 25 + Maven (l'API Paper 26.2 est compilée en Java 25)
 mvn -B -DskipTests package
-# → target/ChiasseGames-2.0.2.jar
+# → target/ChiasseGames-2.1.0.jar
 ```
 
 Le JAR de release est copié dans `dist/` après un build local.
@@ -282,8 +287,8 @@ Serveur Paper 1.21.4 (build 232, 2 Go), décembre 2026 :
   ré-instanciée VALIDE, simulation des 10 moutons (`10 lances, 1 neutre, 11 laines`,
   0 exception) ;
 - langues : 308 clés identiques dans les 6 fichiers ; bascule fr/en/ru vérifiée ;
-- resource pack : build validé (45 entrées, 10 modèles, 11 sons), SHA-1
-  `d1eca591268d54269b5e0c78bef1287d0dc2b7fc`.
+- resource pack : build validé (89 entrées, 10 modèles, 15 icônes UI, 11 sons), SHA-1
+  `8ce2cd032245c95bab559d3e8680bb4000527b73`.
 
 **Non vérifié** : aucune session avec un client Minecraft réel — GUI, combat, mort,
 victoire, replays et rendu du pack ne sont pas testés en jeu. Voir
@@ -300,7 +305,8 @@ victoire, replays et rendu du pack ne sont pas testés en jeu. Voir
 - Pas de reconnexion en cours de partie SheepWars ; une déconnexion vaut élimination.
 - Défis, succès et cosmétiques SheepWars ne sont pas encore branchés sur les modules
   BedWars correspondants.
-- Le resource pack n'est pas hébergé par le plugin ; sans URL, les joueurs voient les œufs.
+- Le resource pack n'est pas hébergé par le plugin ; sans URL, les joueurs voient les œufs
+  et les icônes UI en matériaux vanilla.
 - Les libellés d'items de certaines GUI construites en ligne restent en français.
 
 ---

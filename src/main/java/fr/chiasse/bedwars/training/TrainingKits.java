@@ -99,6 +99,18 @@ public final class TrainingKits {
     }
 
     private static void addActions(Player player, org.bukkit.plugin.Plugin plugin) {
+        fr.chiasse.bedwars.ChiasseBedWars bedwars = fr.chiasse.bedwars.ChiasseBedWars.get();
+        if (bedwars != null && bedwars.messages() != null) {
+            fr.chiasse.bedwars.core.Messages messages = bedwars.messages();
+            fr.chiasse.bedwars.i18n.Language language = messages.languageOf(player);
+            player.getInventory().setItem(8, actionItem(plugin, "quit", Material.BARRIER,
+                    messages.get(language, "gui.training.action.quit.name"),
+                    List.of(messages.get(language, "gui.training.action.quit.lore"))));
+            player.getInventory().setItem(7, actionItem(plugin, "restart", Material.CLOCK,
+                    messages.get(language, "gui.training.action.restart.name"),
+                    List.of(messages.get(language, "gui.training.action.restart.lore"))));
+            return;
+        }
         player.getInventory().setItem(8, actionItem(plugin, "quit", Material.BARRIER,
                 "&c&lQuitter", List.of("&7Retourne au lobby.")));
         player.getInventory().setItem(7, actionItem(plugin, "restart", Material.CLOCK,

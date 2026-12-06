@@ -232,7 +232,7 @@ Toutes les clés de `sheepwars.yml` sont exploitées :
 ## 9. Resource pack
 
 Les modèles 3D viennent du **Chiasse Resource Pack** (`resource-pack/`, `pack_format` 46) :
-10 modèles, 20 textures, 11 sons, construits en ZIP par
+10 modèles, 20 textures, 11 sons et 15 icônes d'interface, construits en ZIP par
 `python tools/build_resource_pack.py`. Le pack est facultatif : sans lui, les moutons
 apparaissent comme des œufs d'apparition et le gameplay est identique.
 

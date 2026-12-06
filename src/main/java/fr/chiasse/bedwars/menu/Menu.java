@@ -1,6 +1,7 @@
 package fr.chiasse.bedwars.menu;
 
 import fr.chiasse.bedwars.ChiasseBedWars;
+import fr.chiasse.bedwars.model.GameModeType;
 import fr.chiasse.bedwars.util.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -39,11 +40,39 @@ public abstract class Menu implements InventoryHolder {
 
     public abstract void build(Player viewer);
 
+    /**
+     * Titre de l'inventaire pour un spectateur donne. Les menus qui affichent
+     * un titre traduit surchargent cette methode et utilisent {@link #tr}.
+     */
+    protected String titleFor(Player viewer) {
+        return title;
+    }
+
+    /** Message traduit dans la langue du spectateur. */
+    protected String tr(Player viewer, String key, Object... placeholders) {
+        return plugin.messages().get(plugin.messages().languageOf(viewer), key, placeholders);
+    }
+
+    /** Libelle traduit avec repli sur une valeur de l'enum. */
+    protected String label(Player viewer, String key, String fallback) {
+        return plugin.messages().translatedOr(plugin.messages().languageOf(viewer), key, fallback);
+    }
+
+    /** Nom du mode de jeu traduit pour le spectateur. */
+    protected String modeName(Player viewer, GameModeType mode) {
+        return plugin.messages().modeName(plugin.messages().languageOf(viewer), mode);
+    }
+
+    /** Lignes de lore traduites (une ligne par \n). */
+    protected java.util.List<String> trLore(Player viewer, String key, Object... placeholders) {
+        return plugin.messages().lore(plugin.messages().languageOf(viewer), key, placeholders);
+    }
+
     public final void open(Player viewer) {
         handlers.clear();
         Arrays.fill(contents, null);
         build(viewer);
-        inventory = Bukkit.createInventory(this, rows * 9, Text.c(title));
+        inventory = Bukkit.createInventory(this, rows * 9, Text.c(titleFor(viewer)));
         for (int i = 0; i < contents.length; i++) {
             inventory.setItem(i, contents[i]);
         }

@@ -115,7 +115,8 @@ public final class PartyServiceImpl implements PartyService {
                 System.currentTimeMillis() + INVITE_LIFETIME_MS));
         plugin.messages().send(inviter, "party.invite-sent", "player", target.getName());
         plugin.messages().send(target, "party.invite-received", "player", inviter.getName());
-        plugin.messages().sendRaw(target, "&e/party accept &7ou &e/party deny");
+        plugin.messages().sendRaw(target, plugin.messages().get(
+                plugin.messages().languageOf(target), "gui.party.invite-hint"));
         clickSound(target);
     }
 
@@ -274,11 +275,12 @@ public final class PartyServiceImpl implements PartyService {
             plugin.messages().send(sender, "party.not-in-party");
             return;
         }
-        String line = Text.color("&9[Party] &e" + sender.getName() + " &7» &f" + message);
         for (UUID member : party.members()) {
             Player online = Bukkit.getPlayer(member);
             if (online != null) {
-                online.sendMessage(line);
+                online.sendMessage(plugin.messages().get(
+                        plugin.messages().languageOf(online), "gui.party.chat.line",
+                        "player", sender.getName(), "message", message));
             }
         }
     }
@@ -401,7 +403,8 @@ public final class PartyServiceImpl implements PartyService {
             return online.getName();
         }
         var profile = plugin.profiles().get(id);
-        return profile == null ? "Joueur" : profile.nameOrUnknown();
+        return profile == null ? plugin.messages().get("gui.party.unknown-player")
+                : profile.nameOrUnknown();
     }
 
     private void clickSound(Player player) {

@@ -41,6 +41,7 @@ public final class BugModule implements Module {
                 Map.entry("bugs.rejected", "&cSignalement refuse : &f{error}"),
                 Map.entry("bugs.cooldown", "&cPatiente encore &f{seconds}s&c avant un nouveau signalement."),
                 Map.entry("bugs.notify-accepted", "&aTon signalement &f#{id} &aa ete accepte par un administrateur."),
+                Map.entry("bugs.notify-resolved", "&bTon signalement &f#{id} &ba ete marque comme resolu."),
                 Map.entry("bugs.notify-rejected", "&cTon signalement &f#{id} &ca ete refuse."),
                 Map.entry("bugs.notify-open", "&eTon signalement &f#{id} &eest de nouveau en attente."),
                 Map.entry("bugs.already-status", "&7Ce rapport est deja au statut &f{status}&7."),
@@ -85,9 +86,10 @@ public final class BugModule implements Module {
         if (service == null) {
             return "desactive";
         }
-        return String.format(Locale.ROOT, "%d nouveau(x) / %d accepte(s) / %d refuse(s)",
+        return String.format(Locale.ROOT, "%d nouveau(x) / %d accepte(s) / %d resolu(s) / %d refuse(s)",
                 service.count(BugReport.Status.OPEN),
                 service.count(BugReport.Status.ACCEPTED),
+                service.count(BugReport.Status.RESOLVED),
                 service.count(BugReport.Status.REJECTED));
     }
 }

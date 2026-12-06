@@ -3,6 +3,7 @@ package fr.chiasse.bedwars.core;
 import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.data.PlayerProfile;
 import fr.chiasse.bedwars.i18n.Language;
+import fr.chiasse.bedwars.model.GameModeType;
 import fr.chiasse.bedwars.util.Text;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -165,6 +166,19 @@ public final class Messages {
 
     public String prefix() {
         return prefix;
+    }
+
+    /** Traduction si elle existe, sinon le libelle fourni par l'appelant. */
+    public String translatedOr(Language language, String key, String fallback) {
+        return hasTranslation(language, key) ? get(language, key) : fallback;
+    }
+
+    /** Nom du mode de jeu traduit (repli sur le libelle de l'enum). */
+    public String modeName(Language language, GameModeType mode) {
+        if (mode == null) {
+            return "";
+        }
+        return translatedOr(language, "gui.mode." + mode.name().toLowerCase(Locale.ROOT), mode.display());
     }
 
     // ------------------------------------------------------------------

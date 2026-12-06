@@ -18,6 +18,16 @@ public final class Upgrades {
 
     public record Upgrade(String key, String name, Material icon, int maxLevel,
                           List<Integer> diamondCosts, List<Integer> emeraldCosts, String description) {
+
+        /** Cle de traduction du nom de l'amelioration. */
+        public String nameKey() {
+            return "gui.shop.upgrade." + key + ".name";
+        }
+
+        /** Cle de traduction de la description de l'amelioration. */
+        public String descriptionKey() {
+            return "gui.shop.upgrade." + key + ".description";
+        }
     }
 
     public static final List<Upgrade> ALL = List.of(

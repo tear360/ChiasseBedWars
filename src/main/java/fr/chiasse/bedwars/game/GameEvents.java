@@ -56,8 +56,8 @@ public final class GameEvents {
             return;
         }
         suddenDeath = true;
-        game.announce("&4&lMORT SUBITE &7: les lits ne protègent plus, dégâts continus !", Sound.ENTITY_WITHER_SPAWN);
-        activeDisplay = "&4Mort subite";
+        game.announceKey("gui.game.event.sudden-death", Sound.ENTITY_WITHER_SPAWN);
+        activeDisplay = "&4" + text("gui.game.event.sudden-death-label");
         game.logReplay("event", "sudden_death");
     }
 
@@ -70,7 +70,7 @@ public final class GameEvents {
 
     public String line() {
         if (suddenDeath) {
-            return "&4Mort subite";
+            return "&4" + text("gui.game.event.sudden-death-label");
         }
         if (activeKey == null) {
             return null;
@@ -139,44 +139,38 @@ public final class GameEvents {
         switch (key.toLowerCase(Locale.ROOT)) {
             case "generator_boost" -> {
                 activeKey = "generator_boost";
-                activeDisplay = "Générateurs x2";
+                activeDisplay = text("gui.game.event.generator-boost-label");
                 activeUntil = System.currentTimeMillis() + duration;
-                game.announce("&b&lÉVÉNEMENT &7: les générateurs produisent &f2x &7plus vite pendant 45s !",
-                        Sound.BLOCK_BEACON_ACTIVATE);
+                game.announceKey("gui.game.event.generator-boost", Sound.BLOCK_BEACON_ACTIVATE);
             }
             case "diamond_surge" -> {
                 activeKey = "diamond_surge";
-                activeDisplay = "Diamants x3";
+                activeDisplay = text("gui.game.event.diamond-surge-label");
                 activeUntil = System.currentTimeMillis() + 60_000L;
-                game.announce("&b&lÉVÉNEMENT &7: les générateurs de &bdiamants &7sont boostés !",
-                        Sound.BLOCK_AMETHYST_BLOCK_CHIME);
+                game.announceKey("gui.game.event.diamond-surge", Sound.BLOCK_AMETHYST_BLOCK_CHIME);
             }
             case "emerald_surge" -> {
                 activeKey = "emerald_surge";
-                activeDisplay = "Émeraudes x3";
+                activeDisplay = text("gui.game.event.emerald-surge-label");
                 activeUntil = System.currentTimeMillis() + 60_000L;
-                game.announce("&a&lÉVÉNEMENT &7: les générateurs d'&aémeraudes &7sont boostés !",
-                        Sound.BLOCK_AMETHYST_BLOCK_CHIME);
+                game.announceKey("gui.game.event.emerald-surge", Sound.BLOCK_AMETHYST_BLOCK_CHIME);
             }
             case "resource_drop" -> {
-                game.announce("&6&lÉVÉNEMENT &7: une pluie de ressources tombe au centre !",
-                        Sound.ENTITY_PLAYER_LEVELUP);
+                game.announceKey("gui.game.event.resource-drop", Sound.ENTITY_PLAYER_LEVELUP);
                 dropAtCenter(Material.IRON_INGOT, 12);
                 dropAtCenter(Material.GOLD_INGOT, 6);
                 dropAtCenter(Material.DIAMOND, 2);
             }
             case "special_resources" -> {
-                game.announce("&d&lÉVÉNEMENT &7: ressources spéciales au centre !",
-                        Sound.ENTITY_FIREWORK_ROCKET_LAUNCH);
+                game.announceKey("gui.game.event.special-resources", Sound.ENTITY_FIREWORK_ROCKET_LAUNCH);
                 dropAtCenter(Material.EMERALD, 3);
                 dropAtCenter(Material.GOLDEN_APPLE, 2);
             }
             case "fast_respawn" -> {
                 activeKey = "fast_respawn";
-                activeDisplay = "Réapparition rapide";
+                activeDisplay = text("gui.game.event.fast-respawn-label");
                 activeUntil = System.currentTimeMillis() + 60_000L;
-                game.announce("&a&lÉVÉNEMENT &7: réapparition accélérée pendant 60s !",
-                        Sound.ENTITY_ENDERMAN_TELEPORT);
+                game.announceKey("gui.game.event.fast-respawn", Sound.ENTITY_ENDERMAN_TELEPORT);
             }
             case "auto_bed_destroy" -> {
                 game.destroyAllBeds("Événement : destruction automatique des lits");
@@ -194,7 +188,11 @@ public final class GameEvents {
     private void endActive() {
         activeKey = null;
         activeDisplay = null;
-        game.announce("&7L'événement est terminé.", Sound.BLOCK_NOTE_BLOCK_BASS);
+        game.announceKey("gui.game.event.ended", Sound.BLOCK_NOTE_BLOCK_BASS);
+    }
+
+    private String text(String key) {
+        return game.plugin().messages().get(key);
     }
 
     private void dropAtCenter(Material material, int amount) {

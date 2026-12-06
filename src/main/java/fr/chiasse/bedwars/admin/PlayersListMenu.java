@@ -30,6 +30,11 @@ public final class PlayersListMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.players.title", "arena", game.arenaName());
+    }
+
+    @Override
     public void build(Player viewer) {
         List<UUID> players = new ArrayList<>(game.players());
         List<UUID> spectators = new ArrayList<>(game.spectators());
@@ -42,11 +47,14 @@ public final class PlayersListMenu extends Menu {
             UUID uuid = players.get(start + i);
             boolean spectator = game.isSpectator(uuid);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Statut : " + (spectator ? "&7spectateur" : "&aen jeu"));
+            lore.add(tr(viewer, "gui.admin.players.lore.status", "status",
+                    spectator ? tr(viewer, "gui.admin.players.spectator")
+                            : tr(viewer, "gui.admin.players.playing")));
             Player online = Bukkit.getPlayer(uuid);
-            lore.add("&7En ligne : " + (online != null ? "&aoui" : "&cnon"));
+            lore.add(tr(viewer, "gui.admin.players.lore.online", "value",
+                    online != null ? tr(viewer, "gui.common.yes") : tr(viewer, "gui.common.no")));
             lore.add("");
-            lore.add("&eClique pour te teleporter vers ce joueur");
+            lore.add(tr(viewer, "gui.admin.players.lore.click"));
             set(i, Items.head(uuid, "&f" + GameDetailMenu.playerName(uuid), lore),
                     (player, click) -> {
                         Player target = Bukkit.getPlayer(uuid);
@@ -62,25 +70,28 @@ public final class PlayersListMenu extends Menu {
         }
 
         if (players.isEmpty()) {
-            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "&7Aucun joueur"));
+            set(22, Items.make(Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+                    tr(viewer, "gui.admin.players.empty")));
         }
 
-        set(45, Items.make(Material.ARROW, "&ePage precedente"), (player, click) -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), (player, click) -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(49, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(50, Items.make(Material.ARROW, "&ePage suivante"), (player, click) -> {
+        set(49, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(50, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), (player, click) -> {
             if (page < maxPage) {
                 page++;
                 refresh(player);
             }
         });
-        set(48, Items.make(Material.ARROW, "&7Retour a la partie"), (player, click) ->
-                service.open(player, new GameDetailMenu(service, game)));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(48, Items.make(Material.ARROW, tr(viewer, "gui.admin.players.back")),
+                (player, click) -> service.open(player, new GameDetailMenu(service, game)));
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 }

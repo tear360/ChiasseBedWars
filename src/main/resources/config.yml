@@ -13,6 +13,8 @@ language: fr
 modules:
   sheepwars:
     enabled: true
+  bomberman:
+    enabled: true
   lobby:
     enabled: true
   mapgen:

@@ -50,6 +50,13 @@ def main():
 
     codes = sys.argv[1:] or ["en", "de", "es", "it", "ru"]
     failed = False
+    # Une cle qui est aussi le prefixe d'une autre est convertie en section par
+    # Bukkit : sa valeur est perdue en jeu. On refuse ce cas.
+    collisions = sorted(key for key in reference_keys
+                        if any(other.startswith(key + ".") for other in reference_keys))
+    if collisions:
+        failed = True
+        print("collisions de prefixe :", collisions)
     for code in codes:
         path = LANG_DIR / ("messages_%s.yml" % code)
         if not path.is_file():

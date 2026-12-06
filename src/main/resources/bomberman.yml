@@ -1,0 +1,34 @@
+# ------------------------------------------------------------------
+# Bomberman - mode de jeu TNT / cobblestone
+# ------------------------------------------------------------------
+bomberman:
+  enabled: true
+
+  # File : 2 a 8 joueurs, 2 joueurs maximum par equipe.
+  min-players: 2
+  max-players: 8
+  max-per-team: 2
+  countdown: 20
+
+  # Temps passe dans les cellules avant l'ouverture des trappes.
+  lobby-seconds: 12
+
+  # Duree maximale d'une manche, en minutes.
+  max-game-minutes: 8
+
+  # Mèche de la TNT en ticks (80 = 4 secondes).
+  fuse-ticks: 80
+  explosion-radius: 3
+
+  # Deux bombes actives maximum par joueur.
+  max-active-bombs: 2
+  tnt-amount: 16
+
+  # Probabilite qu'un pilier de cobblestone soit remplace par une caisse.
+  bonus-chance: 0.16
+
+  # Les degats entre coequipiers sont desactives par defaut.
+  friendly-fire: false
+
+  # Monde void dedie, reconstruit au demarrage du module.
+  world: bw_bomberman

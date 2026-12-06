@@ -29,17 +29,24 @@ public final class MapEditorMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.editor.title", "name", arena.name);
+    }
+
+    @Override
     public void build(Player viewer) {
         List<String> lore = new ArrayList<>();
-        lore.add("&7Monde : &f" + arena.world);
-        lore.add("&7Theme : " + arena.themeId().colored() + " &7| Mode : &f" + arena.gameMode().display());
-        lore.add("&7Equipes configurees : &f" + arena.teams.size());
-        lore.add("&7Generateurs : &f" + arena.generators.size());
-        lore.add("&7Limites : &f" + arena.minX + "," + arena.minY + "," + arena.minZ
-                + " -> " + arena.maxX + "," + arena.maxY + "," + arena.maxZ);
+        lore.add(tr(viewer, "gui.common.world", "world", arena.world));
+        lore.add(tr(viewer, "gui.admin.editor.lore.theme-mode",
+                "theme", arena.themeId().colored(), "mode", arena.gameMode().display()));
+        lore.add(tr(viewer, "gui.admin.editor.lore.teams", "count", arena.teams.size()));
+        lore.add(tr(viewer, "gui.admin.editor.lore.generators", "count", arena.generators.size()));
+        lore.add(tr(viewer, "gui.admin.editor.lore.limits",
+                "min", arena.minX + "," + arena.minY + "," + arena.minZ,
+                "max", arena.maxX + "," + arena.maxY + "," + arena.maxZ));
         lore.add("");
-        lore.add("&7Place-toi puis clique sur une action.");
-        lore.add("&7Sauvegarde a la fin pour conserver.");
+        lore.add(tr(viewer, "gui.admin.editor.lore.hint.1"));
+        lore.add(tr(viewer, "gui.admin.editor.lore.hint.2"));
         set(4, Items.make(Material.BOOK, "&e" + arena.name, lore));
 
         TeamColor[] teams = TeamColor.values();
@@ -48,78 +55,89 @@ public final class MapEditorMenu extends Menu {
             TeamColor team = teams[i];
             boolean configured = arena.team(team).isPresent();
             List<String> teamLore = new ArrayList<>();
-            teamLore.add(configured ? "&aEquipe configuree" : "&7Equipe non configuree");
+            teamLore.add(tr(viewer, configured
+                    ? "gui.admin.editor.team.configured" : "gui.admin.editor.team.not-configured"));
             arena.team(team).ifPresent(arenaTeam -> {
                 if (arenaTeam.spawn != null) {
-                    teamLore.add("&7Spawn : &f" + arenaTeam.spawn.blockX() + "," + arenaTeam.spawn.blockY()
-                            + "," + arenaTeam.spawn.blockZ());
+                    teamLore.add(tr(viewer, "gui.admin.editor.team.spawn", "position",
+                            arenaTeam.spawn.blockX() + "," + arenaTeam.spawn.blockY()
+                                    + "," + arenaTeam.spawn.blockZ()));
                 }
                 if (arenaTeam.bed != null) {
-                    teamLore.add("&7Lit : &f" + arenaTeam.bed.blockX() + "," + arenaTeam.bed.blockY()
-                            + "," + arenaTeam.bed.blockZ());
+                    teamLore.add(tr(viewer, "gui.admin.editor.team.bed", "position",
+                            arenaTeam.bed.blockX() + "," + arenaTeam.bed.blockY()
+                                    + "," + arenaTeam.bed.blockZ()));
                 }
-                teamLore.add("&7Generateurs : &f" + arenaTeam.generators.size());
+                teamLore.add(tr(viewer, "gui.admin.editor.team.generators",
+                        "count", arenaTeam.generators.size()));
             });
             teamLore.add("");
-            teamLore.add("&eClique pour editer " + team.colored());
-            set(slots[i], Items.make(team.wool(), team.colored() + " &7- equipe", teamLore),
+            teamLore.add(tr(viewer, "gui.admin.editor.team.click", "team", team.colored()));
+            set(slots[i], Items.make(team.wool(), tr(viewer, "gui.admin.editor.team.name",
+                            "team", team.colored()), teamLore),
                     (player, click) -> service.open(player, new TeamEditorMenu(service, arena, team)));
         }
 
-        set(11, Items.make(Material.COMPASS, "&bDefinir le centre (ici)",
-                        "&7Le centre sert de repere pour",
-                        "&7l'ile centrale et les replays.",
-                        "&eClique ici"),
+        set(11, Items.make(Material.COMPASS, tr(viewer, "gui.admin.editor.center.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.editor.center.lore.1"),
+                                tr(viewer, "gui.admin.editor.center.lore.2"),
+                                tr(viewer, "gui.admin.editor.center.click"))),
                 (player, click) -> {
                     setCenter(player);
                     refresh(player);
                 });
 
-        set(13, Items.make(Material.ENDER_EYE, "&dDefinir le point spectateur (ici)",
-                        "&7Position d'arrivee des spectateurs.",
-                        "&eClique ici"),
+        set(13, Items.make(Material.ENDER_EYE, tr(viewer, "gui.admin.editor.spectator.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.editor.spectator.lore"),
+                                tr(viewer, "gui.admin.editor.spectator.click"))),
                 (player, click) -> {
                     setSpectator(player);
                     refresh(player);
                 });
 
-        set(15, Items.make(Material.OAK_FENCE, "&6Limites de l'arene",
-                        corner1 == null
-                                ? "&7Etape 1 : clique ici pour le coin 1."
-                                : "&aCoin 1 enregistre. Clique pour le coin 2.",
-                        "&eClique ici"),
+        set(15, Items.make(Material.OAK_FENCE, tr(viewer, "gui.admin.editor.bounds.name"),
+                        List.of(
+                                tr(viewer, corner1 == null
+                                        ? "gui.admin.editor.bounds.state.1" : "gui.admin.editor.bounds.state.2"),
+                                tr(viewer, "gui.admin.editor.bounds.click"))),
                 (player, click) -> {
                     defineBounds(player);
                     refresh(player);
                 });
 
-        set(29, Items.make(Material.HOPPER, "&eAjouter un generateur (ici)",
-                        "&7Choisis ensuite le type de ressource.",
-                        "&7Sans equipe = generateur central.",
-                        "&eClique ici"),
+        set(29, Items.make(Material.HOPPER, tr(viewer, "gui.admin.editor.add-generator.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.editor.add-generator.lore.1"),
+                                tr(viewer, "gui.admin.editor.add-generator.lore.2"),
+                                tr(viewer, "gui.admin.editor.add-generator.click"))),
                 (player, click) -> service.open(player,
                         new GeneratorTypeMenu(service, arena, player.getLocation(), null)));
 
-        set(31, Items.make(Material.BARRIER, "&cSupprimer le generateur le plus proche",
-                        "&7Rayon de 6 blocs autour de toi.",
-                        "&eClique ici"),
+        set(31, Items.make(Material.BARRIER, tr(viewer, "gui.admin.editor.remove-generator.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.editor.remove-generator.lore"),
+                                tr(viewer, "gui.admin.editor.remove-generator.click"))),
                 (player, click) -> {
                     removeNearestGenerator(player);
                     refresh(player);
                 });
 
-        set(33, Items.make(Material.EMERALD, "&aSauvegarder l'arene",
-                        "&7Ecrit les changements et met a jour",
-                        "&7la liste des arenes.",
-                        "&eClique pour sauvegarder"),
+        set(33, Items.make(Material.EMERALD, tr(viewer, "gui.admin.editor.save.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.editor.save.lore.1"),
+                                tr(viewer, "gui.admin.editor.save.lore.2"),
+                                tr(viewer, "gui.admin.editor.save.click"))),
                 (player, click) -> {
                     save(player);
                     plugin.messages().send(player, "admin.arena-saved", "name", arena.name);
                 });
 
-        set(40, Items.make(Material.ARROW, "&7Retour aux arenes"), (player, click) ->
+        set(40, Items.make(Material.ARROW, tr(viewer, "gui.admin.editor.back")), (player, click) ->
                 service.open(player, new ArenasMenu(service, 0)));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 

@@ -10,15 +10,15 @@ d'intégrité et le dépannage. Le détail des modèles et de leur édition se t
 | Élément | Détail |
 |---|---|
 | Format | Minecraft **1.21.4 → 26.2** — `pack_format` 46, `supported_formats` 46–999 |
-| Fichier | `ChiasseResourcePack.zip` (~152 Ko, 45 entrées) |
-| Modèles | 10 moutons (`assets/chiasse/models/sw_<id>.json`) |
-| Textures | 20 PNG 64×64 (`assets/chiasse/textures/item/`) |
+| Fichier | `ChiasseResourcePack.zip` (~166 Ko, 89 entrées) |
+| Modèles | 10 moutons (`assets/chiasse/models/sw_<id>.json`), 15 icônes UI |
+| Textures | 20 PNG 64×64 + 15 PNG 16×16 (`assets/chiasse/textures/item/`) |
 | Sons | 11 Ogg Vorbis (`chiasse.sheep.*`) |
-| Définition d'item | `assets/minecraft/items/sheep_spawn_egg.json` (`range_dispatch`, CMD 1001–1010) |
+| Définitions d'items | `sheep_spawn_egg.json` (CMD 1001–1010) et 14 matériaux UI (CMD 2001–2015) |
 | Mod client | aucun |
 
-Le pack ne remplace aucune texture vanilla : il n'ajoute que les modèles des moutons, leurs
-textures et leurs sons.
+Le pack ne remplace aucune texture vanilla : il ajoute les modèles des moutons, les icônes
+des interfaces et leurs sons. Sans pack, les items UI gardent leur matériau vanilla.
 
 ## 2. Comment le rendu fonctionne
 
@@ -55,10 +55,10 @@ resource-pack:
   # true : le joueur qui refuse est déconnecté par le client ; false : œufs vanilla
   required: false
   # URL HTTPS publique du ZIP
-  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v1.1.3/ChiasseResourcePack.zip"
+  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v2.1.0/ChiasseResourcePack.zip"
   # SHA-1 hexadécimal minuscule (40 caractères) ; absent/invalide = pack non envoyé
-  sha1: "5cad72bc4babfabf1b38159b50080f0518861073"
-  prompt: "&eChiasse Resource Pack &7: moutons 3D SheepWars"
+  sha1: "8ce2cd032245c95bab559d3e8680bb4000527b73"
+  prompt: "&eChiasse Resource Pack &7: moutons 3D et icônes d'interface"
 ```
 
 Si `enabled` est `true` mais que `url` est vide, le plugin désactive l'envoi et journalise
@@ -170,10 +170,11 @@ ajoute un point de friction et des faux positifs (proxy, antivirus, connexion le
 
 ## 10. Vérifications effectuées
 
-- `python tools/build_resource_pack.py` : validation de 45 fichiers, 10 modèles, 11 sons,
-  puis écriture du ZIP et du SHA-1.
+- `python tools/build_resource_pack.py` : validation de 89 fichiers, 10 modèles, 15 icônes UI,
+  11 sons, puis écriture du ZIP et du SHA-1.
 - Contrôle indépendant du ZIP : chaque entrée de `items/sheep_spawn_egg.json` résout vers un
-  modèle présent, chaque texture déclarée existe, chaque son de `sounds.json` existe.
+  modèle présent, chaque texture déclarée existe, chaque son de `sounds.json` existe ;
+  chaque icône UI a son modèle et sa définition d'item.
 - Rendu isométrique hors-ligne (`SOURCES/preview.png`) : proportions et UV vérifiés, aucune
   face dégénérée.
 - **Non vérifié** : rendu en jeu avec un client Minecraft 1.21.4 (aucun client disponible

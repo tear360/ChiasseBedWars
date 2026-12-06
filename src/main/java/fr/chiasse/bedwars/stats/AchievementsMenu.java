@@ -18,8 +18,14 @@ public final class AchievementsMenu extends Menu {
     private final PlayerProfile target;
 
     public AchievementsMenu(ChiasseBedWars plugin, PlayerProfile target) {
-        super(plugin, "&8» &aSuccès &8· &f" + (target == null ? "?" : target.nameOrUnknown()), 6);
+        super(plugin, "&8» &aSuccès", 6);
         this.target = target;
+    }
+
+    @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.stats.achievements.title",
+                "player", target == null ? tr(viewer, "gui.common.unknown") : target.nameOrUnknown());
     }
 
     @Override
@@ -32,22 +38,26 @@ public final class AchievementsMenu extends Menu {
             }
             boolean unlocked = target != null && target.achievements.contains(achievement.id);
             List<String> lore = new ArrayList<>();
-            lore.add("&7" + achievement.description);
+            lore.add("&7" + tr(viewer, "gui.stats.achievement." + achievement.id + ".description"));
             lore.add("");
-            lore.add(unlocked ? "&a✔ Débloqué" : "&c✘ Non débloqué");
+            lore.add(unlocked ? tr(viewer, "gui.stats.achievement.unlocked")
+                    : tr(viewer, "gui.stats.achievement.locked"));
             if (achievement.xp > 0) {
-                lore.add("&7Récompense : &b+" + achievement.xp + " XP &7/ &6+" + achievement.coins + " pièces");
+                lore.add(tr(viewer, "gui.stats.achievement.reward",
+                        "xp", achievement.xp, "coins", achievement.coins));
             }
             if (achievement.rare) {
-                lore.add("&d★ Succès rare");
+                lore.add(tr(viewer, "gui.stats.achievement.rare"));
             }
             Material material = unlocked ? achievement.icon : Material.GRAY_DYE;
-            set(slot++, Items.make(material, (unlocked ? "&a" : "&c") + achievement.display, lore));
+            set(slot++, Items.make(material, (unlocked ? "&a" : "&c")
+                    + tr(viewer, "gui.stats.achievement." + achievement.id + ".name"), lore));
         }
         int unlockedCount = target == null ? 0 : target.achievements.size();
-        set(49, Items.make(Material.BOOK, "&eProgression",
-                "&7Succès débloqués : &a" + unlockedCount + "&7/&f" + AchievementRegistry.ALL.size()));
-        set(45, Items.make(Material.ARROW, "&7Retour"), player -> plugin.menus().back(player));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), p -> p.closeInventory());
+        set(49, Items.make(Material.BOOK, tr(viewer, "gui.stats.achievement.progress-title"), List.of(
+                tr(viewer, "gui.stats.achievement.progress",
+                        "count", unlockedCount, "total", AchievementRegistry.ALL.size()))));
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.back")), player -> plugin.menus().back(player));
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), p -> p.closeInventory());
     }
 }

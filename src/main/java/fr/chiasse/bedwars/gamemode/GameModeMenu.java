@@ -4,6 +4,8 @@ import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.menu.Menu;
 import fr.chiasse.bedwars.util.Items;
 import fr.chiasse.bedwars.util.Text;
+import fr.chiasse.bedwars.util.UiIcon;
+import fr.chiasse.bedwars.util.UiItems;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -21,6 +23,11 @@ public final class GameModeMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "modes.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
         int slot = 11;
@@ -28,28 +35,29 @@ public final class GameModeMenu extends Menu {
             if (slot > 15) {
                 break;
             }
-            set(slot++, icon(mode), player -> {
+            set(slot++, icon(viewer, mode), player -> {
                 player.closeInventory();
                 mode.openMenu(player);
             });
         }
-        set(22, Items.make(Material.BARRIER, "&cFermer"), player -> player.closeInventory());
+        set(22, UiItems.make(UiIcon.CLOSE, tr(viewer, "gui.common.close")), player -> player.closeInventory());
     }
 
-    private ItemStack icon(GameMode mode) {
+    private ItemStack icon(Player viewer, GameMode mode) {
         List<String> lore = new ArrayList<>();
         lore.add("&7" + mode.description());
         lore.add(" ");
         if (!mode.available()) {
-            lore.add("&cMode desactive sur ce serveur.");
-            lore.add("&8Activez son module dans config.yml.");
+            lore.add(tr(viewer, "gui.lobby.gamemode.disabled"));
+            lore.add(tr(viewer, "gui.lobby.gamemode.disabled-hint"));
         } else {
-            lore.add("&fEn partie : &e" + mode.playing());
-            lore.add("&fEn file : &e" + mode.waiting());
+            lore.add(tr(viewer, "gui.lobby.gamemode.playing", "count", mode.playing()));
+            lore.add(tr(viewer, "gui.lobby.gamemode.waiting", "count", mode.waiting()));
             lore.add(" ");
-            lore.add("&eClique pour ouvrir.");
+            lore.add(tr(viewer, "gui.lobby.gamemode.click"));
         }
-        ItemStack stack = Items.make(mode.icon(), "&f&l" + mode.display(), lore);
+        ItemStack stack = UiItems.makeForMode(mode.id(), mode.icon(),
+                "&f&l" + mode.display().toUpperCase(), lore);
         return mode.available() ? Items.glow(stack) : stack;
     }
 

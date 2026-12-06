@@ -3,6 +3,7 @@ package fr.chiasse.bedwars.ending;
 import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.api.BwApi;
 import fr.chiasse.bedwars.data.PlayerProfile;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.menu.Menu;
 import fr.chiasse.bedwars.model.GameModeType;
 import fr.chiasse.bedwars.model.GameSettings;
@@ -22,6 +23,8 @@ import java.util.UUID;
 
 /**
  * Écran de résultats détaillé : podium, statistiques, récompenses et actions.
+ * Tous les libellés passent par les clés de traduction, dans la langue du
+ * spectateur.
  */
 public final class VictoryMenu extends Menu {
 
@@ -44,11 +47,18 @@ public final class VictoryMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.ending.results.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, "&8");
+        Language language = plugin.messages().languageOf(viewer);
 
-        set(4, header());
-        set(8, Items.make(Material.BARRIER, "&cFermer", "&7Clique pour retourner au lobby"),
+        set(4, header(viewer));
+        set(8, Items.make(Material.BARRIER, tr(viewer, "gui.common.close"),
+                tr(viewer, "gui.ending.results.close-lore")),
                 player -> player.closeInventory());
 
         int[] categorySlots = {10, 12, 14, 16};
@@ -56,87 +66,92 @@ public final class VictoryMenu extends Menu {
         for (int i = 0; i < categories.size() && i < categorySlots.length; i++) {
             PodiumCategory category = categories.get(i);
             set(categorySlots[i], Items.make(category.icon(),
-                    "&6&l" + category.title(), category.lore(summary)));
+                    "&6&l" + plugin.messages().get(language, category.titleKey()),
+                    category.lore(summary, plugin.messages(), language)));
         }
 
-        set(20, Items.make(Material.CLOCK, "&e&lDurée",
-                "&7Temps de jeu : &f" + TimeUtil.duration(summary.durationSeconds()),
-                "&7Fin : &f" + endReason(summary.endReason)));
-        set(22, Items.make(Material.MAP, "&b&lCarte",
-                "&7Arène : &f" + summary.arena,
-                "&7Thème : " + summary.themeId().colored(),
-                "&7Mode : &f" + summary.gameMode().display(),
-                "&7Variante : " + summary.gameVariant().colored()));
-        set(24, rewards());
+        set(20, Items.make(Material.CLOCK, tr(viewer, "gui.ending.results.duration-name"),
+                tr(viewer, "gui.ending.results.duration-lore",
+                        "duration", TimeUtil.duration(summary.durationSeconds())),
+                tr(viewer, "gui.ending.results.end-lore", "reason", endReason(viewer, summary.endReason))));
+        set(22, Items.make(Material.MAP, tr(viewer, "gui.ending.results.map-name"),
+                tr(viewer, "gui.common.arena", "arena", summary.arena),
+                tr(viewer, "gui.common.theme", "theme", summary.themeId().colored()),
+                tr(viewer, "gui.common.mode", "mode", summary.gameMode().display()),
+                tr(viewer, "gui.ending.results.map-variant", "variant", summary.gameVariant().colored())));
+        set(24, rewards(viewer));
 
         buildPlayerList(viewer);
 
-        set(45, Items.make(Material.ARROW, "&7Page précédente"), player -> {
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.common.previous")), player -> {
             if (page > 0) {
                 page--;
                 refresh(player);
             }
         });
-        set(46, Items.make(Material.ARROW, "&7Page suivante"), player -> {
+        set(46, Items.make(Material.ARROW, tr(viewer, "gui.common.next")), player -> {
             if ((page + 1) * PAGE_SIZE < summary.players.size()) {
                 page++;
                 refresh(player);
             }
         });
-        set(47, Items.make(Material.LIME_CONCRETE, "&a&lRejouer",
-                "&7Relancer une partie en " + summary.gameMode().display(),
-                "&7dans la file d'attente."), this::replay);
-        set(48, Items.make(Material.BOOK, "&d&lReplay",
-                "&7Revoir cette partie",
-                "&7(parties enregistrées uniquement)."), player -> {
+        set(47, Items.make(Material.LIME_CONCRETE, tr(viewer, "gui.ending.results.replay-name"),
+                tr(viewer, "gui.ending.results.replay-lore1", "mode", summary.gameMode().display()),
+                tr(viewer, "gui.ending.results.replay-lore2")), this::replay);
+        set(48, Items.make(Material.BOOK, tr(viewer, "gui.ending.results.replayview-name"),
+                tr(viewer, "gui.ending.results.replayview-lore1"),
+                tr(viewer, "gui.ending.results.replayview-lore2")), player -> {
             player.closeInventory();
             BwApi api = api();
             if (api != null && api.replays() != null) {
                 api.replays().openMenu(player);
             }
         });
-        set(49, Items.make(Material.ENDER_PEARL, "&b&lRetour au lobby",
-                "&7Quitter l'écran de résultats."), player -> {
+        set(49, Items.make(Material.ENDER_PEARL, tr(viewer, "gui.ending.results.lobby-name"),
+                tr(viewer, "gui.ending.results.lobby-lore")), player -> {
             player.closeInventory();
             BwApi api = api();
             if (api != null && api.lobby() != null) {
                 api.lobby().send(player);
             }
         });
-        set(53, Items.make(Material.PAPER, "&7Page &f" + (page + 1) + "&7/&f" + pages(),
-                "&7" + summary.players.size() + " joueur(s)"));
+        set(53, Items.make(Material.PAPER,
+                tr(viewer, "gui.common.page", "page", page + 1, "pages", pages()),
+                tr(viewer, "gui.ending.results.page-lore", "count", summary.players.size())));
     }
 
-    private ItemStack header() {
+    private ItemStack header(Player viewer) {
         TeamColor color = summary.winnerTeam == null ? null : TeamColor.parse(summary.winnerTeam);
         Material icon = color == null ? Material.WHITE_BANNER : color.banner();
         List<String> lore = new ArrayList<>();
-        lore.add(color == null ? "&7Aucune équipe gagnante" : "&7Équipe gagnante : " + color.colored());
-        lore.add("&7Durée : &f" + TimeUtil.duration(summary.durationSeconds()));
-        lore.add("&7Arène : &f" + summary.arena);
+        lore.add(color == null
+                ? tr(viewer, "gui.ending.results.no-winner")
+                : tr(viewer, "gui.ending.results.winner-team", "team", color.colored()));
+        lore.add(tr(viewer, "gui.common.duration", "duration", TimeUtil.duration(summary.durationSeconds())));
+        lore.add(tr(viewer, "gui.common.arena", "arena", summary.arena));
         if (summary.ranked) {
-            lore.add("&6Partie classée &7- saison &f" + summary.season);
+            lore.add(tr(viewer, "gui.ending.results.ranked", "season", summary.season));
         }
         lore.add("&8 ");
-        lore.add("&7Joueurs : &f" + summary.players.size());
-        return Items.make(icon, "&6&lVICTOIRE &8- &f" + summary.arena, lore);
+        lore.add(tr(viewer, "gui.common.players", "count", summary.players.size()));
+        return Items.make(icon, tr(viewer, "gui.ending.results.header", "arena", summary.arena), lore);
     }
 
-    private ItemStack rewards() {
+    private ItemStack rewards(Player viewer) {
         PlayerResult mine = summary.result(viewerId);
         PlayerProfile profile = profile(viewerId);
         List<String> lore = new ArrayList<>();
         long xp = mine == null ? 0 : mine.xpEarned;
         long coins = mine == null ? 0 : mine.coinsEarned;
-        lore.add("&7XP gagnée : &b+" + xp);
-        lore.add("&7Pièces gagnées : &6+" + coins);
+        lore.add(tr(viewer, "gui.ending.results.xp-earned", "xp", xp));
+        lore.add(tr(viewer, "gui.ending.results.coins-earned", "coins", coins));
         if (profile != null) {
-            lore.add("&7Niveau actuel : &e" + profile.level);
-            lore.add("&7XP totale : &f" + profile.xp);
-            lore.add("&7Pièces : &6" + profile.coins);
+            lore.add(tr(viewer, "gui.ending.results.current-level", "level", profile.level));
+            lore.add(tr(viewer, "gui.ending.results.total-xp", "xp", profile.xp));
+            lore.add(tr(viewer, "gui.common.coins", "coins", profile.coins));
             if (summary.ranked) {
-                lore.add("&7Classement : " + profile.rated.tier().colored()
-                        + " &8(&f" + profile.rated.rating + "&8)");
+                lore.add(tr(viewer, "gui.ending.results.rating",
+                        "tier", profile.rated.tier().colored(), "rating", profile.rated.rating));
             }
             int active = 0;
             BwApi api = api();
@@ -148,10 +163,10 @@ public final class VictoryMenu extends Menu {
                     // defis indisponibles
                 }
             }
-            lore.add("&7Défis actifs : &f" + active + " &8(/challenges)");
-            lore.add("&7Succès : &f" + profile.achievements.size());
+            lore.add(tr(viewer, "gui.ending.results.active-challenges", "count", active));
+            lore.add(tr(viewer, "gui.ending.results.achievements", "count", profile.achievements.size()));
         }
-        return Items.make(Material.EXPERIENCE_BOTTLE, "&a&lRécompenses",
+        return Items.make(Material.EXPERIENCE_BOTTLE, tr(viewer, "gui.ending.results.rewards-name"),
                 lore.toArray(new String[0]));
     }
 
@@ -169,23 +184,27 @@ public final class VictoryMenu extends Menu {
             PlayerResult result = results.get(index);
             TeamColor color = result.team == null ? null : TeamColor.parse(result.team);
             List<String> lore = new ArrayList<>();
-            lore.add(color == null ? "&7Équipe : &f—" : "&7Équipe : " + color.colored());
-            lore.add("&7Éliminations : &f" + result.kills
-                    + " &8(&7finales : &f" + result.finalKills + "&8)");
-            lore.add("&7Morts : &f" + result.deaths + " &8• &7K/D : &f"
-                    + String.format("%.2f", result.kd()));
-            lore.add("&7Lits détruits : &f" + result.bedsBroken);
-            lore.add("&7Ressources : &f" + result.resources);
-            lore.add("&7Dégâts : &f" + result.damageDealt);
-            lore.add("&7Blocs posés : &f" + result.blocksPlaced);
-            lore.add("&7XP : &b+" + result.xpEarned + " &8• &7Pièces : &6+" + result.coinsEarned);
-            lore.add(result.winner ? "&a&lVICTOIRE" : "&c&lDÉFAITE");
+            lore.add(color == null
+                    ? tr(viewer, "gui.ending.results.player-team-none")
+                    : tr(viewer, "gui.common.team", "team", color.colored()));
+            lore.add(tr(viewer, "gui.ending.results.player-kills",
+                    "kills", result.kills, "finalKills", result.finalKills));
+            lore.add(tr(viewer, "gui.ending.results.player-deaths",
+                    "deaths", result.deaths, "kd", String.format("%.2f", result.kd())));
+            lore.add(tr(viewer, "gui.common.beds", "beds", result.bedsBroken));
+            lore.add(tr(viewer, "gui.ending.results.player-resources", "resources", result.resources));
+            lore.add(tr(viewer, "gui.ending.results.player-damage", "damage", result.damageDealt));
+            lore.add(tr(viewer, "gui.ending.results.player-blocks", "blocks", result.blocksPlaced));
+            lore.add(tr(viewer, "gui.ending.results.player-rewards",
+                    "xp", result.xpEarned, "coins", result.coinsEarned));
+            lore.add(tr(viewer, result.winner ? "gui.common.victory" : "gui.common.defeat"));
             String name = (result.winner ? "&a✔ " : "&c✘ ")
-                    + (color == null ? "&f" : color.colorCode()) + (result.name == null ? "Inconnu" : result.name);
+                    + (color == null ? "&f" : color.colorCode())
+                    + (result.name == null ? tr(viewer, "gui.common.unknown") : result.name);
             set(slot, Items.head(result.uuid, name, lore));
         }
         if (viewer != null && results.isEmpty()) {
-            set(LIST_START + 4, Items.make(Material.BARRIER, "&7Aucun joueur"));
+            set(LIST_START + 4, Items.make(Material.BARRIER, tr(viewer, "gui.ending.results.none")));
         }
     }
 
@@ -222,16 +241,16 @@ public final class VictoryMenu extends Menu {
         return Math.max(1, (int) Math.ceil(summary.players.size() / (double) PAGE_SIZE));
     }
 
-    private String endReason(String reason) {
+    private String endReason(Player viewer, String reason) {
         if (reason == null) {
-            return "élimination";
+            return tr(viewer, "gui.ending.reason.elimination");
         }
         return switch (reason.toLowerCase()) {
-            case "elimination" -> "élimination";
-            case "sudden_death", "deathmatch" -> "mort subite";
-            case "timeout", "time" -> "temps écoulé";
-            case "stop", "admin" -> "arrêt administrateur";
-            case "draw" -> "match nul";
+            case "elimination" -> tr(viewer, "gui.ending.reason.elimination");
+            case "sudden_death", "deathmatch" -> tr(viewer, "gui.ending.reason.sudden-death");
+            case "timeout", "time" -> tr(viewer, "gui.ending.reason.timeout");
+            case "stop", "admin" -> tr(viewer, "gui.ending.reason.admin");
+            case "draw" -> tr(viewer, "gui.ending.reason.draw");
             default -> reason;
         };
     }

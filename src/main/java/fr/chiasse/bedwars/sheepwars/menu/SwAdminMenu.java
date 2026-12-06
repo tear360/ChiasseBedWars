@@ -1,6 +1,5 @@
 package fr.chiasse.bedwars.sheepwars.menu;
 
-import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.menu.Menu;
 import fr.chiasse.bedwars.model.ThemeId;
 import fr.chiasse.bedwars.sheepwars.SheepWarsModule;
@@ -30,74 +29,84 @@ public final class SwAdminMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "sw.menu.admin");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.RED_STAINED_GLASS_PANE, " ");
-        set(10, Items.make(Material.GRASS_BLOCK, "&aGenerer une map",
-                List.of("&7Theme aleatoire, validee automatiquement.",
-                        "&7Puis /sw arena save <nom>")), player -> {
+        set(10, Items.make(Material.GRASS_BLOCK, tr(viewer, "gui.sheepwars.admin.generate.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.generate.lore1"),
+                        tr(viewer, "gui.sheepwars.admin.generate.lore2"))), player -> {
             player.closeInventory();
             generate(player);
         });
-        set(11, Items.make(Material.COMPARATOR, "&eValider la derniere map",
-                List.of("&7Rapport complet de validation.")), player -> {
+        set(11, Items.make(Material.COMPARATOR, tr(viewer, "gui.sheepwars.admin.validate.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.validate.lore"))), player -> {
             player.closeInventory();
             SwArena arena = module.arenas().lastGenerated();
             if (arena == null) {
-                player.sendMessage(Text.c("&cAucune map generee."));
+                player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.no-map")));
                 return;
             }
             for (String line : module.validator().validate(arena).report().split("\n")) {
                 player.sendMessage(Text.c("&f" + line));
             }
         });
-        set(12, Items.make(Material.EMERALD_BLOCK, "&aFiger en template",
-                List.of("&7Copie le monde et l'arene", "&7dans sheepwars-maps/.")), player -> {
+        set(12, Items.make(Material.EMERALD_BLOCK, tr(viewer, "gui.sheepwars.admin.freeze.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.freeze.lore1"),
+                        tr(viewer, "gui.sheepwars.admin.freeze.lore2"))), player -> {
             player.closeInventory();
             SwArena arena = module.arenas().lastGenerated();
             if (arena == null) {
-                player.sendMessage(Text.c("&cAucune map generee."));
+                player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.no-map")));
                 return;
             }
             SwMapValidator.Result result = module.validator().validate(arena);
             if (!result.valid()) {
-                player.sendMessage(Text.c("&cMap invalide :\n" + result.report()));
+                player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.map-invalid",
+                        "report", result.report())));
                 return;
             }
             String name = "sw-" + arena.theme.toLowerCase(Locale.ROOT) + "-" + (arena.seed & 0xffff);
             SwArena saved = module.arenas().saveTemplate(name, arena);
             if (saved == null) {
-                player.sendMessage(Text.c("&cSauvegarde impossible."));
+                player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.save-failed")));
                 return;
             }
             module.arenas().forgetGenerated(arena.name);
             fr.chiasse.bedwars.arena.WorldService.of(module.plugin()).deleteWorld(arena.world);
-            player.sendMessage(Text.c("&aTemplate &f" + saved.name + "&a sauvegarde."));
+            player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.template-saved",
+                    "name", saved.name)));
         });
-        set(13, Items.make(Material.MAP, "&bTemplates",
-                List.of("&7" + module.arenas().templates().size() + " map(s) figee(s).")), player -> {
+        set(13, Items.make(Material.MAP, tr(viewer, "gui.sheepwars.admin.templates.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.templates.lore",
+                        "count", module.arenas().templates().size()))), player -> {
             player.closeInventory();
             for (SwArena arena : module.arenas().templates()) {
-                player.sendMessage(Text.c("&f- &b" + arena.name + " &7(" + arena.theme + ", "
-                        + arena.teamCount() + " equipes)"));
+                player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.templates.line",
+                        "name", arena.name, "theme", arena.theme, "teams", arena.teamCount())));
             }
         });
-        set(14, Items.make(Material.SHEEP_SPAWN_EGG, "&dEncyclopedie",
-                List.of("&7Tester et donner des moutons.")), player -> {
+        set(14, Items.make(Material.SHEEP_SPAWN_EGG, tr(viewer, "gui.sheepwars.admin.encyclopedia.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.encyclopedia.lore"))), player -> {
             player.closeInventory();
             module.openEncyclopedia(player);
         });
-        set(15, Items.make(Material.REPEATER, "&eRecharger la configuration",
-                List.of("&7sheepwars.yml, sheep-types.yml,", "&7resource-pack.yml")), player -> {
+        set(15, Items.make(Material.REPEATER, tr(viewer, "gui.sheepwars.admin.reload.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.reload.lore1"),
+                        tr(viewer, "gui.sheepwars.admin.reload.lore2"))), player -> {
             player.closeInventory();
             module.reload();
-            player.sendMessage(Text.c("&aConfiguration SheepWars rechargee."));
+            player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.reload.done")));
         });
-        set(16, Items.make(Material.BOOK, "&fStatut",
-                List.of("&7Sessions, files, moutons, pack.")), player -> {
+        set(16, Items.make(Material.BOOK, tr(viewer, "gui.sheepwars.admin.status.name"),
+                List.of(tr(viewer, "gui.sheepwars.admin.status.lore"))), player -> {
             player.closeInventory();
             status(player);
         });
-        set(31, Items.make(Material.ARROW, "&7Retour"), player -> {
+        set(31, Items.make(Material.ARROW, tr(viewer, "gui.common.back")), player -> {
             player.closeInventory();
             module.openMenu(player);
         });
@@ -109,19 +118,21 @@ public final class SwAdminMenu extends Menu {
         long seed = System.nanoTime();
         String world = SwMapGenerator.worldName(theme, seed) + "_a" + (System.nanoTime() % 10000);
         long start = System.currentTimeMillis();
-        player.sendMessage(Text.c("&7Generation asynchrone..."));
+        player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.generating")));
         module.generator().generateAsync(theme, module.config(), seed, 0, world).thenAccept(arena -> {
             if (arena == null) {
-                player.sendMessage(Text.c("&cGeneration impossible."));
+                player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.generate-failed")));
                 return;
             }
             module.arenas().track(arena);
             long millis = System.currentTimeMillis() - start;
             SwMapValidator.Result result = module.validator().validate(arena);
-            player.sendMessage(Text.c("&aMap &f" + arena.name + "&a generee en &f" + millis + " ms &7("
-                    + theme + ", " + arena.teamCount() + " equipes, " + arena.magicWools.size()
-                    + " laines, hors thread principal)"));
-            player.sendMessage(Text.c(result.valid() ? "&aValidation OK" : "&cValidation en echec"));
+            player.sendMessage(Text.c(tr(player, "gui.sheepwars.admin.generated",
+                    "name", arena.name, "ms", millis, "theme", theme,
+                    "teams", arena.teamCount(), "wools", arena.magicWools.size())));
+            player.sendMessage(Text.c(tr(player, result.valid()
+                    ? "gui.sheepwars.admin.validation-ok"
+                    : "gui.sheepwars.admin.validation-failed")));
             if (!result.valid()) {
                 for (String line : result.report().split("\n")) {
                     player.sendMessage(Text.c("&7" + line));
@@ -132,13 +143,13 @@ public final class SwAdminMenu extends Menu {
 
     private void status(Player player) {
         List<String> lines = new ArrayList<>();
-        lines.add("&fSessions &8: &b" + module.sessions().count()
-                + " &8| &fJoueurs &8: &b" + module.sessions().playing());
-        lines.add("&fFiles &8: &b" + module.queues().total()
-                + " &8| &fMoutons en vol &8: &b" + module.projectiles().total());
-        lines.add("&fTemplates &8: &b" + module.arenas().templates().size()
-                + " &8| &fMoutons &8: &b" + module.registry().size());
-        lines.add("&fPack &8: &7" + module.resourcePack().status());
+        lines.add(tr(player, "gui.sheepwars.admin.status.line1",
+                "sessions", module.sessions().count(), "players", module.sessions().playing()));
+        lines.add(tr(player, "gui.sheepwars.admin.status.line2",
+                "queues", module.queues().total(), "sheep", module.projectiles().total()));
+        lines.add(tr(player, "gui.sheepwars.admin.status.line3",
+                "templates", module.arenas().templates().size(), "sheep", module.registry().size()));
+        lines.add(tr(player, "gui.sheepwars.admin.status.pack", "status", module.resourcePack().status()));
         for (String line : lines) {
             player.sendMessage(Text.c(line));
         }

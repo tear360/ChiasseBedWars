@@ -93,7 +93,8 @@ public final class LobbyServiceImpl implements LobbyService {
         world.setSpawnLocation(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ());
 
         boolean built = isBuilt();
-        if (buildOnStart && !built) {
+        int layoutVersion = layoutVersion();
+        if (buildOnStart && (!built || layoutVersion < LobbyLayout.LAYOUT_VERSION)) {
             new LobbyBuilder(world).build();
             markBuilt();
         }
@@ -108,6 +109,8 @@ public final class LobbyServiceImpl implements LobbyService {
         dailyRewards = new DailyRewards(plugin, this);
         social = new LobbySocial(plugin, this);
 
+        // Les hologrammes precedents peuvent avoir survecu a un arret brutal.
+        holograms.purgeLegacy();
         npcs.spawnDefaults();
         showcase = new CosmeticsShowcase(plugin, world);
         showcase.build();
@@ -171,10 +174,20 @@ public final class LobbyServiceImpl implements LobbyService {
         return configuration.getBoolean("built", false);
     }
 
+    private int layoutVersion() {
+        File file = stateFile();
+        if (!file.exists()) {
+            return 0;
+        }
+        return YamlConfiguration.loadConfiguration(file)
+                .getInt("layout-version", 1);
+    }
+
     private void markBuilt() {
         try {
             YamlConfiguration configuration = new YamlConfiguration();
             configuration.set("built", true);
+            configuration.set("layout-version", LobbyLayout.LAYOUT_VERSION);
             configuration.set("built-at", System.currentTimeMillis());
             configuration.save(stateFile());
         } catch (IOException exception) {
@@ -227,15 +240,15 @@ public final class LobbyServiceImpl implements LobbyService {
         sidebar.apply(player);
 
         player.setPlayerListHeaderFooter(
-                Text.color("&c&lCHIASSE &f&lBEDWARS\n&7Lobby principal"),
+                Text.color("&6&lCHIASSEGAMES\n&7Château du lobby"),
                 Text.color("&eplay.chiasse.fr"));
 
         if (api != null && api.moduleEnabled("lobby") && api.profiles() != null) {
             PlayerProfile profile = api.profiles().get(player.getUniqueId(), player.getName());
             if (profile.settings.lobbyAnnouncements) {
                 player.showTitle(Title.title(
-                        Text.c("&c&lCHIASSE"),
-                        Text.c("&f&lCHIASSE GAMES &7· &eBienvenue " + player.getName()),
+                        Text.c("&6&lCHIASSEGAMES"),
+                        Text.c("&f&lLE CHÂTEAU DES JEUX &7· &eBienvenue " + player.getName()),
                         Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(500))));
                 api.messages().sendRaw(player, "&8» &7Bienvenue &e" + player.getName()
                         + "&7 ! Ouvre la &eboussole &7pour choisir un mode.");

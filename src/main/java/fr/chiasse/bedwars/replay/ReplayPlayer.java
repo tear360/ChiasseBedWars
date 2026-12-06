@@ -192,7 +192,7 @@ public final class ReplayPlayer {
         viewer.setFlySpeed(0.08f);
         viewer.setWalkSpeed(0.12f);
         viewer.getInventory().clear();
-        ItemStack[] hotbar = ReplayControls.hotbar();
+        ItemStack[] hotbar = ReplayControls.hotbar(viewer);
         for (int i = 0; i < hotbar.length; i++) {
             viewer.getInventory().setItem(i, hotbar[i]);
         }

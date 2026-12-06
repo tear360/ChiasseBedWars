@@ -7,7 +7,6 @@ import fr.chiasse.bedwars.sheepwars.SheepWarsModule;
 import fr.chiasse.bedwars.sheepwars.stats.SwProgress;
 import fr.chiasse.bedwars.sheepwars.stats.SwStats;
 import fr.chiasse.bedwars.util.Items;
-import fr.chiasse.bedwars.util.Text;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -28,34 +27,48 @@ public final class SwStatsMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "sw.menu.stats");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.BLACK_STAINED_GLASS_PANE, " ");
         PlayerProfile profile = module.plugin().profiles().get(viewer.getUniqueId(), viewer.getName());
         SwStats stats = profile.sheepwars == null ? new SwStats() : profile.sheepwars;
         set(4, Items.head(viewer.getUniqueId(), "&b&l" + viewer.getName(), List.of(
-                "&fNiveau &b" + stats.level() + " &8| &fXP &b" + stats.xp,
-                "&8" + Math.round(SwProgress.progress(stats.xp) * 100) + "% vers le niveau suivant")));
+                tr(viewer, "gui.sheepwars.stats.level", "level", stats.level(), "xp", stats.xp),
+                tr(viewer, "gui.sheepwars.stats.progress",
+                        "percent", Math.round(SwProgress.progress(stats.xp) * 100)))));
 
-        set(19, stat(Material.EMERALD, "&aVictoires", stats.wins,
-                "&7Winrate &f" + format(stats.winRate()) + "%"));
-        set(20, stat(Material.REDSTONE, "&cDefaites", stats.losses,
-                "&7Parties &f" + stats.games));
-        set(21, stat(Material.IRON_SWORD, "&fEliminations", stats.kills,
-                "&7Morts &f" + stats.deaths + " &8| &7K/D &f" + String.format(Locale.ROOT, "%.2f", stats.kd())));
-        set(22, stat(Material.SHEEP_SPAWN_EGG, "&bMoutons lances", stats.sheepLaunched,
-                "&7Touches &f" + stats.sheepHit + " &8| &7Precision &f" + format(stats.accuracy()) + "%"));
-        set(23, stat(Material.PURPLE_WOOL, "&dLaines magiques", stats.magicWools,
-                "&7Moutons neutres &f" + stats.neutralCaptured));
-        set(24, stat(Material.CAKE, "&6Bonus recuperes", stats.bonusCollected,
-                "&7Temps de jeu &f" + (stats.playtimeSeconds / 60) + " min"));
-        set(40, Items.make(Material.ARROW, "&7Retour"), player -> {
+        set(19, stat(viewer, Material.EMERALD, "wins", stats.wins,
+                tr(viewer, "gui.sheepwars.stats.wins.lore",
+                        "rate", format(stats.winRate()))));
+        set(20, stat(viewer, Material.REDSTONE, "losses", stats.losses,
+                tr(viewer, "gui.sheepwars.stats.losses.lore", "games", stats.games)));
+        set(21, stat(viewer, Material.IRON_SWORD, "kills", stats.kills,
+                tr(viewer, "gui.sheepwars.stats.kills.lore",
+                        "deaths", stats.deaths,
+                        "kd", String.format(Locale.ROOT, "%.2f", stats.kd()))));
+        set(22, stat(viewer, Material.SHEEP_SPAWN_EGG, "sheep", stats.sheepLaunched,
+                tr(viewer, "gui.sheepwars.stats.sheep.lore",
+                        "hits", stats.sheepHit,
+                        "accuracy", format(stats.accuracy()))));
+        set(23, stat(viewer, Material.PURPLE_WOOL, "wools", stats.magicWools,
+                tr(viewer, "gui.sheepwars.stats.wools.lore", "neutral", stats.neutralCaptured)));
+        set(24, stat(viewer, Material.CAKE, "bonus", stats.bonusCollected,
+                tr(viewer, "gui.sheepwars.stats.bonus.lore",
+                        "minutes", stats.playtimeSeconds / 60)));
+        set(40, Items.make(Material.ARROW, tr(viewer, "gui.common.back")), player -> {
             player.closeInventory();
             module.openMenu(player);
         });
     }
 
-    private ItemStack stat(Material material, String name, int value, String lore) {
-        return Items.make(material, name + " &8: &b" + value, List.of(lore));
+    private ItemStack stat(Player viewer, Material material, String id, int value, String lore) {
+        return Items.make(material,
+                tr(viewer, "gui.sheepwars.stats." + id + ".name", "value", value),
+                List.of(lore));
     }
 
     private String format(double value) {

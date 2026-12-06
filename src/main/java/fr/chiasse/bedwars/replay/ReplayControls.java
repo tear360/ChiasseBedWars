@@ -1,12 +1,16 @@
 package fr.chiasse.bedwars.replay;
 
+import fr.chiasse.bedwars.ChiasseBedWars;
+import fr.chiasse.bedwars.i18n.Language;
 import fr.chiasse.bedwars.util.Items;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -48,28 +52,56 @@ public final class ReplayControls {
         return meta.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
     }
 
-    public static ItemStack[] hotbar() {
+    /** Hotbar traduite dans la langue du joueur (langue par défaut si null). */
+    public static ItemStack[] hotbar(Player viewer) {
         return new ItemStack[]{
-                item(PAUSE, Material.CLOCK, "&eLecture / Pause", "&7Clique pour mettre en pause"),
-                item(SPEED, Material.COMPARATOR, "&bVitesse",
-                        "&7Clique pour changer la vitesse",
-                        "&7Disponible : 0.5x, 1x, 2x, 4x"),
-                item(CAMERA, Material.SPYGLASS, "&aCaméra",
-                        "&7Caméra libre, suivi de joueur",
-                        "&7et changements de perspective"),
-                item(TIMELINE, Material.BOOK, "&dChronologie",
-                        "&7Se déplacer dans le temps",
-                        "&7Reculer et avancer"),
-                item(QUIT, Material.BARRIER, "&cQuitter le replay",
-                        "&7Retour au lobby")
+                item(PAUSE, Material.CLOCK, text(viewer, "gui.replay.hotbar.pause.name"),
+                        text(viewer, "gui.replay.hotbar.pause.lore")),
+                item(SPEED, Material.COMPARATOR, text(viewer, "gui.replay.hotbar.speed.name"),
+                        text(viewer, "gui.replay.hotbar.speed.lore")),
+                item(CAMERA, Material.SPYGLASS, text(viewer, "gui.replay.hotbar.camera.name"),
+                        text(viewer, "gui.replay.hotbar.camera.lore")),
+                item(TIMELINE, Material.BOOK, text(viewer, "gui.replay.hotbar.timeline.name"),
+                        text(viewer, "gui.replay.hotbar.timeline.lore")),
+                item(QUIT, Material.BARRIER, text(viewer, "gui.replay.hotbar.quit.name"),
+                        text(viewer, "gui.replay.hotbar.quit.lore"))
         };
     }
 
+    /** Variante sans spectateur : langue par défaut du serveur. */
+    public static ItemStack[] hotbar() {
+        return hotbar(null);
+    }
+
+    public static List<String> controlLore(Player viewer) {
+        return lore(viewer, "gui.replay.hotbar.help");
+    }
+
     public static List<String> controlLore() {
-        return List.of(
-                "&8Replay ChiasseBedWars",
-                "&7Clic gauche : lecture / pause",
-                "&7Clic droit : menu de contrôle"
-        );
+        return controlLore(null);
+    }
+
+    private static Language language(Player viewer) {
+        ChiasseBedWars plugin = ChiasseBedWars.get();
+        if (plugin == null || plugin.messages() == null) {
+            return Language.FR;
+        }
+        return viewer == null ? plugin.messages().defaultLanguage() : plugin.messages().languageOf(viewer);
+    }
+
+    private static String text(Player viewer, String key) {
+        ChiasseBedWars plugin = ChiasseBedWars.get();
+        if (plugin == null || plugin.messages() == null) {
+            return key;
+        }
+        return plugin.messages().get(language(viewer), key);
+    }
+
+    private static List<String> lore(Player viewer, String key) {
+        ChiasseBedWars plugin = ChiasseBedWars.get();
+        if (plugin == null || plugin.messages() == null) {
+            return List.of(key);
+        }
+        return new ArrayList<>(plugin.messages().lore(language(viewer), key));
     }
 }

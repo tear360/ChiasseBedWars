@@ -35,6 +35,11 @@ public final class GameDetailMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.admin.game-detail.title", "arena", shortArena(game));
+    }
+
+    @Override
     public void build(Player viewer) {
         Map<String, Object> snapshot = Map.of();
         try {
@@ -44,68 +49,81 @@ public final class GameDetailMenu extends Menu {
         }
 
         List<String> lore = new ArrayList<>();
-        lore.add("&7Etat : " + game.state().colored());
-        lore.add("&7Arène : &f" + game.arenaName() + " &7| Map : &f" + game.mapName());
-        lore.add("&7Theme : " + game.theme().colored());
-        lore.add("&7Mode : &f" + game.mode().display() + " &7| Variante : " + game.variant().colored());
-        lore.add("&7Classee : " + (game.ranked() ? "&aoui" : "&7non"));
-        lore.add("&7Joueurs : &f" + game.playerCount() + "&7/&f" + game.maxPlayers()
-                + " &7| Spectateurs : &f" + game.spectators().size());
-        lore.add("&7Equipes vivantes : &f" + game.aliveTeams());
-        lore.add("&7Duree : &f" + TimeUtil.duration(Math.max(0,
-                (System.currentTimeMillis() - game.startedAt()) / 1000)));
+        lore.add(tr(viewer, "gui.admin.game-detail.lore.state", "state", game.state().colored()));
+        lore.add(tr(viewer, "gui.admin.game-detail.lore.arena",
+                "arena", game.arenaName(), "map", game.mapName()));
+        lore.add(tr(viewer, "gui.common.theme", "theme", game.theme().colored()));
+        lore.add(tr(viewer, "gui.admin.game-detail.lore.mode",
+                "mode", game.mode().display(), "variant", game.variant().colored()));
+        lore.add(tr(viewer, game.ranked()
+                ? "gui.admin.game-detail.lore.ranked" : "gui.admin.game-detail.lore.unranked"));
+        lore.add(tr(viewer, "gui.admin.game-detail.lore.players",
+                "players", game.playerCount(), "max", game.maxPlayers(),
+                "spectators", game.spectators().size()));
+        lore.add(tr(viewer, "gui.admin.game-detail.lore.alive-teams", "count", game.aliveTeams()));
+        lore.add(tr(viewer, "gui.common.duration", "duration",
+                TimeUtil.duration(Math.max(0,
+                        (System.currentTimeMillis() - game.startedAt()) / 1000))));
         Object teams = snapshot.get("teams");
         if (teams instanceof List<?> list && !list.isEmpty()) {
             lore.add("");
-            lore.add("&7Equipes :");
+            lore.add(tr(viewer, "gui.admin.game-detail.lore.teams"));
             for (int i = 0; i < Math.min(8, list.size()); i++) {
                 lore.add("&8- &7" + list.get(i));
             }
         }
         lore.add("");
-        lore.add("&8ID : " + game.id());
-        set(4, Items.make(Material.PAPER, "&ePartie &f" + shortArena(game), lore));
+        lore.add(tr(viewer, "gui.admin.game-detail.lore.id", "id", game.id()));
+        set(4, Items.make(Material.PAPER, tr(viewer, "gui.admin.game-detail.header",
+                "arena", shortArena(game)), lore));
 
-        set(19, Items.make(Material.ENDER_PEARL, "&aTeleporter l'administrateur",
-                        "&7Te teleporte en spectateur",
-                        "&7sur cette partie.",
-                        "",
-                        "&eClique pour te teleporter"),
+        set(19, Items.make(Material.ENDER_PEARL, tr(viewer, "gui.admin.game-detail.teleport.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.game-detail.teleport.lore.1"),
+                                tr(viewer, "gui.admin.game-detail.teleport.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.game-detail.teleport.click"))),
                 (player, click) -> {
                     player.closeInventory();
                     service.teleportToGame(player, game);
                 });
 
-        set(21, Items.make(Material.PLAYER_HEAD, "&eJoueurs de la partie",
-                        "&7Voir les joueurs et te teleporter",
-                        "&7vers l'un d'eux.",
-                        "",
-                        "&f" + game.playerCount() + " &7joueur(s)",
-                        "&eClique pour ouvrir"),
+        set(21, Items.make(Material.PLAYER_HEAD, tr(viewer, "gui.admin.game-detail.players.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.game-detail.players.lore.1"),
+                                tr(viewer, "gui.admin.game-detail.players.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.game-detail.players.count", "count", game.playerCount()),
+                                tr(viewer, "gui.admin.game-detail.players.click"))),
                 (player, click) -> service.open(player, new PlayersListMenu(service, game, 0)));
 
-        set(23, Items.make(Material.REDSTONE, "&6Inspecter les generateurs",
-                        "&7Voir les generateurs de la map",
-                        "&7et s'y teleporter.",
-                        "",
-                        "&eClique pour ouvrir"),
+        set(23, Items.make(Material.REDSTONE, tr(viewer, "gui.admin.game-detail.generators.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.game-detail.generators.lore.1"),
+                                tr(viewer, "gui.admin.game-detail.generators.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.game-detail.generators.click"))),
                 (player, click) -> service.open(player, new GeneratorListMenu(service, game.arenaName(), 0)));
 
-        set(25, Items.make(Material.TNT, "&cArreter la partie",
-                        "&7Arrete immediatement la partie.",
-                        "&7Les joueurs sont renvoyes au lobby.",
-                        "",
-                        "&cAction irreversible",
-                        "&eClique pour demander confirmation"),
+        set(25, Items.make(Material.TNT, tr(viewer, "gui.admin.game-detail.stop.name"),
+                        List.of(
+                                tr(viewer, "gui.admin.game-detail.stop.lore.1"),
+                                tr(viewer, "gui.admin.game-detail.stop.lore.2"),
+                                "",
+                                tr(viewer, "gui.admin.game-detail.stop.warning"),
+                                tr(viewer, "gui.admin.game-detail.stop.click"))),
                 (player, click) -> service.open(player, new ConfirmMenu(plugin,
-                        "Arreter la partie " + game.arenaName() + " (" + game.playerCount() + " joueurs).",
+                        "gui.admin.confirm.stop-game",
+                        new Object[]{"arena", game.arenaName(), "players", game.playerCount()},
                         () -> service.stopGame(player, game),
                         () -> service.open(player, new ActiveGamesMenu(service, 0)))));
 
-        set(40, Items.make(Material.COMPASS, "&aRafraichir"), (player, click) -> refresh(player));
-        set(45, Items.make(Material.ARROW, "&7Retour aux parties"), (player, click) ->
+        set(40, Items.make(Material.COMPASS, tr(viewer, "gui.common.refresh")),
+                (player, click) -> refresh(player));
+        set(45, Items.make(Material.ARROW, tr(viewer, "gui.admin.game-detail.back")), (player, click) ->
                 service.open(player, new ActiveGamesMenu(service, 0)));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 

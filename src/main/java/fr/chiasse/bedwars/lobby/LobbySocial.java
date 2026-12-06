@@ -24,16 +24,6 @@ public final class LobbySocial {
     public static final List<String> EMOTES = List.of(
             "GG", "Bien joué !", "Aide-moi !", "Salut !", "Rire", "Merci !", "Bonne chance !", "Bienvenue !");
 
-    private static final String[] EMOTE_MESSAGES = {
-            "&e{player} &7» &fGG !",
-            "&e{player} &7» &fBien joué !",
-            "&e{player} &7» &cÀ l'aide !",
-            "&e{player} &7» &fSalut tout le monde !",
-            "&e{player} &7» &6HAHAHA",
-            "&e{player} &7» &aMerci !",
-            "&e{player} &7» &bBonne chance !",
-            "&e{player} &7» &dBienvenue !"
-    };
 
     private final ChiasseBedWars plugin;
     private final LobbyServiceImpl lobby;
@@ -49,7 +39,7 @@ public final class LobbySocial {
     }
 
     public void emote(Player player, int index) {
-        if (index < 0 || index >= EMOTE_MESSAGES.length) {
+        if (index < 0 || index >= EMOTES.size()) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -58,18 +48,19 @@ public final class LobbySocial {
             return;
         }
         cooldowns.put(player.getUniqueId(), now);
-        String message = EMOTE_MESSAGES[index].replace("{player}", player.getName());
-        broadcast(player, Text.color(message));
+        broadcast(player, index);
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.5f, 1.4f);
         player.getWorld().spawnParticle(Particle.NOTE, player.getLocation().add(0, 2.2, 0), 6, 0.3, 0.1, 0.3, 1);
         player.closeInventory();
     }
 
-    private void broadcast(Player source, String message) {
+    /** Diffuse l'emote traduite dans la langue de chaque destinataire. */
+    private void broadcast(Player source, int index) {
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player.getWorld().equals(source.getWorld())
                     && player.getLocation().distanceSquared(source.getLocation()) <= 900) {
-                player.sendMessage(message);
+                player.sendMessage(plugin.messages().get(plugin.messages().languageOf(player),
+                        "gui.lobby.emote." + index + ".message", "player", source.getName()));
             }
         }
     }
@@ -88,7 +79,7 @@ public final class LobbySocial {
                 PlayerProfile profile = api.profiles().get(player.getUniqueId(), player.getName());
                 String key = "easter_egg_" + i;
                 if (profile.trainingRecords.containsKey(key)) {
-                    plugin.messages().sendRaw(player, "&dSecret &8» &7Tu as déjà trouvé ce secret.");
+                    plugin.messages().send(player, "lobby.egg-already");
                     return true;
                 }
                 profile.trainingRecords.put(key, System.currentTimeMillis());
@@ -99,7 +90,8 @@ public final class LobbySocial {
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
                 player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING,
                         block.getLocation().add(0.5, 1, 0.5), 30, 0.4, 0.4, 0.4, 0.15);
-                plugin.messages().sendRaw(player, "&d&lSECRET TROUVÉ &8» &a+75 pièces &7et &b+100 XP&7 !");
+                plugin.messages().sendRaw(player, plugin.messages().get(
+                        plugin.messages().languageOf(player), "gui.lobby.social.secret-found"));
                 if (lobby.sidebar() != null) {
                     lobby.sidebar().update(player);
                 }
@@ -134,9 +126,9 @@ public final class LobbySocial {
             }
         }
         if (invited == 0) {
-            plugin.messages().sendRaw(player, "&7Aucun ami en ligne à inviter.");
+            plugin.messages().send(player, "gui.lobby.social.no-friends");
         } else {
-            plugin.messages().sendRaw(player, "&a" + invited + " invitation(s) de party envoyée(s).");
+            plugin.messages().send(player, "gui.lobby.social.invited", "count", invited);
         }
     }
 
@@ -148,7 +140,7 @@ public final class LobbySocial {
         try {
             Services.api().parties().teleportToParty(player);
         } catch (Exception exception) {
-            plugin.messages().sendRaw(player, "&7Tu n'as pas de party active.");
+            plugin.messages().send(player, "lobby.party-none");
         }
     }
 

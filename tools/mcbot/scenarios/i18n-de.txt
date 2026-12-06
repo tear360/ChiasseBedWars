@@ -1,0 +1,36 @@
+# Vérifie les interfaces en allemand : menus, noms d'items, hologrammes et PNJ.
+wait 4000
+cmd /language de
+wait 800
+mark === menu principal DE ===
+use 0
+wait 2500
+close
+wait 500
+mark === stats DE ===
+cmd /stats
+wait 1500
+close
+wait 400
+mark === cosmetiques DE ===
+cmd /cosmetics
+wait 1500
+close
+wait 400
+mark === entrainement DE ===
+cmd /train
+wait 1500
+close
+wait 400
+mark === party DE ===
+cmd /party
+wait 1500
+close
+wait 400
+mark === menu langues DE ===
+cmd /language
+wait 1500
+close
+wait 400
+mark === fin DE ===
+quit

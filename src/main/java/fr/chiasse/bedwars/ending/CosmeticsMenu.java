@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Menu de personnalisation : effets d'élimination, animations de victoire,
- * trails et titres.
+ * trails et titres. Les libellés sont traduits dans la langue du spectateur.
  */
 public final class CosmeticsMenu extends Menu {
 
@@ -30,20 +30,25 @@ public final class CosmeticsMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.cosmetics.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.BLACK_STAINED_GLASS_PANE, "&8");
         PlayerProfile profile = service.profile(owner);
 
         List<String> headLore = new ArrayList<>();
         if (profile != null) {
-            headLore.add("&7Niveau : &e" + profile.level);
-            headLore.add("&7Pièces : &6" + profile.coins);
-            headLore.add("&7XP : &f" + profile.xp);
+            headLore.add(tr(viewer, "gui.common.level", "level", profile.level));
+            headLore.add(tr(viewer, "gui.common.coins", "coins", profile.coins));
+            headLore.add(tr(viewer, "gui.common.xp", "xp", profile.xp));
         } else {
-            headLore.add("&7Profil indisponible");
+            headLore.add(tr(viewer, "gui.cosmetics.profile-unavailable"));
         }
-        set(4, Items.head(owner, "&6&lCosmétiques", headLore));
-        set(8, Items.make(Material.BARRIER, "&cFermer"), player -> player.closeInventory());
+        set(4, Items.head(owner, tr(viewer, "gui.cosmetics.head"), headLore));
+        set(8, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), player -> player.closeInventory());
 
         KillEffectType selected = profile == null ? KillEffectType.NONE : profile.cosmetics.killEffectType();
         int slot = 9;
@@ -51,20 +56,25 @@ public final class CosmeticsMenu extends Menu {
             boolean unlocked = service.unlocked(owner, "kill_effect:" + type.name());
             boolean active = type == selected;
             List<String> lore = new ArrayList<>();
-            lore.add("&7" + (type == KillEffectType.NONE ? "Aucune animation" : "Animation d'élimination"));
+            lore.add(tr(viewer, type == KillEffectType.NONE
+                    ? "gui.cosmetics.kill-effect-none"
+                    : "gui.cosmetics.kill-effect"));
             lore.add("&8 ");
             if (!unlocked) {
-                lore.add("&cVerrouillé &7- niveau &f" + type.requiredLevel() + " requis");
-                lore.add("&8(ton niveau : &7" + (profile == null ? 0 : profile.level) + "&8)");
+                lore.add(tr(viewer, "gui.cosmetics.locked", "level", type.requiredLevel()));
+                lore.add(tr(viewer, "gui.cosmetics.your-level",
+                        "level", profile == null ? 0 : profile.level));
             } else if (active) {
-                lore.add("&a&lSÉLECTIONNÉ");
-                lore.add("&7Clic droit : aperçu");
+                lore.add(tr(viewer, "gui.cosmetics.selected"));
+                lore.add(tr(viewer, "gui.cosmetics.right-preview"));
             } else {
-                lore.add("&eClic gauche &7pour sélectionner");
-                lore.add("&eClic droit &7pour un aperçu");
+                lore.add(tr(viewer, "gui.cosmetics.left-select"));
+                lore.add(tr(viewer, "gui.cosmetics.right-preview2"));
             }
             ItemStack item = Items.make(unlocked ? type.icon() : Material.GRAY_DYE,
-                    (unlocked ? type.color() : "&8") + type.display(), lore);
+                    (unlocked ? type.color() : "&8") + label(viewer,
+                            "gui.cosmetics.kill." + type.name().toLowerCase(java.util.Locale.ROOT),
+                            type.display()), lore);
             if (active) {
                 Items.glow(item);
             }
@@ -79,7 +89,9 @@ public final class CosmeticsMenu extends Menu {
                     return;
                 }
                 if (service.selectKillEffect(owner, type)) {
-                    plugin.messages().send(player, "cosmetics.selected", "name", type.display());
+                    plugin.messages().send(player, "cosmetics.selected", "name",
+                            label(player, "gui.cosmetics.kill." + type.name().toLowerCase(java.util.Locale.ROOT),
+                                    type.display()));
                     refresh(player);
                 }
             });
@@ -89,19 +101,23 @@ public final class CosmeticsMenu extends Menu {
         for (VictoryAnimation animation : VictoryAnimation.values()) {
             boolean enabled = profile == null || profile.settings.animation(animation);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Animation de fin de partie");
-            lore.add(enabled ? "&aActivée" : "&cDésactivée");
+            lore.add(tr(viewer, "gui.cosmetics.animation"));
+            lore.add(tr(viewer, enabled ? "gui.cosmetics.enabled" : "gui.cosmetics.disabled"));
             lore.add("&8 ");
-            lore.add("&eClic &7pour activer / désactiver");
+            lore.add(tr(viewer, "gui.cosmetics.toggle"));
             ItemStack item = Items.make(enabled ? Material.LIME_DYE : Material.GRAY_DYE,
-                    (enabled ? "&a" : "&7") + animation.display(), lore);
+                    (enabled ? "&a" : "&7") + label(viewer,
+                            "gui.cosmetics.anim." + animation.name().toLowerCase(java.util.Locale.ROOT),
+                            animation.display()), lore);
             if (enabled) {
                 Items.glow(item);
             }
             set(animationSlot++, item, (player, click) -> {
                 boolean now = service.toggleAnimation(owner, animation);
                 plugin.messages().send(player, now ? "cosmetics.enabled" : "cosmetics.disabled",
-                        "name", animation.display());
+                        "name", label(player,
+                                "gui.cosmetics.anim." + animation.name().toLowerCase(java.util.Locale.ROOT),
+                                animation.display()));
                 refresh(player);
             });
         }
@@ -111,30 +127,32 @@ public final class CosmeticsMenu extends Menu {
         for (String id : service.trails()) {
             boolean active = id.equalsIgnoreCase(trail);
             List<String> lore = new ArrayList<>();
-            lore.add("&7Traînée de particules dans le lobby");
-            lore.add(active ? "&a&lSÉLECTIONNÉ" : "&eClic pour sélectionner");
-            ItemStack item = Items.make(iconForTrail(id), (active ? "&a" : "&f") + nameForTrail(id), lore);
+            lore.add(tr(viewer, "gui.cosmetics.trail.lore"));
+            lore.add(tr(viewer, active ? "gui.cosmetics.selected" : "gui.cosmetics.trail-select"));
+            String name = trailName(viewer, id);
+            ItemStack item = Items.make(iconForTrail(id), (active ? "&a" : "&f") + name, lore);
             if (active) {
                 Items.glow(item);
             }
             set(trailSlot++, item, player -> {
                 if (service.selectTrail(owner, id)) {
-                    plugin.messages().send(player, "cosmetics.selected", "name", nameForTrail(id));
+                    plugin.messages().send(player, "cosmetics.selected", "name", trailName(player, id));
                     refresh(player);
                 }
             });
         }
 
-        set(45, Items.make(Material.NAME_TAG, "&e&lTitre actuel",
-                "&7" + (profile == null || profile.title == null || profile.title.equals("NONE")
-                        ? "Aucun titre" : profile.title),
-                "&8Débloqué via les niveaux et succès."));
-        set(46, Items.make(Material.SHIELD, "&b&lBadge",
+        set(45, Items.make(Material.NAME_TAG, tr(viewer, "gui.cosmetics.current-title"),
+                tr(viewer, "gui.cosmetics.title-value",
+                        "title", profile == null || profile.title == null || profile.title.equals("NONE")
+                                ? tr(viewer, "gui.cosmetics.no-title") : profile.title),
+                tr(viewer, "gui.cosmetics.title-lore")));
+        set(46, Items.make(Material.SHIELD, tr(viewer, "gui.cosmetics.badge"),
                 "&7" + (profile == null ? "—" : profile.cosmetics.badge),
-                "&8Débloqué via les événements de saison."));
-        set(49, Items.make(Material.ARROW, "&7Retour"), player ->
+                tr(viewer, "gui.cosmetics.badge-lore")));
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.back")), player ->
                 plugin.menus().back(player));
-        set(53, Items.make(Material.LIME_STAINED_GLASS_PANE, "&aFermer"), player ->
+        set(53, Items.make(Material.LIME_STAINED_GLASS_PANE, tr(viewer, "gui.common.close")), player ->
                 player.closeInventory());
     }
 
@@ -149,14 +167,14 @@ public final class CosmeticsMenu extends Menu {
         };
     }
 
-    private String nameForTrail(String id) {
+    private String trailName(Player viewer, String id) {
         return switch (id) {
-            case "FLAME" -> "Traînée de feu";
-            case "HEART" -> "Traînée de coeurs";
-            case "NOTE" -> "Traînée musicale";
-            case "SPARK" -> "Traînée électrique";
-            case "CLOUD" -> "Traînée nuageuse";
-            default -> "Aucune traînée";
+            case "FLAME" -> tr(viewer, "gui.cosmetics.trail.flame");
+            case "HEART" -> tr(viewer, "gui.cosmetics.trail.heart");
+            case "NOTE" -> tr(viewer, "gui.cosmetics.trail.note");
+            case "SPARK" -> tr(viewer, "gui.cosmetics.trail.spark");
+            case "CLOUD" -> tr(viewer, "gui.cosmetics.trail.cloud");
+            default -> tr(viewer, "gui.cosmetics.trail.none");
         };
     }
 }

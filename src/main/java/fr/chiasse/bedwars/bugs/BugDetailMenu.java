@@ -7,7 +7,6 @@ import fr.chiasse.bedwars.util.Items;
 import fr.chiasse.bedwars.util.TimeUtil;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +29,7 @@ public final class BugDetailMenu extends Menu {
 
     public BugDetailMenu(BugServiceImpl service, ChiasseBedWars plugin, String reportId,
                          BugReport.Status backFilter, int backPage) {
-        super(plugin, "&8Bug &f#" + reportId, 6);
+        super(plugin, "&8Bug", 6);
         this.service = service;
         this.reportId = reportId;
         this.backFilter = backFilter;
@@ -38,99 +37,122 @@ public final class BugDetailMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.bugs.detail.title", "id", reportId);
+    }
+
+    @Override
     public void build(Player viewer) {
         BugReport report = service.byId(reportId);
         if (report == null) {
-            set(22, Items.make(Material.BARRIER, "&cRapport introuvable",
-                    "&7Il a peut-etre ete supprime."));
-            set(49, Items.make(Material.ARROW, "&7Retour"), (player, click) ->
+            set(22, Items.make(Material.BARRIER, tr(viewer, "gui.bugs.detail.missing.name"),
+                    tr(viewer, "gui.bugs.detail.missing.lore")));
+            set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.back")), (player, click) ->
                     new BugListMenu(service, plugin, backFilter, backPage).open(player));
             fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
             return;
         }
 
         List<String> lore = new ArrayList<>();
-        lore.add("&7Auteur : &f" + report.authorName);
-        lore.add("&7Date : &f" + TimeUtil.date(report.createdAt));
-        lore.add("&7Statut : " + report.statusEnum().colored());
+        lore.add(tr(viewer, "gui.bugs.detail.author", "name", report.authorName));
+        lore.add(tr(viewer, "gui.bugs.detail.date", "date", TimeUtil.date(report.createdAt)));
+        lore.add(tr(viewer, "gui.bugs.entry.status",
+                "status", BugListMenu.statusName(viewer, report.statusEnum())));
         if (report.handledBy != null && !report.handledBy.isBlank()) {
-            lore.add("&7Traite par : &f" + report.handledBy);
+            lore.add(tr(viewer, "gui.bugs.detail.handled-by", "name", report.handledBy));
         }
         lore.add("");
-        lore.add("&7Message :");
+        lore.add(tr(viewer, "gui.bugs.detail.message"));
         for (String line : safe(report.message)) {
             lore.add("&f" + line);
         }
         if (report.context != null && !report.context.isBlank()) {
             lore.add("");
-            lore.add("&7Contexte :");
+            lore.add(tr(viewer, "gui.bugs.detail.context"));
             for (String line : safe(report.context)) {
                 lore.add("&8" + line);
             }
         }
         if (report.adminNote != null && !report.adminNote.isBlank()) {
             lore.add("");
-            lore.add("&7Note admin : &f" + report.adminNote);
+            lore.add(tr(viewer, "gui.bugs.detail.note", "note", report.adminNote));
         }
         if (report.serverVersion != null && !report.serverVersion.isBlank()) {
             lore.add("");
             lore.add("&8" + report.serverVersion);
         }
-        set(13, Items.make(Material.WRITABLE_BOOK, "&eRapport #" + report.id, lore));
+        set(13, Items.make(Material.WRITABLE_BOOK,
+                tr(viewer, "gui.bugs.detail.report", "id", report.id), lore));
 
         boolean acceptPending = pending == BugReport.Status.ACCEPTED && confirmValid();
+        boolean resolvePending = pending == BugReport.Status.RESOLVED && confirmValid();
         boolean rejectPending = pending == BugReport.Status.REJECTED && confirmValid();
 
         set(20, Items.make(acceptPending ? Material.LIME_CONCRETE : Material.LIME_WOOL,
-                        acceptPending ? "&aConfirmer l'acceptation" : "&aAccepter ce bug",
                         acceptPending
-                                ? List.of("&eClique a nouveau pour confirmer.", "&7Il ira dans le fichier texte.")
-                                : List.of("&7Marque le bug comme accepte.", "&7Il sera ajoute au fichier", "&7bugs-accepted.txt.")),
+                                ? tr(viewer, "gui.bugs.action.accept-confirm")
+                                : tr(viewer, "gui.bugs.action.accept"),
+                        trLore(viewer, acceptPending
+                                ? "gui.bugs.action.accept-confirm-lore"
+                                : "gui.bugs.action.accept-lore")),
                 (player, click) -> change(player, report, BugReport.Status.ACCEPTED));
 
+        set(22, Items.make(resolvePending ? Material.CYAN_CONCRETE : Material.CYAN_WOOL,
+                        resolvePending
+                                ? tr(viewer, "gui.bugs.action.resolve-confirm")
+                                : tr(viewer, "gui.bugs.action.resolve"),
+                        trLore(viewer, resolvePending
+                                ? "gui.bugs.action.resolve-confirm-lore"
+                                : "gui.bugs.action.resolve-lore")),
+                (player, click) -> change(player, report, BugReport.Status.RESOLVED));
+
         set(24, Items.make(rejectPending ? Material.RED_CONCRETE : Material.RED_WOOL,
-                        rejectPending ? "&cConfirmer le refus" : "&cRefuser ce bug",
                         rejectPending
-                                ? List.of("&eClique a nouveau pour confirmer.")
-                                : List.of("&7Marque le bug comme refuse.", "&7Il sera retire du fichier texte.")),
+                                ? tr(viewer, "gui.bugs.action.reject-confirm")
+                                : tr(viewer, "gui.bugs.action.reject"),
+                        trLore(viewer, rejectPending
+                                ? "gui.bugs.action.reject-confirm-lore"
+                                : "gui.bugs.action.reject-lore")),
                 (player, click) -> change(player, report, BugReport.Status.REJECTED));
 
         if (report.statusEnum() != BugReport.Status.OPEN) {
-            set(30, Items.make(Material.ORANGE_WOOL, "&6Remettre en attente",
-                            "&7Repasse le rapport en &enouveau&7."),
+            set(30, Items.make(Material.ORANGE_WOOL, tr(viewer, "gui.bugs.action.reopen"),
+                            tr(viewer, "gui.bugs.action.reopen-lore")),
                     (player, click) -> change(player, report, BugReport.Status.OPEN));
         }
 
-        set(32, Items.make(Material.WRITABLE_BOOK, "&6Voir le fichier accepte",
-                        "&7Envoie un lien cliquable vers", "&7le fichier texte des bugs acceptes."),
+        set(32, Items.make(Material.WRITABLE_BOOK, tr(viewer, "gui.bugs.action.file"),
+                        trLore(viewer, "gui.bugs.action.file-lore")),
                 (player, click) -> {
                     player.closeInventory();
                     service.sendAcceptedFileLink(player);
                 });
 
-        set(49, Items.make(Material.ARROW, "&7Retour a la liste"), (player, click) ->
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.back")), (player, click) ->
                 new BugListMenu(service, plugin, backFilter, backPage).open(player));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), (player, click) -> player.closeInventory());
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")),
+                (player, click) -> player.closeInventory());
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
     }
 
     private void change(Player player, BugReport report, BugReport.Status target) {
+        String status = BugListMenu.statusName(player, target);
         if (report.statusEnum() == target) {
-            plugin.messages().send(player, "bugs.already-status", "status", target.display());
+            plugin.messages().send(player, "bugs.already-status", "status", status);
             refresh(player);
             return;
         }
         if (pending != target || !confirmValid()) {
             pending = target;
             pendingAt = System.currentTimeMillis();
-            plugin.messages().send(player, "bugs.confirm", "status", target.display());
+            plugin.messages().send(player, "bugs.confirm", "status", status);
             refresh(player);
             return;
         }
         pending = null;
         boolean ok = service.setStatus(report.id, target, player.getName(), null);
         if (ok) {
-            plugin.messages().send(player, "bugs.status-updated", "status", target.display());
+            plugin.messages().send(player, "bugs.status-updated", "status", status);
         } else {
             plugin.messages().send(player, "bugs.status-error", "error", String.valueOf(service.lastError()));
         }

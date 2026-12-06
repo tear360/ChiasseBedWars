@@ -483,6 +483,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
             filter = switch (args[1].toLowerCase(Locale.ROOT)) {
                 case "open", "nouveau", "nouveaux" -> BugReport.Status.OPEN;
                 case "accepted", "accepte", "acceptes" -> BugReport.Status.ACCEPTED;
+                case "resolved", "resolu", "resolus" -> BugReport.Status.RESOLVED;
                 case "rejected", "refuse", "refuses" -> BugReport.Status.REJECTED;
                 default -> null;
             };
@@ -771,7 +772,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
                 case "train" -> completions.addAll(List.of("bridge", "parkour", "pvp", "bed", "duel", "challenge", "accept", "deny"));
                 case "party" -> completions.addAll(List.of("invite", "accept", "deny", "leave", "list", "kick", "disband", "tp", "chat", "transfer"));
                 case "guild" -> completions.addAll(List.of("create", "invite", "accept", "deny", "leave", "kick", "info", "top", "promote", "demote", "disband"));
-                case "bugs" -> completions.addAll(List.of("open", "accepted", "rejected", "export"));
+                case "bugs" -> completions.addAll(List.of("open", "accepted", "resolved", "rejected", "export"));
                 case "arena" -> completions.addAll(List.of("list", "tp", "create", "delete", "generate"));
                 case "map" -> completions.addAll(List.of("list", "generate", "save", "delete", "validate"));
                 case "language", "lang" -> completions.addAll(Language.codes());

@@ -38,6 +38,29 @@ REQUIRED_SHEEP = [
     "ice", "repulsor", "protector", "lightning", "teleporter",
 ]
 
+UI_ICONS = [
+    "play", "bedwars", "sheepwars", "stats", "cosmetics", "social",
+    "daily", "server", "training", "replays", "leaderboard", "close",
+    "back", "queue", "vote",
+]
+
+UI_MATERIALS = {
+    "compass": [("play", 2001), ("queue", 2014)],
+    "red_bed": [("bedwars", 2002)],
+    "white_wool": [("sheepwars", 2003)],
+    "paper": [("stats", 2004)],
+    "nether_star": [("cosmetics", 2005)],
+    "slime_ball": [("social", 2006)],
+    "emerald": [("daily", 2007)],
+    "feather": [("server", 2008)],
+    "diamond_sword": [("training", 2009)],
+    "book": [("replays", 2010)],
+    "gold_block": [("leaderboard", 2011)],
+    "barrier": [("close", 2012)],
+    "arrow": [("back", 2013)],
+    "comparator": [("vote", 2015)],
+}
+
 errors: list[str] = []
 
 
@@ -203,6 +226,63 @@ def validate_models() -> None:
             fail(f"texture de detail absente pour {kind}")
 
 
+def validate_ui_assets() -> None:
+    referenced = set()
+    for name in UI_ICONS:
+        texture = NAMESPACE / "textures" / "item" / "ui" / f"{name}.png"
+        if not texture.is_file():
+            fail(f"icone UI absente: {texture.relative_to(ROOT)}")
+            continue
+        with Image.open(texture) as image:
+            if image.size != (16, 16):
+                fail(f"icone UI {name}: taille {image.size} au lieu de 16x16")
+
+        model_path = NAMESPACE / "models" / "ui" / f"{name}.json"
+        model = load_json(model_path)
+        if not model:
+            continue
+        if model.get("parent") != "minecraft:item/generated":
+            fail(f"{model_path.name}: parent item/generated attendu")
+        if model.get("textures", {}).get("layer0") != f"chiasse:item/ui/{name}":
+            fail(f"{model_path.name}: layer0 invalide")
+
+    for material, entries in UI_MATERIALS.items():
+        path = ASSETS / "items" / f"{material}.json"
+        definition = load_json(path)
+        if not definition:
+            continue
+        model = definition.get("model", {})
+        if model.get("type") != "minecraft:range_dispatch":
+            fail(f"items/{material}.json: range_dispatch attendu")
+        if model.get("property") != "minecraft:custom_model_data" or model.get("index") != 0:
+            fail(f"items/{material}.json: dispatch custom_model_data/index 0 attendu")
+        fallback = model.get("fallback", {}).get("model")
+        if fallback != f"minecraft:item/{material}":
+            fail(f"items/{material}.json: fallback inattendu {fallback}")
+        declared = []
+        for entry in model.get("entries", []):
+            threshold = entry.get("threshold")
+            model_id = entry.get("model", {}).get("model")
+            if not isinstance(threshold, int) or not isinstance(model_id, str):
+                fail(f"items/{material}.json: entree invalide {entry}")
+                continue
+            if not model_id.startswith("chiasse:ui/"):
+                fail(f"items/{material}.json: modele UI invalide {model_id}")
+                continue
+            name = model_id.rsplit("/", 1)[-1]
+            declared.append((name, threshold))
+            referenced.add(name)
+            model_path = NAMESPACE / "models" / "ui" / f"{name}.json"
+            if not model_path.is_file():
+                fail(f"items/{material}.json: modele absent {model_path.relative_to(ROOT)}")
+        if sorted(declared, key=lambda entry: entry[1]) != sorted(entries, key=lambda entry: entry[1]):
+            fail(f"items/{material}.json: entrees inattendues {declared}")
+
+    missing = set(UI_ICONS) - referenced
+    if missing:
+        fail(f"icones UI non referencees: {sorted(missing)}")
+
+
 def validate_sounds() -> None:
     sounds = load_json(ASSETS / "sounds.json")
     if not sounds:
@@ -251,6 +331,7 @@ def main() -> int:
     validate_pack_meta()
     validate_item_definition()
     validate_models()
+    validate_ui_assets()
     validate_sounds()
 
     if errors:
@@ -261,6 +342,7 @@ def main() -> int:
 
     files = collect_files()
     print(f"Validation OK : {len(files)} fichiers, {len(REQUIRED_SHEEP)} moutons, "
+          f"{len(UI_ICONS)} icones UI, "
           f"{len(list((ASSETS / 'sounds' / 'chiasse' / 'sheep').glob('*.ogg')))} sons")
 
     if "--no-build" in sys.argv:

@@ -24,6 +24,11 @@ public final class DuelMenu extends Menu {
     }
 
     @Override
+    protected String titleFor(Player viewer) {
+        return tr(viewer, "gui.training.duel.title");
+    }
+
+    @Override
     public void build(Player viewer) {
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, " ");
         int slot = 0;
@@ -34,8 +39,9 @@ public final class DuelMenu extends Menu {
             boolean busy = duels.inDuel(online.getUniqueId());
             Material icon = busy ? Material.RED_DYE : Material.PLAYER_HEAD;
             set(slot, Items.head(online.getUniqueId(), "&f" + online.getName(),
-                            List.of("&7Clique pour défier ce joueur.", "",
-                                    busy ? "&cDéjà en duel" : "&aDisponible")),
+                            List.of(tr(viewer, "gui.training.duel.click"), "",
+                                    tr(viewer, busy
+                                            ? "gui.training.duel.busy" : "gui.training.duel.available"))),
                     player -> {
                         if (duels.inDuel(online.getUniqueId())) {
                             plugin.messages().send(player, "training.duel-busy");
@@ -46,11 +52,11 @@ public final class DuelMenu extends Menu {
             slot++;
         }
         if (slot == 0) {
-            set(22, Items.make(Material.PAPER, "&7Aucun joueur disponible",
-                    List.of("&7Reviens quand d'autres joueurs sont connectés.")));
+            set(22, Items.make(Material.PAPER, tr(viewer, "gui.training.duel.none.name"),
+                    trLore(viewer, "gui.training.duel.none.lore")));
         }
-        set(49, Items.make(Material.ARROW, "&7Retour"),
+        set(49, Items.make(Material.ARROW, tr(viewer, "gui.common.back")),
                 player -> plugin.menus().open(player, new TrainingMenu(plugin, service)));
-        set(53, Items.make(Material.BARRIER, "&cFermer"), p -> p.closeInventory());
+        set(53, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), p -> p.closeInventory());
     }
 }

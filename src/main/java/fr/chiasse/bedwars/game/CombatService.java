@@ -61,7 +61,7 @@ public final class CombatService {
         if (attackerState.team() != null && attackerState.team() == victimState.team()
                 && !game.settings().friendlyFire) {
             event.setCancelled(true);
-            attacker.sendActionBar(Text.c("&cNe frappe pas tes coéquipiers !"));
+            attacker.sendActionBar(Text.c(game.message(attacker, "gui.game.combat.friendly-fire")));
             return;
         }
         attackerState.addDamage((int) Math.ceil(event.getFinalDamage()));
@@ -115,15 +115,18 @@ public final class CombatService {
                 if (team != null) {
                     team.addKill();
                 }
-                String label = finalKill ? "&c&lÉLIMINATION FINALE" : "&eÉlimination";
-                game.broadcast(label + " &7: &f" + killer.getName() + " &7a tué "
-                        + (teamColor == null ? "&f" + victim.getName() : teamColor.colorCode() + victim.getName()));
+                String victimName = teamColor == null ? "&f" + victim.getName()
+                        : teamColor.colorCode() + victim.getName();
+                game.broadcastKey(finalKill ? "gui.game.combat.kill-final" : "gui.game.combat.kill",
+                        "killer", killer.getName(), "victim", victimName);
                 int streak = killerState.killStreak();
                 if (streak >= 3) {
-                    game.broadcast("&6&lSÉRIE &7: &f" + killer.getName() + " &7est en série de &f" + streak);
+                    game.broadcastKey("gui.game.combat.streak",
+                            "killer", killer.getName(), "streak", streak);
                 }
-                killer.sendActionBar(Text.c((finalKill ? "&c&lÉLIMINATION FINALE" : "&e&lÉLIMINATION")
-                        + " &7» &f" + victim.getName()));
+                killer.sendActionBar(Text.c(game.message(killer,
+                        finalKill ? "gui.game.combat.actionbar-final" : "gui.game.combat.actionbar-kill",
+                        "victim", victim.getName())));
                 playKillEffect(killer, victim);
                 try {
                     Bukkit.getPluginManager().callEvent(new PlayerKillEvent(game, killer.getUniqueId(),
@@ -133,7 +136,7 @@ public final class CombatService {
                 }
             }
         } else {
-            game.broadcast("&7" + victim.getName() + " &7est mort.");
+            game.broadcastKey("gui.game.combat.died", "victim", victim.getName());
         }
 
         Map<String, Object> data = new LinkedHashMap<>();
@@ -149,7 +152,7 @@ public final class CombatService {
             int reduction = game.startedAt() <= 0 ? 0 : (int) ((System.currentTimeMillis() - game.startedAt()) / 480_000L);
             int seconds = Math.max(2, game.settings().respawnSeconds + game.events().respawnBonus() - reduction);
             gp.respawnAt(System.currentTimeMillis() + seconds * 1000L);
-            victim.sendMessage(Text.c("&cTu réapparaîtras dans &f" + seconds + "s&c. Ton lit est encore debout."));
+            game.sendKey(victim, "gui.game.combat.respawn", "seconds", seconds);
             game.plugin().tasks().later(1L, () -> {
                 if (victim.isOnline()) {
                     victim.spigot().respawn();
@@ -176,7 +179,7 @@ public final class CombatService {
         gp.alive(false);
         gp.respawnAt(0);
         GameTeam team = game.team(gp.team());
-        victim.sendMessage(Text.c("&c&lTU ES ÉLIMINÉ &7- tu passes en spectateur."));
+        game.sendKey(victim, "gui.game.combat.eliminated");
         if (team != null) {
             boolean anyAlive = false;
             for (UUID member : team.members()) {
@@ -188,7 +191,7 @@ public final class CombatService {
             }
             if (!anyAlive) {
                 team.eliminated(true);
-                game.broadcast("&c&lÉQUIPE ÉLIMINÉE &7: " + team.colored());
+                game.broadcastKey("gui.game.combat.team-eliminated", "team", team.colored());
                 game.plugin().tasks().later(20L, game::checkEnd);
             }
         }
@@ -227,7 +230,7 @@ public final class CombatService {
                 player.teleport(team.spawn());
                 player.setGameMode(GameMode.SPECTATOR);
                 player.setInvulnerable(true);
-                player.sendActionBar(Text.c("&cRéapparition..."));
+                player.sendActionBar(Text.c(game.message(player, "gui.game.combat.respawning")));
             });
         }
     }
@@ -269,7 +272,7 @@ public final class CombatService {
             }
         });
         game.scoreboard().apply(player);
-        player.sendMessage(Text.c("&a&lRECONNEXION &7- tu as retrouvé ta partie."));
+        game.sendKey(player, "gui.game.combat.reconnected");
     }
 
     public boolean stateAllowsCombat() {
