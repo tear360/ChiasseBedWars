@@ -109,22 +109,25 @@ public final class SwAdminMenu extends Menu {
         long seed = System.nanoTime();
         String world = SwMapGenerator.worldName(theme, seed) + "_a" + (System.nanoTime() % 10000);
         long start = System.currentTimeMillis();
-        SwArena arena = module.generator().generate(theme, module.config(), seed, 0, world);
-        if (arena == null) {
-            player.sendMessage(Text.c("&cGeneration impossible."));
-            return;
-        }
-        module.arenas().track(arena);
-        long millis = System.currentTimeMillis() - start;
-        SwMapValidator.Result result = module.validator().validate(arena);
-        player.sendMessage(Text.c("&aMap &f" + arena.name + "&a generee en &f" + millis + " ms &7("
-                + theme + ", " + arena.teamCount() + " equipes, " + arena.magicWools.size() + " laines)"));
-        player.sendMessage(Text.c(result.valid() ? "&aValidation OK" : "&cValidation en echec"));
-        if (!result.valid()) {
-            for (String line : result.report().split("\n")) {
-                player.sendMessage(Text.c("&7" + line));
+        player.sendMessage(Text.c("&7Generation asynchrone..."));
+        module.generator().generateAsync(theme, module.config(), seed, 0, world).thenAccept(arena -> {
+            if (arena == null) {
+                player.sendMessage(Text.c("&cGeneration impossible."));
+                return;
             }
-        }
+            module.arenas().track(arena);
+            long millis = System.currentTimeMillis() - start;
+            SwMapValidator.Result result = module.validator().validate(arena);
+            player.sendMessage(Text.c("&aMap &f" + arena.name + "&a generee en &f" + millis + " ms &7("
+                    + theme + ", " + arena.teamCount() + " equipes, " + arena.magicWools.size()
+                    + " laines, hors thread principal)"));
+            player.sendMessage(Text.c(result.valid() ? "&aValidation OK" : "&cValidation en echec"));
+            if (!result.valid()) {
+                for (String line : result.report().split("\n")) {
+                    player.sendMessage(Text.c("&7" + line));
+                }
+            }
+        });
     }
 
     private void status(Player player) {

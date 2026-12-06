@@ -139,9 +139,11 @@ Architecture et ajout d'un troisième mode : [docs/GAME_MODES.md](docs/GAME_MODE
 /sw arena test celeste-1            # instancie et revalide le monde copié
 ```
 
-La génération procédurale prend 2 à 6 secondes sur le thread principal : à lancer hors
-heures de pointe. Les parties utilisent ensuite les templates (copie de monde, aucune
-régénération). Détails SheepWars : [docs/SHEEPWARS_MAPS.md](docs/SHEEPWARS_MAPS.md).
+La génération procédurale se fait hors du thread principal : plan calculé en asynchrone,
+chunks générés par le chunk system, puis pose des blocs par tranches de 12 ms par tick
+(~0,7 s de pose pour 6 097 blocs, aucun `Can't keep up`). Les parties utilisent ensuite les
+templates (copie de monde, aucune régénération). Détails SheepWars :
+[docs/SHEEPWARS_MAPS.md](docs/SHEEPWARS_MAPS.md).
 
 ---
 
@@ -229,9 +231,10 @@ Serveur Paper 1.21.4 (build 232, 2 Go), décembre 2026 :
   `sheepwars` enregistrés dans le sélecteur ;
 - BedWars : génération de maps sur 6 thèmes et 4 modes, chemins spawn → centre pour toutes
   les équipes, distances symétriques ; pipeline de bugs ; chargement d'une extension ;
-- SheepWars : map générée et validée (2 équipes à 38 blocs du centre, 2,2–3,5 s),
-  sauvegardée en template puis ré-instanciée VALIDE, simulation des 10 moutons
-  (`10 lances, 4 neutres, 10 laines`, 0 exception) ;
+- SheepWars : map générée et validée (2 équipes à 38 blocs du centre, 3,4 s au total hors
+  thread principal dont 0,7 s de pose, aucun `Can't keep up`), sauvegardée en template puis
+  ré-instanciée VALIDE, simulation des 10 moutons (`10 lances, 1 neutre, 11 laines`,
+  0 exception) ;
 - langues : 308 clés identiques dans les 6 fichiers ; bascule fr/en/ru vérifiée ;
 - resource pack : build validé (45 entrées, 10 modèles, 11 sons), SHA-1
   `d1eca591268d54269b5e0c78bef1287d0dc2b7fc`.
@@ -244,7 +247,8 @@ victoire, replays et rendu du pack ne sont pas testés en jeu. Voir
 
 ## Limites connues
 
-- Génération de maps sur le thread principal (2–6 s) : pré-générez et figez vos maps.
+- Génération SheepWars hors thread principal mais toujours coûteuse (~3 s au total) :
+  pré-générez et figez vos maps pour les heures de pointe.
 - Stockage JSON : serveur unique, pas de synchronisation multi-serveurs.
 - Folia non supporté.
 - Pas de reconnexion en cours de partie SheepWars ; une déconnexion vaut élimination.

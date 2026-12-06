@@ -1,6 +1,7 @@
 # État d'implémentation
 
-Mis à jour le 5 décembre 2026 (version 1.1.0, ajout de SheepWars).
+Mis à jour le 6 décembre 2026 (version 1.1.1 : génération asynchrone, clés SheepWars
+activées, cosmétiques et variantes).
 
 Légende : **Fait** = implémenté et vérifié sur serveur ; **Partiel** = fonctionnel mais
 limité ou non vérifié en jeu ; **Non fait** = identifié, pas implémenté.
@@ -65,13 +66,13 @@ limité ou non vérifié en jeu ; **Non fait** = identifié, pas implémenté.
 
 | Fonctionnalité | État | Preuve / remarque |
 |---|---|---|
-| Compilation | Fait | `mvn -B package` → `BUILD SUCCESS` (JAR 1.1.0) |
+| Compilation | Fait | `mvn -B package` → `BUILD SUCCESS` (JAR 1.1.1) |
 | Démarrage serveur | Fait | 19 modules, `Done (23.131s)` |
-| Test de fumée des capacités | Fait | `/sw debug simulate` : 10 moutons, 4 neutres, 10 laines, 0 exception |
-| Tests unitaires automatisés | Fait | 14 tests JUnit 5 (`SwProgressTest`, `SwStatsTest`, `SheepCatalogTest`) → `mvn test` vert |
+| Test de fumée des capacités | Fait | `/sw debug simulate` : 10 moutons, 1 neutre, 11 laines, 0 exception |
+| Tests unitaires automatisés | Fait | 18 tests JUnit 5 (`SwProgressTest`, `SwStatsTest`, `SheepCatalogTest`, `SheepVariantTest`) → `mvn test` vert |
 | Template de map | Fait | génération VALIDE, sauvegarde, ré-instanciation VALIDE (38/38 blocs, 4 pads) |
 | Test avec client Minecraft | Non fait | Aucun client dans l'environnement |
-| Génération hors thread principal | Non fait | 2,2–3,5 s bloquantes (pistes : `docs/PERFORMANCE.md`) |
+| Génération hors thread principal | Fait | plan async + chunks préchargés + pose par tranches : 3 431 ms au total, 659 ms de pose sur 13 ticks, aucun `Can't keep up` ; map 8v8 non mesurée |
 
 ---
 

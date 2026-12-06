@@ -22,12 +22,13 @@ Tout se pilote avec `/sw` (alias `/sheepwars`) et le menu d'administration en je
 | Commande | Effet |
 |---|---|
 | `/sw` · `/sw menu` | Menu principal : formats de file, encyclopédie, stats, replays, admin |
-| `/sw join <1v1\|2v2\|3v3\|4v4\|5v5\|8v8>` | Rejoindre la file (la party du chef est embarquée) |
+| `/sw join <1v1\|2v2\|3v3\|4v4\|5v5\|8v8> [classique\|rapide\|chaos]` | Rejoindre la file (la party du chef est embarquée) ; variante optionnelle |
 | `/sw leave` | Quitter la file ou la partie en cours |
 | `/sw stats [joueur]` | Statistiques SheepWars (niveau, XP, winrate, précision…) |
 | `/sw top [wins\|kills\|sheep\|xp]` | Top 10 des profils |
 | `/sw replay list` · `/sw replay play <id>` · `/sw replay stop` | Replays |
-| `/sw private [format] [map]` | Partie privée avec sa party ; map = template ou map générée |
+| `/sw private [format] [map] [classique\|rapide\|chaos]` | Partie privée avec sa party ; map = template ou map générée |
+| `/sw cosmetics <traînée>` | Traînée de lancement (`NONE`, `FLAME`, `HEART`, `NOTE`, `SPARK`, `CLOUD`, `SNOWFLAKE`, `END_ROD`) |
 
 ### Administration des maps
 
@@ -58,7 +59,7 @@ crée une map, lance chaque type de mouton, vérifie les neutres et les laines, 
 tout. Sortie attendue :
 
 ```text
-Simulation : 10 moutons lances, 4 neutres, 10 laines actives.
+Simulation : 10 moutons lances, 1 neutres, 11 laines actives.
 Simulation terminee : 0 moutons encore en vol, etat ENDING
 ```
 

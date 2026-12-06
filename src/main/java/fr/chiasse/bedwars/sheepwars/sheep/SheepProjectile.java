@@ -31,6 +31,7 @@ public final class SheepProjectile {
     private final Vector velocity;
     private final double gravity;
     private final double maxDistance;
+    private final Particle trailParticle;
 
     private Location location;
     private double travelled;
@@ -47,6 +48,7 @@ public final class SheepProjectile {
         this.velocity = velocity.clone();
         this.gravity = definition.gravity();
         this.maxDistance = Math.min(definition.maxDistance(), session.config().maxDistance());
+        this.trailParticle = SheepTrails.particleOf(SheepTrails.selected(session, owner));
         display.teleport(start);
         display.setItemStack(SheepProjectiles.model(definition));
         display.setTransformation(new Transformation(new Vector3f(0f, 0f, 0f),
@@ -156,6 +158,9 @@ public final class SheepProjectile {
     private void trail() {
         try {
             location.getWorld().spawnParticle(definition.particle(), location, 2, 0.12, 0.12, 0.12, 0.01);
+            if (trailParticle != null) {
+                location.getWorld().spawnParticle(trailParticle, location, 1, 0.08, 0.08, 0.08, 0.01);
+            }
         } catch (Throwable ignored) {
             // particule indisponible
         }

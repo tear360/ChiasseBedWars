@@ -67,13 +67,14 @@ public final class SheepWarsModule implements Module {
         projectiles = new SheepProjectiles(plugin);
         replays = new SwReplays(plugin, registry);
         replays.start();
-        context = new SwContext(plugin, config, registry, arenas, projectiles, replays);
+        validator = new SwMapValidator(plugin);
+        generator = new SwMapGenerator(plugin, WorldService.of(plugin));
+        context = new SwContext(plugin, config, registry, arenas, projectiles, replays,
+                generator, validator);
         sessions = new SwSessions(context);
         context.sessions = sessions;
         queues = new SwQueues(context);
         context.queues = queues;
-        validator = new SwMapValidator(plugin);
-        generator = new SwMapGenerator(plugin, WorldService.of(plugin));
         resourcePack = new ResourcePackService(plugin, config);
 
         listener = new SheepWarsListener(this);
@@ -162,7 +163,11 @@ public final class SheepWarsModule implements Module {
     // ------------------------------------------------------------------
 
     public void join(Player player, int teamSize) {
-        if (!queues.join(player, teamSize)) {
+        join(player, teamSize, SheepWarsConfig.Variant.CLASSIC);
+    }
+
+    public void join(Player player, int teamSize, SheepWarsConfig.Variant variant) {
+        if (!queues.join(player, teamSize, variant)) {
             plugin.messages().send(player, "sw.not-playing");
         }
     }

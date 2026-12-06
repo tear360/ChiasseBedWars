@@ -1,6 +1,6 @@
 # Feuille de route
 
-État actuel : version 1.1.0, plateforme à deux modes (BedWars + SheepWars), vérifiée par
+État actuel : version 1.1.1, plateforme à deux modes (BedWars + SheepWars), vérifiée par
 compilation et par serveur de test, sans client Minecraft.
 
 ---
@@ -16,8 +16,6 @@ compilation et par serveur de test, sans client Minecraft.
 
 ## 2. Priorité haute — robustesse
 
-- **Génération hors tick** : appliquer l'option B de `docs/PERFORMANCE.md` (blueprint async
-  + pose par lots de 2 ms/tick) à `SwMapGenerator`.
 - **Reconnexion** : réserver la place d'un joueur déconnecté pendant 60 s au lieu de
   l'éliminer.
 - **Tests unitaires** : extraire la géométrie de validation, la courbe d'XP et le tirage
@@ -27,11 +25,9 @@ compilation et par serveur de test, sans client Minecraft.
 
 ## 3. Priorité moyenne — contenu
 
-- **Variantes** : exposer `RAPID` et `CHAOS` dans les files et les parties privées
-  (l'intervalle de distribution existe déjà).
 - **Défis et succès SheepWars** : brancher le module défis sur `SwStats`.
-- **Cosmétiques** : trainer de lancement (clé `sheepwars.cosmetics.trails` déjà lue),
-  effets d'impact, sons alternatifs, boutique commune aux deux modes.
+- **Cosmétiques supplémentaires** : effets d'impact, sons alternatifs, boutique commune
+  aux deux modes (la traînée de lancement existe depuis 1.1.1).
 - **Éditeur d'arène en jeu** : définir spawns, limites, laines et pads sur place, puis
   sauvegarder sans passer par `arena.json`.
 - **Rotation des maps** : appliquer `sheep-maps.yml` (`rotation.avoid-last`).

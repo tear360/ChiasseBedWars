@@ -171,8 +171,9 @@ bugs ouverts. Le menu **Performance** ajoute les entités, chunks chargés et du
 
 La génération est une opération lourde (création d'un monde complet, 2 à 6 s selon la
 température du cache de chunks). À faire hors heures de pointe, puis figer en template
-(`/bw map save`). Elle reste sur le thread principal aujourd'hui ; les options pour la
-sortir du tick courant sont décrites dans [PERFORMANCE.md](PERFORMANCE.md).
+(`/bw map save`). Elle reste sur le thread principal pour BedWars ; SheepWars la fait
+tourner hors tick (plan async, chunks préchargés, pose par tranches), voir
+[PERFORMANCE.md](PERFORMANCE.md).
 
 ### Langue du serveur
 

@@ -110,7 +110,8 @@ public final class SheepWarsConfig {
         trails.clear();
         trails.addAll(yaml.getStringList("sheepwars.cosmetics.trails"));
         if (trails.isEmpty()) {
-            trails.addAll(List.of("NONE", "FLAME", "SNOWFLAKE", "END_ROD", "HEART"));
+            trails.addAll(List.of("NONE", "FLAME", "HEART", "NOTE", "SPARK", "CLOUD",
+                    "SNOWFLAKE", "END_ROD"));
         }
 
         File pack = new File(plugin.getDataFolder(), "resource-pack.yml");

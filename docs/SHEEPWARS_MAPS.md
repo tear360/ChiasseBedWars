@@ -46,15 +46,17 @@ template est instancié dans un nouveau monde.
 - La seed rend la génération reproductible : même thème + même seed = même map.
 - Le monde est créé vide (`EmptyChunkGenerator`), préfixé `bw_sw_`, configuré sans pluie,
   sans mobs naturels, sans feu.
-- Durée mesurée : **2,2 à 3,5 s** pour 2 équipes, sur le thread principal (le serveur peut
-  sauter quelques ticks). Générez hors heures de pointe, puis figez en template.
+- Durée mesurée : **3 431 ms au total hors thread principal** pour 2 équipes, dont 659 ms
+  de pose sur 13 ticks ; aucun `Can't keep up`. Le plan est calculé en asynchrone, les
+  chunks sont préchargés par le chunk system et les blocs posés par tranches de 12 ms par
+  tick. Générez hors heures de pointe, puis figez en template.
 - Le générateur est dans `SwMapGenerator` ; les dimensions viennent de
   `sheepwars.maps` (`island-radius`, `island-distance`, `center-radius`, `island-height`,
   `secondary-islands`).
 
-Les blocs sont posés sans physique (`setBlockData(data, false)`), les chunks se chargent à
-la demande. Aucune entité n'est créée pendant la génération : les moutons neutres
-apparaissent au démarrage de la partie.
+Les blocs sont posés sans physique (`setBlockData(data, false)`) sur des chunks déjà
+générés. Aucune entité n'est créée pendant la génération : les moutons neutres
+apparaissent au démarrage de la partie, puis périodiquement (`neutral-sheep.interval`).
 
 ---
 

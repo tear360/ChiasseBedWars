@@ -80,7 +80,10 @@ public final class WorldService {
                     .generator(new EmptyChunkGenerator(spawnY()))
                     .environment(World.Environment.NORMAL)
                     .type(WorldType.NORMAL)
-                    .generateStructures(false);
+                    .generateStructures(false)
+                    // Evite le prechargement de la zone de spawn (plusieurs
+                    // centaines de chunks) : les arenes chargent a la demande.
+                    .keepSpawnInMemory(false);
             World world = creator.createWorld();
             if (world == null) {
                 plugin.getLogger().warning("Creation du monde impossible: " + name);

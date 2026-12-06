@@ -51,20 +51,29 @@ sheepwars:
     max-distance: 80
     lifetime-ticks: 120
 
-  # Variantes de partie
+  # Variantes de partie, selectionnables avec /sw join <format> <variante>
+  # ou /sw private <format> [map] <variante>.
+  # RAPIDE : distribution plus frequente (intervalle ci-dessous).
+  # CHAOS  : distribution plus frequente ET lots doubles.
   variants:
     rapid-distribution-interval: 12
     chaos-distribution-interval: 10
 
   replay-enabled: true
   scoreboard-enabled: true
+  # Frequence de rafraichissement du scoreboard et de la tablist (en ticks).
   scoreboard-interval-ticks: 20
 
-  # Cosmetiques : trainee de lancement (NONE, FLAME, SNOWFLAKE, END_ROD, HEART)
+  # Cosmetiques : trainee de lancement des moutons, purement visuelle.
+  # Valeurs possibles : NONE, FLAME, HEART, NOTE, SPARK, CLOUD, SNOWFLAKE, END_ROD.
+  # Le joueur choisit avec /sw cosmetics <trainee> (ou /cosmetics pour les trails BedWars).
   cosmetics:
     trails:
       - NONE
       - FLAME
+      - HEART
+      - NOTE
+      - SPARK
+      - CLOUD
       - SNOWFLAKE
       - END_ROD
-      - HEART

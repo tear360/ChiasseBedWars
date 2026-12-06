@@ -4,10 +4,11 @@ Ce document explique pourquoi la génération bloque aujourd'hui, ce qui a déj�
 optimisé, et les trois façons de la sortir du thread principal — avec le détail
 d'implémentation pour chacune.
 
-État actuel (mesuré sur Paper 1.21.4, 2 Go) : **2,2 s à 3,8 s** pour une arène complète,
-dont ~1 à 1,8 s de chargement de chunks et ~0,2 à 0,5 s de pose de blocs. C'est acceptable
-pour une commande d'administration, mais ce n'est pas acceptable si une file d'attente
-déclenche une génération pendant une partie.
+État actuel : BedWars génère encore sur le thread principal (**2,2 s à 3,8 s** pour une
+arène complète, dont ~1 à 1,8 s de chargement de chunks et ~0,2 à 0,5 s de pose de blocs),
+acceptable pour une commande d'administration. L'option B est **implémentée pour SheepWars**
+(`SwMapGenerator`) : 3 431 ms au total hors thread principal, 659 ms de pose réparties sur
+13 ticks, aucun `Can't keep up` sur le serveur de test.
 
 ---
 
@@ -180,8 +181,11 @@ réécrire `MapGenerator` en « calcul pur » puis « écriture via ChunkData »
 | B. Plan async + lots de 2 ms | ≤ 2 ms/tick | moyen | bon compromis si génération à la demande |
 | C. `ChunkGenerator` | ~création + validation | élevé | si génération fréquente à grande échelle |
 
-Le chemin actuel (`generate` synchrone, 2 à 4 s) reste volontairement simple : il est
-suffisant pour `/bw map generate` et `/bw map save`, et documenté comme tel.
+BedWars utilise toujours `generate` synchrone (2 à 4 s), suffisant pour `/bw map generate`
+et `/bw map save`. SheepWars applique l'option B : `SwMapGenerator.plan` calcule la
+géométrie hors thread principal, les chunks touchés sont générés via `getChunkAtAsync`
+(sans `join`, qui deadlockerait le thread principal), puis `place` pose les blocs par
+tranches de `SLICE_MILLIS` (12 ms) par tick, avec un garde-fou à 600 ticks.
 
 ---
 

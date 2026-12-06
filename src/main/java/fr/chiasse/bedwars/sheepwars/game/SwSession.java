@@ -89,6 +89,7 @@ public final class SwSession {
     private long lastCountdownTick;
     private int taskId = -1;
     private boolean cleaning;
+    private long lastScoreboardAt;
 
     public SwSession(SwContext context, String id, SwArena arena,
                      SheepWarsConfig.Variant variant, int teamSize) {
@@ -152,7 +153,7 @@ public final class SwSession {
         magicWools.refillAll();
         neutralSheep.refillAll();
         broadcast("sw.start");
-        updateAll();
+        updateAllNow();
     }
 
     private void startTask() {
@@ -251,7 +252,7 @@ public final class SwSession {
         teleportToSpawn(player, swPlayer);
         prepare(player, swPlayer);
         messageTo(player, "sw.join", "map", arena.name);
-        updateAll();
+        updateAllNow();
         if (players.size() >= maxPlayers() && state == State.WAITING) {
             beginCountdown();
         }
@@ -359,7 +360,7 @@ public final class SwSession {
         swVictim.spectator(true);
         scoreboard.update(victim);
         context.replays.recordDeath(this, swVictim, killer == null ? null : killer.getUniqueId());
-        updateAll();
+        updateAllNow();
     }
 
     private void eliminate(SwPlayer player, String reason) {
@@ -444,7 +445,7 @@ public final class SwSession {
         }
         saveStats(winner, draw);
         context.replays.recordEnd(this, winner == null ? null : winner.color(), draw);
-        updateAll();
+        updateAllNow();
         plugin.tasks().laterSeconds(8, () -> stop("fin de partie"));
     }
 
@@ -796,10 +797,30 @@ public final class SwSession {
         return createdAt;
     }
 
+    /** Mise a jour limitee par `scoreboard-interval-ticks` (anti-spam). */
     public void updateAll() {
         if (!context.config().scoreboardEnabled()) {
             return;
         }
+        long now = System.currentTimeMillis();
+        long interval = Math.max(50L, context.config().scoreboardIntervalTicks() * 50L);
+        if (now - lastScoreboardAt < interval) {
+            return;
+        }
+        lastScoreboardAt = now;
+        renderScoreboards();
+    }
+
+    /** Mise a jour immediate (arrivee, elimination, fin de partie). */
+    public void updateAllNow() {
+        if (!context.config().scoreboardEnabled()) {
+            return;
+        }
+        lastScoreboardAt = System.currentTimeMillis();
+        renderScoreboards();
+    }
+
+    private void renderScoreboards() {
         for (Player player : onlinePlayers()) {
             scoreboard.update(player);
             scoreboard.applyTab(player);

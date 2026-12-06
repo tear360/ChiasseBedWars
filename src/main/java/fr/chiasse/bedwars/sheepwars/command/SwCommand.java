@@ -14,6 +14,7 @@ import fr.chiasse.bedwars.sheepwars.map.SwMapGenerator;
 import fr.chiasse.bedwars.sheepwars.map.SwMapValidator;
 import fr.chiasse.bedwars.sheepwars.sheep.SheepDefinition;
 import fr.chiasse.bedwars.sheepwars.sheep.SheepLauncher;
+import fr.chiasse.bedwars.sheepwars.sheep.SheepTrails;
 import fr.chiasse.bedwars.sheepwars.sheep.SheepType;
 import fr.chiasse.bedwars.sheepwars.stats.SwProgress;
 import fr.chiasse.bedwars.sheepwars.stats.SwStats;
@@ -62,6 +63,7 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             case "private" -> privateGame(sender, args);
             case "arena" -> arena(sender, args);
             case "sheep" -> sheep(sender, args);
+            case "cosmetics" -> cosmetics(sender, args);
             case "reload" -> reload(sender);
             case "debug" -> {
                 if (args.length > 1 && args[1].equalsIgnoreCase("simulate")) {
@@ -87,6 +89,8 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         if (sender.hasPermission("chiasse.bedwars.sheepwars.admin")) {
             plugin.messages().sendRaw(sender, "&cAdmin &8: &f/sw arena&7, &f/sw sheep&7, &f/sw status&7, "
                     + "&f/sw debug&7, &f/sw reload");
+            plugin.messages().sendRaw(sender, "&eVariantes &8: &f/sw join <format> <rapide|chaos>&7, "
+                    + "traînée : &f/sw cosmetics <trainee>");
         }
     }
 
@@ -100,7 +104,24 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             plugin.messages().sendRaw(player, "&cFormat inconnu. Formats : 1v1, 2v2, 3v3, 4v4, 5v5, 8v8.");
             return;
         }
-        module.join(player, teamSize);
+        SheepWarsConfig.Variant variant = args.length > 2 ? variantOrNull(args[2]) : null;
+        if (args.length > 2 && variant == null) {
+            plugin.messages().sendRaw(player, "&cVariante inconnue. /sw join <format> [classique|rapide|chaos]");
+            return;
+        }
+        module.join(player, teamSize, variant == null ? SheepWarsConfig.Variant.CLASSIC : variant);
+    }
+
+    private SheepWarsConfig.Variant variantOrNull(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        for (SheepWarsConfig.Variant variant : SheepWarsConfig.Variant.values()) {
+            if (variant.name().equalsIgnoreCase(raw) || variant.display().equalsIgnoreCase(raw)) {
+                return variant;
+            }
+        }
+        return null;
     }
 
     private void stats(CommandSender sender, String[] args) {
@@ -200,11 +221,20 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             plugin.messages().send(player, "sw.cmd.no-perm");
             return;
         }
-        int teamSize = args.length > 1 ? parseFormat(args[1]) : module.config().playersPerTeam();
-        if (teamSize <= 0) {
-            teamSize = module.config().playersPerTeam();
+        final int teamSize = Math.max(1, args.length > 1 && parseFormat(args[1]) > 0
+                ? parseFormat(args[1]) : module.config().playersPerTeam());
+        SheepWarsConfig.Variant variant = SheepWarsConfig.Variant.CLASSIC;
+        String mapName = null;
+        for (int i = 2; i < args.length; i++) {
+            SheepWarsConfig.Variant parsed = variantOrNull(args[i]);
+            if (parsed != null) {
+                variant = parsed;
+            } else if (mapName == null) {
+                mapName = args[i];
+            }
         }
-        SwArena arena = args.length > 2 ? module.arenas().find(args[2]) : null;
+        final SheepWarsConfig.Variant chosen = variant;
+        SwArena arena = mapName == null ? null : module.arenas().find(mapName);
         if (arena != null) {
             final SwArena candidate = arena;
             boolean template = module.arenas().templates().stream()
@@ -213,20 +243,27 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
                 arena = module.arenas().instantiate(candidate);
             }
         }
-        if (arena == null) {
-            ThemeId theme = ThemeId.CELESTE;
-            long seed = System.nanoTime();
-            String world = SwMapGenerator.worldName(theme, seed) + "_p" + (System.nanoTime() % 1000);
-            arena = module.generator().generate(theme, module.config(), seed, 0, world);
-            if (arena != null) {
-                arena.teamSize = teamSize;
-                module.arenas().track(arena);
-            }
-        }
-        if (arena == null) {
-            plugin.messages().sendRaw(player, "&cAucune map disponible : generez-en une avec /sw arena generate.");
+        if (arena != null) {
+            startPrivateGame(player, arena, teamSize, chosen);
             return;
         }
+        ThemeId theme = ThemeId.CELESTE;
+        long seed = System.nanoTime();
+        String world = SwMapGenerator.worldName(theme, seed) + "_p" + (System.nanoTime() % 1000);
+        plugin.messages().sendRaw(player, "&7Generation de la map...");
+        module.generator().generateAsync(theme, module.config(), seed, 0, world).thenAccept(created -> {
+            if (created == null) {
+                plugin.messages().sendRaw(player, "&cAucune map disponible : generez-en une avec /sw arena generate.");
+                return;
+            }
+            created.teamSize = teamSize;
+            module.arenas().track(created);
+            startPrivateGame(player, created, teamSize, chosen);
+        });
+    }
+
+    private void startPrivateGame(Player player, SwArena arena, int teamSize,
+                                  SheepWarsConfig.Variant variant) {
         List<java.util.UUID> players = new ArrayList<>();
         players.add(player.getUniqueId());
         try {
@@ -242,12 +279,12 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         } catch (Throwable ignored) {
             // parties indisponibles
         }
-        SwSession session = module.queues().startPrivate(arena, SheepWarsConfig.Variant.CLASSIC,
-                teamSize, players);
+        SwSession session = module.queues().startPrivate(arena, variant, teamSize, players);
         if (session == null) {
             plugin.messages().sendRaw(player, "&cCreation de la partie impossible.");
         } else {
-            plugin.messages().sendRaw(player, "&aPartie privee lancee sur &f" + arena.name + "&a.");
+            plugin.messages().sendRaw(player, "&aPartie privee &f" + variant.display()
+                    + "&a lancee sur &f" + arena.name + "&a.");
         }
     }
 
@@ -367,19 +404,22 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         }
         long seed = args.length > 4 ? parseSeed(args[4]) : System.nanoTime();
         String world = SwMapGenerator.worldName(theme, seed) + "_" + (System.nanoTime() % 10000);
+        final int format = teamSize;
         long start = System.currentTimeMillis();
-        SwArena arena = module.generator().generate(theme, module.config(), seed, 0, world);
-        if (arena == null) {
-            plugin.messages().sendRaw(sender, "&cGeneration impossible.");
-            return;
-        }
-        arena.teamSize = teamSize;
-        module.arenas().track(arena);
-        SwMapValidator.Result result = module.validator().validate(arena);
-        long millis = System.currentTimeMillis() - start;
-        sender.sendMessage(Text.c("&aMap generee &f" + arena.name + " &7(" + theme + ", "
-                + arena.teamCount() + " equipes, " + millis + " ms)"));
-        sender.sendMessage(Text.c(result.valid() ? "&a" + result.report() : "&c" + result.report()));
+        sender.sendMessage(Text.c("&7Generation asynchrone de la map..."));
+        module.generator().generateAsync(theme, module.config(), seed, 0, world).thenAccept(arena -> {
+            if (arena == null) {
+                plugin.messages().sendRaw(sender, "&cGeneration impossible.");
+                return;
+            }
+            arena.teamSize = format;
+            module.arenas().track(arena);
+            SwMapValidator.Result result = module.validator().validate(arena);
+            long millis = System.currentTimeMillis() - start;
+            sender.sendMessage(Text.c("&aMap generee &f" + arena.name + " &7(" + theme + ", "
+                    + arena.teamCount() + " equipes, " + millis + " ms hors thread principal)"));
+            sender.sendMessage(Text.c(result.valid() ? "&a" + result.report() : "&c" + result.report()));
+        });
     }
 
     private void sheep(CommandSender sender, String[] args) {
@@ -447,6 +487,49 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    /** Trainees de lancement : purement cosmetiques, bornees par sheepwars.yml. */
+    private void cosmetics(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            plugin.messages().send(sender, "sw.cmd.only-player");
+            return;
+        }
+        SwSession session = module.sessions().byPlayer(player.getUniqueId());
+        SwSession reference = session != null ? session : module.sessions().all().stream()
+                .findFirst().orElse(null);
+        List<String> trails = module.config().trails().stream()
+                .map(raw -> raw == null ? "" : raw.trim().toUpperCase(Locale.ROOT))
+                .filter(raw -> !raw.isEmpty())
+                .toList();
+        if (args.length < 2 || args[1].equalsIgnoreCase("list")) {
+            player.sendMessage(Text.c("&bCosmetiques SheepWars &7- trainee de lancement"));
+            player.sendMessage(Text.c("&7Disponibles : &f" + String.join(", ", trails)));
+            if (reference != null) {
+                player.sendMessage(Text.c("&7Actuelle : &f"
+                        + SheepTrails.selected(reference, session == null ? null
+                        : session.player(player.getUniqueId()))));
+            }
+            player.sendMessage(Text.c("&e/sw cosmetics <" + String.join("|", trails) + ">"));
+            return;
+        }
+        String id = args[1].toUpperCase(Locale.ROOT);
+        SwSession target = reference;
+        if (target == null) {
+            PlayerProfile profile = plugin.profiles().get(player.getUniqueId(), player.getName());
+            boolean allowed = trails.contains(id)
+                    && (id.equals("NONE") || SheepTrails.particleOf(id) != null);
+            if (!allowed || profile == null || profile.cosmetics == null) {
+                plugin.messages().sendRaw(player, "&cTrainee inconnue. /sw cosmetics list");
+                return;
+            }
+            profile.cosmetics.particleTrail = id;
+            plugin.profiles().markDirty(profile);
+        } else if (!SheepTrails.select(target, player, id)) {
+            plugin.messages().sendRaw(player, "&cTrainee inconnue. /sw cosmetics list");
+            return;
+        }
+        plugin.messages().send(player, "cosmetics.selected", "name", id);
+    }
+
     private void reload(CommandSender sender) {
         if (!admin(sender)) {
             return;
@@ -480,11 +563,16 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         ThemeId theme = ThemeId.CELESTE;
         long seed = System.nanoTime();
         String world = SwMapGenerator.worldName(theme, seed) + "_sim" + (System.nanoTime() % 1000);
-        SwArena arena = module.generator().generate(theme, module.config(), seed, 0, world);
-        if (arena == null) {
+        module.generator().generateAsync(theme, module.config(), seed, 0, world)
+                .thenAccept(arena -> runSimulation(sender, arena));
+    }
+
+    private void runSimulation(CommandSender sender, SwArena generated) {
+        if (generated == null) {
             sender.sendMessage(Text.c("&cSimulation : generation impossible."));
             return;
         }
+        SwArena arena = generated;
         arena.teamSize = 2;
         module.arenas().track(arena);
         SwSession session = module.sessions().create(arena, SheepWarsConfig.Variant.CLASSIC, 2);
@@ -589,7 +677,7 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             return filter(List.of("menu", "join", "leave", "stats", "top", "replay", "private",
-                    "arena", "sheep", "status", "debug", "reload", "help"), args[0]);
+                    "arena", "sheep", "cosmetics", "status", "debug", "reload", "help"), args[0]);
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 2) {
@@ -600,6 +688,7 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
                 case "replay" -> filter(List.of("list", "play", "stop"), args[1]);
                 case "arena" -> filter(List.of("list", "generate", "validate", "save", "delete", "test", "tp"), args[1]);
                 case "sheep" -> filter(List.of("list", "give", "test"), args[1]);
+                case "cosmetics" -> filter(module.config().trails(), args[1]);
                 default -> List.of();
             };
         }
@@ -620,6 +709,9 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             }
             if (sub.equals("arena") || sub.equals("sheep")) {
                 return filter(arenaNames(), args[2]);
+            }
+            if (sub.equals("join") || sub.equals("private")) {
+                return filter(List.of("classique", "rapide", "chaos"), args[2]);
             }
         }
         if (args.length == 4) {

@@ -1,5 +1,38 @@
 # Journal des versions
 
+## 1.1.1 — 2026-12-06
+
+Génération de maps SheepWars hors du thread principal et activation des clés de
+configuration jusqu'ici ignorées.
+
+### Nouveau / corrigé
+
+- **Génération hors thread principal** : `SwMapGenerator` calcule un plan pur en asynchrone,
+  fait générer les chunks touchés par le chunk system, puis pose les blocs par tranches de
+  12 ms par tick. Mesure sur le serveur de test : 3 431 ms au total hors thread principal
+  (659 ms de pose sur 13 ticks, 6 097 blocs), aucun `Can't keep up` — contre 7 310 ms
+  bloquantes auparavant.
+- **Mondes sans préchargement de spawn** : `WorldCreator.keepSpawnInMemory(false)` supprime
+  le préchargement de plusieurs centaines de chunks à la création.
+- **`neutral-sheep.interval`** : les moutons neutres apparaissent périodiquement sur un pad
+  libre jusqu'à `neutral-sheep.max` ; `neutral-sheep.respawn` ne sert plus qu'après une
+  capture. La partie démarre avec un mouton neutre au lieu de remplir tous les pads.
+- **`scoreboard-interval-ticks`** : scoreboard et tablist rafraîchis à cette fréquence, avec
+  mise à jour immédiate à l'arrivée, à la mort et en fin de partie.
+- **`cosmetics.trails`** : traînée de lancement appliquée aux moutons, choisie avec
+  `/sw cosmetics <traînée>` et validée contre la liste de `sheepwars.yml`.
+- **Variantes `RAPID` et `CHAOS`** : sélectionnables avec `/sw join <format> <variante>` et
+  `/sw private <format> [map] <variante>` ; la file retient la variante de chaque joueur et
+  lance celle de la majorité.
+- **`maps.variants`** : nombre de dispositions structurelles par thème, choisie par la seed
+  (rotation des îles et nombre d'îles secondaires).
+- **Tests** : 4 tests sur les variantes (`SheepVariantTest`), 18 tests JUnit au total.
+
+### Limites
+
+- Toujours aucune vérification avec un client Minecraft : GUI, combat, cosmétiques et
+  scoreboard ne sont pas vus en jeu.
+
 ## 1.1.0 — 2026-12-05
 
 Ajout du mode **SheepWars** et passage à une plateforme multi-jeux.

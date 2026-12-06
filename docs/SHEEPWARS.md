@@ -210,10 +210,22 @@ modules:
     enabled: true
 ```
 
-Certaines clés sont présentes mais pas encore exploitées par le code : `maps.variants`,
-`neutral-sheep.interval`, `scoreboard-interval-ticks` et `cosmetics.trails`. Les variantes
-`RAPID` et `CHAOS` existent dans le modèle de partie (intervalle de distribution réduit),
-mais les files et les parties privées lancent actuellement `CLASSIC`.
+Toutes les clés de `sheepwars.yml` sont exploitées :
+
+- `neutral-sheep.interval` : toutes les N secondes, un mouton neutre apparaît sur un pad
+  libre du centre, jusqu'à `neutral-sheep.max` ; `neutral-sheep.respawn` ne s'applique
+  qu'après la capture d'un mouton. Une partie démarre avec **un** mouton neutre.
+- `scoreboard-interval-ticks` : fréquence de rafraîchissement du scoreboard et de la
+  tablist ; l'arrivée d'un joueur, une mort et la fin de partie forcent une mise à jour
+  immédiate.
+- `cosmetics.trails` : traînées autorisées, choisies par le joueur avec
+  `/sw cosmetics <traînée>` (liste identique à celle du menu `/cosmetics` BedWars).
+- `variants.*` : `RAPID` réduit l'intervalle de distribution, `CHAOS` le réduit encore et
+  double les lots. Variante choisie avec `/sw join <format> <variante>` ou
+  `/sw private <format> [map] <variante>` ; en file, chaque joueur garde sa variante et
+  celle de la majorité est lancée.
+- `maps.variants` : nombre de dispositions structurelles par thème, choisie par la seed
+  (rotation des îles et nombre d'îles secondaires).
 
 ---
 
@@ -241,9 +253,13 @@ Installation, hébergement et SHA-1 : [SHEEPWARS_RESOURCE_PACK.md](SHEEPWARS_RES
 - Les effets ne peuvent toucher que les joueurs de la même session : un mouton ne peut pas
   affecter une autre partie, même dans le même monde.
 
-La **génération de map reste sur le thread principal** : 2,2 à 3,5 s mesurées. Pré-générez
-et figez vos maps en templates pour éviter ce coût en jeu (voir
-[SHEEPWARS_MAPS.md](SHEEPWARS_MAPS.md)).
+La **génération de map ne bloque plus le thread principal** : `SwMapGenerator.plan` calcule
+la géométrie en asynchrone, les chunks touchés sont générés par le chunk system
+(`getChunkAtAsync`), puis les blocs sont posés par tranches de 12 ms par tick (garde-fou à
+600 ticks). Mesure sur le serveur de test : **3 431 ms au total hors thread principal**,
+dont 659 ms de pose sur 13 ticks pour 6 097 blocs, aucun `Can't keep up`. Le monde est créé
+sans préchargement du spawn. Les templates restent recommandés en production pour éviter
+même ce coût asynchrone (voir [SHEEPWARS_MAPS.md](SHEEPWARS_MAPS.md)).
 
 ---
 
@@ -253,11 +269,12 @@ Sur le serveur de test Paper 1.21.4 (build 232, 2 Go) :
 
 - démarrage : **19 modules** actifs, dont `sheepwars` (172 ms), modes `sheepwars` et
   `bedwars` enregistrés dans le sélecteur ;
-- génération `sw arena generate celeste 2 4242` : map `SW MAP VALIDE`, 2 équipes à 38 blocs
-  du centre, 3 431 ms ;
+- génération `sw arena generate celeste 2 12345` : map `SW MAP VALIDE`, 2 équipes à 38
+  blocs du centre, 3 431 ms au total hors thread principal (659 ms de pose sur 13 ticks),
+  aucun `Can't keep up` ;
 - sauvegarde en template (`sw arena save celeste2`) puis ré-instanciation :
   `SW MAP VALIDE` sur le monde isolé `bw_sw_celeste2_1` ;
-- `sw debug simulate` : `10 moutons lances, 4 neutres, 10 laines actives`, 0 exception ;
+- `sw debug simulate` : `10 moutons lances, 1 neutres, 11 laines actives`, 0 exception ;
 - commandes `sw status`, `sw sheep list`, `sw arena list`, `sw arena test` : sorties
   conformes ;
 - traductions : 308 clés identiques dans les 6 langues, dont 81 clés `sw.*`.

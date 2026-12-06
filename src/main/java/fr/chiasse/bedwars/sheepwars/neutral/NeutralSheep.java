@@ -31,6 +31,8 @@ public final class NeutralSheep {
     private final Random random = new Random();
     private final List<Sheep> entities = new ArrayList<>();
     private final Map<Integer, Long> respawnAt = new HashMap<>();
+    private final Map<Integer, UUID> padOccupant = new HashMap<>();
+    private long lastSpawnAt;
 
     public NeutralSheep(SwSession session) {
         this.session = session;
@@ -40,9 +42,15 @@ public final class NeutralSheep {
         if (!session.config().neutralEnabled()) {
             return;
         }
-        int pads = session.arena().neutralSpawns.size();
-        for (int i = 0; i < Math.min(pads, session.config().neutralMax()); i++) {
-            spawn(i);
+        lastSpawnAt = System.currentTimeMillis();
+        // Un seul mouton au depart : les autres apparaissent au rythme de
+        // `neutral-sheep.interval`, ce qui rend le centre progressivement
+        // attractif au lieu d'etre sature des la premiere seconde.
+        if (session.config().neutralMax() > 0) {
+            int first = freePad();
+            if (first >= 0) {
+                spawn(first);
+            }
         }
     }
 
@@ -51,6 +59,19 @@ public final class NeutralSheep {
             return;
         }
         entities.removeIf(entity -> !entity.isValid());
+        padOccupant.entrySet().removeIf(entry -> {
+            Sheep sheep = sheep(entry.getValue());
+            return sheep == null || !sheep.isValid();
+        });
+        // Apparition periodique : un pad libre toutes les `interval` secondes,
+        // sans jamais depasser `max` moutons neutres simultanes.
+        long interval = session.config().neutralIntervalSeconds() * 1000L;
+        if (now - lastSpawnAt >= interval && entities.size() < session.config().neutralMax()) {
+            int free = freePad();
+            if (free >= 0 && spawn(free)) {
+                lastSpawnAt = now;
+            }
+        }
         for (Map.Entry<Integer, Long> entry : new ArrayList<>(respawnAt.entrySet())) {
             if (entry.getValue() > now) {
                 continue;
@@ -63,10 +84,29 @@ public final class NeutralSheep {
         }
     }
 
-    private void spawn(int pad) {
+    private int freePad() {
+        int pads = session.arena().neutralSpawns.size();
+        for (int i = 0; i < pads; i++) {
+            if (!padOccupant.containsKey(i)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private Sheep sheep(UUID uuid) {
+        for (Sheep entity : entities) {
+            if (entity.getUniqueId().equals(uuid)) {
+                return entity;
+            }
+        }
+        return null;
+    }
+
+    private boolean spawn(int pad) {
         Location location = session.neutralPad(pad);
-        if (location == null || location.getWorld() == null) {
-            return;
+        if (location == null || location.getWorld() == null || padOccupant.containsKey(pad)) {
+            return false;
         }
         Location target = location.clone().add(0, 0.6, 0);
         try {
@@ -84,9 +124,12 @@ public final class NeutralSheep {
             sheep.getPersistentDataContainer().set(NamespacedKeys.SW_NEUTRAL, PersistentDataType.STRING,
                     String.valueOf(pad));
             entities.add(sheep);
+            padOccupant.put(pad, sheep.getUniqueId());
             location.getWorld().spawnParticle(Particle.CLOUD, target, 12, 0.4, 0.4, 0.4, 0.02);
+            return true;
         } catch (Throwable throwable) {
             session.plugin().getLogger().warning("Mouton neutre impossible: " + throwable.getMessage());
+            return false;
         }
     }
 
@@ -116,6 +159,7 @@ public final class NeutralSheep {
             // pad inconnu : on prend le premier
         }
         entities.remove(sheep);
+        padOccupant.remove(pad, sheep.getUniqueId());
         sheep.remove();
         swPlayer.addNeutral();
         respawnAt.put(pad, System.currentTimeMillis() + session.config().neutralRespawnSeconds() * 1000L);
@@ -145,6 +189,7 @@ public final class NeutralSheep {
             }
         }
         entities.clear();
+        padOccupant.clear();
         respawnAt.clear();
     }
 
