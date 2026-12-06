@@ -56,7 +56,7 @@ public final class TeamEditorMenu extends Menu {
                         }
                         service.arenas().setTeamSpawn(arena, team, player.getLocation());
                         service.arenas().save(arena);
-                        plugin.messages().send(player, "admin.editor.spawn-set", "team", team.colored());
+                        plugin.messages().send(player, "arena.spawn-set", "team", team.colored());
                         refresh(player);
                     } catch (Exception exception) {
                         service.error(player, "admin.editor.team-spawn", exception);
@@ -74,7 +74,7 @@ public final class TeamEditorMenu extends Menu {
                         }
                         service.arenas().setTeamBed(arena, team, player.getLocation());
                         service.arenas().save(arena);
-                        plugin.messages().send(player, "admin.editor.bed-set", "team", team.colored());
+                        plugin.messages().send(player, "arena.bed-set", "team", team.colored());
                         refresh(player);
                     } catch (Exception exception) {
                         service.error(player, "admin.editor.team-bed", exception);
@@ -121,8 +121,7 @@ public final class TeamEditorMenu extends Menu {
             }
             service.arenas().addGenerator(arena, type, player.getLocation(), team);
             service.arenas().save(arena);
-            plugin.messages().send(player, "admin.editor.generator-added",
-                    "type", type.colored(), "team", team.colored());
+            plugin.messages().send(player, "arena.generator-added", "type", type.colored());
             refresh(player);
         } catch (Exception exception) {
             service.error(player, "admin.editor.add-generator", exception);

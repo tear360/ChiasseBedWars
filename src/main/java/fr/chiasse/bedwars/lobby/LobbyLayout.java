@@ -46,7 +46,7 @@ public final class LobbyLayout {
             new int[]{14, -3, 71},
             new int[]{9, 1, 72},
             new int[]{4, 4, 72},
-            new int[]{0, 0, 74}
+            new int[]{0, 0, 73}
     );
 
     /** Blocs cachets pour les easter eggs : x, y, z, identifiant. */

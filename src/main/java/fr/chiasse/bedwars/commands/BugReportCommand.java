@@ -41,7 +41,7 @@ public final class BugReportCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length == 0) {
-            plugin.messages().sendList(sender, "bw.bug.usage");
+            plugin.messages().sendList(sender, "bugs.usage");
             return true;
         }
         String message = String.join(" ", args).trim();
@@ -64,8 +64,7 @@ public final class BugReportCommand implements CommandExecutor, TabCompleter {
                     ? "vérifie la longueur du message et réessaie plus tard." : error)));
             return true;
         }
-        plugin.messages().send(sender, "bw.bug.created", "id", report.id);
-        player.sendMessage(Text.c("&7Un administrateur examinera ton rapport. Merci !"));
+        plugin.messages().send(sender, "bugs.submitted", "id", report.id);
         plugin.getLogger().info("[BUG] " + player.getName() + " : " + message + " (#" + report.id + ")");
         return true;
     }

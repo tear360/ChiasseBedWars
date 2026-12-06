@@ -226,7 +226,8 @@ public final class LobbyBuilder {
             disc(point[0], point[1], point[2], 2, material);
             ring(point[0], point[1], point[2], 2, Material.CYAN_CONCRETE);
             if (i == LobbyLayout.PARKOUR.size() - 1) {
-                set(point[0], point[2] + 1, point[1], Material.BEACON);
+                // Balise au ras de la plateforme : elle ne bloque pas l'atterrissage.
+                set(point[0], point[2], point[1], Material.BEACON);
             }
         }
     }

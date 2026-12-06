@@ -131,7 +131,7 @@ public final class MapEditorMenu extends Menu {
             }
             service.arenas().setCenter(arena, player.getLocation());
             save(player);
-            plugin.messages().send(player, "admin.editor.center-set");
+            plugin.messages().send(player, "arena.center-set");
         } catch (Exception exception) {
             service.error(player, "admin.editor.center", exception);
         }
@@ -201,8 +201,7 @@ public final class MapEditorMenu extends Menu {
             boolean removed = service.arenas().removeGenerator(arena, nearestLocation);
             if (removed) {
                 save(player);
-                plugin.messages().send(player, "admin.editor.generator-removed",
-                        "type", nearest.type.display());
+                plugin.messages().send(player, "arena.generator-removed");
             } else {
                 plugin.messages().send(player, "admin.editor.no-generator-near");
             }

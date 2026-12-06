@@ -39,12 +39,8 @@ public final class LobbySidebar {
         lines.add("&7&m---------------------");
         lines.add("&fNiveau &8» &e{level}");
         lines.add("&fPièces &8» &6{coins}");
-        lines.add("&fVictoires &8» &a{wins}");
-        lines.add("&fKills &8» &c{kills}");
-        lines.add("");
         lines.add("&fEn ligne &8» &a{online}");
         lines.add("&fEn attente &8» &e{queue}");
-        lines.add("&fParties &8» &c{games}");
         lines.add("&7&m---------------------");
         lines.add("&eplay.chiasse.fr");
 
@@ -69,23 +65,16 @@ public final class LobbySidebar {
 
         int level = profile == null ? 1 : profile.level;
         long coins = profile == null ? 0 : profile.coins;
-        int wins = profile == null ? 0 : profile.stats.wins;
-        int kills = profile == null ? 0 : profile.stats.kills;
         int online = Bukkit.getOnlinePlayers().size();
         int queue = api == null || api.queues() == null ? 0 : api.queues().totalWaiting();
-        int games = api == null || api.games() == null ? 0 : api.games().count();
 
         setLine(board, 0, "&7&m---------------------");
         setLine(board, 1, "&fNiveau &8» &e" + level);
         setLine(board, 2, "&fPièces &8» &6" + coins);
-        setLine(board, 3, "&fVictoires &8» &a" + wins);
-        setLine(board, 4, "&fKills &8» &c" + kills);
-        setLine(board, 5, "");
-        setLine(board, 6, "&fEn ligne &8» &a" + online);
-        setLine(board, 7, "&fEn attente &8» &e" + queue);
-        setLine(board, 8, "&fParties &8» &c" + games);
-        setLine(board, 9, "&7&m---------------------");
-        setLine(board, 10, "&eplay.chiasse.fr");
+        setLine(board, 3, "&fEn ligne &8» &a" + online);
+        setLine(board, 4, "&fEn attente &8» &e" + queue);
+        setLine(board, 5, "&7&m---------------------");
+        setLine(board, 6, "&eplay.chiasse.fr");
     }
 
     private void setLine(Scoreboard board, int index, String text) {

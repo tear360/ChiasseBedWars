@@ -337,26 +337,6 @@ public final class LobbyListener implements Listener {
                         api.cosmetics().openMenu(player);
                     }
                 }
-                case LobbyItems.FRIENDS -> {
-                    if (api != null) {
-                        api.social().openMenu(player);
-                    }
-                }
-                case LobbyItems.TRAINING -> {
-                    if (api != null) {
-                        api.training().openMenu(player);
-                    }
-                }
-                case LobbyItems.REPLAYS -> {
-                    if (api != null) {
-                        api.replays().openMenu(player);
-                    }
-                }
-                case LobbyItems.STATS -> {
-                    if (api != null) {
-                        api.stats().openMenu(player, api.profiles().get(player.getUniqueId(), player.getName()));
-                    }
-                }
                 default -> {
                 }
             }

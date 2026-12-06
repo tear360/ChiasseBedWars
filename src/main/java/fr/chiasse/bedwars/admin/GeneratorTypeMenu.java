@@ -69,8 +69,7 @@ public final class GeneratorTypeMenu extends Menu {
             }
             service.arenas().addGenerator(arena, type, location, team);
             service.arenas().save(arena);
-            plugin.messages().send(player, "admin.editor.generator-added",
-                    "type", type.colored(), "team", team == null ? "&7centre" : team.colored());
+            plugin.messages().send(player, "arena.generator-added", "type", type.colored());
             service.open(player, new MapEditorMenu(service, arena));
         } catch (Exception exception) {
             service.error(player, "admin.editor.add-generator", exception);

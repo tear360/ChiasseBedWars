@@ -93,7 +93,7 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
     private void handle(BwApi api, Player player, String action) {
         Optional<? extends PartyView> party = api.parties().partyOf(player.getUniqueId());
         if (party.isEmpty()) {
-            plugin.messages().send(player, "bw.party.none");
+            plugin.messages().send(player, "lobby.party-none");
             return;
         }
         player.sendMessage(Text.c("&8&m------&r &dParty &7(" + party.get().size() + ") &8&m------"));

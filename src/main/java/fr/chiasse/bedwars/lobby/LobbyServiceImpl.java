@@ -235,7 +235,7 @@ public final class LobbyServiceImpl implements LobbyService {
                         Text.c("&f&lBEDWARS &7· &eBienvenue " + player.getName()),
                         Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(500))));
                 api.messages().sendRaw(player, "&8» &7Bienvenue &e" + player.getName()
-                        + "&7 ! Tu es niveau &e" + profile.level + "&7.");
+                        + "&7 ! Ouvre la &eboussole &7pour choisir un mode.");
             }
             if (profile.settings.particlesEnabled) {
                 joinParticles(player);

@@ -1,5 +1,24 @@
 # Journal des versions
 
+## 1.1.2 — 2026-12-06
+
+Corrections issues des rapports de bugs du 6 décembre.
+
+### Corrigé
+
+- **Messages manquants** : 38 clés utilisées par le code (`bw.bug.created`, `bw.arena.help`,
+  `admin.editor.*`, `bw.party.*`, `bw.replay.*`, `bw.shop.hint`…) n'existaient dans aucun
+  fichier de langue et s'affichaient `<message manquant: …>`. 15 sont remplacées par les clés
+  existantes (`bugs.submitted`, `arena.*`, `map.*`, `game.left`, `replay.not-found`) et 23
+  sont ajoutées aux six langues. Plus aucune clé utilisée n'est absente.
+- **Parcours du lobby** : la dernière plateforme culminait 2 blocs au-dessus de la précédente
+  (saut impossible) ; elle est ramenée à 1 bloc et la balise d'arrivée n'occupe plus l'espace
+  du joueur.
+- **Hotbar du lobby** : 9 items → 5 (Jouer, Cosmétiques, Social, Quotidien, Serveur). Amis,
+  entraînement, replays et classements restent accessibles depuis le menu Serveur.
+- **Connexion moins bavarde** : sidebar réduite de 11 à 7 lignes et message d'accueil
+  remplacé par une consigne directe (« Ouvre la boussole pour choisir un mode »).
+
 ## 1.1.1 — 2026-12-06
 
 Génération de maps SheepWars hors du thread principal et activation des clés de

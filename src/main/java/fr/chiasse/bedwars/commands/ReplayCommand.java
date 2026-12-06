@@ -64,7 +64,7 @@ public final class ReplayCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (!api.replays().play(player, args[1])) {
-                    plugin.messages().send(sender, "bw.replay.unavailable", "replay", args[1]);
+                    plugin.messages().send(sender, "replay.not-found");
                 }
             }
             case "stop", "quitter" -> api.replays().stop(player);

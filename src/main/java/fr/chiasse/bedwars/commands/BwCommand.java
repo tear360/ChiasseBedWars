@@ -141,7 +141,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
         if (api.games() != null && api.games().byPlayer(player.getUniqueId()).isPresent()) {
             api.games().leave(player.getUniqueId());
         } else {
-            plugin.messages().send(sender, "bw.leave.done");
+            plugin.messages().send(sender, "game.left");
         }
     }
 
@@ -166,7 +166,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
         }
         ThemeId theme = ThemeId.parse(args[1]);
         api.maps().vote(player.getUniqueId(), theme);
-        plugin.messages().send(sender, "bw.vote.done", "theme", theme.colored());
+        plugin.messages().send(sender, "map.vote-cast", "theme", theme.colored());
         StringBuilder line = new StringBuilder("&7Votes : ");
         for (Map.Entry<ThemeId, Integer> entry : api.maps().votes().entrySet()) {
             line.append(entry.getKey().color()).append(entry.getKey().display()).append(" &8(")
@@ -283,7 +283,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
             case "list", "liste" -> {
                 Optional<? extends fr.chiasse.bedwars.api.PartyView> party = api.parties().partyOf(player.getUniqueId());
                 if (party.isEmpty()) {
-                    plugin.messages().send(sender, "bw.party.none");
+                    plugin.messages().send(sender, "lobby.party-none");
                     return;
                 }
                 sender.sendMessage(Text.c("&dParty &7(" + party.get().size() + ") :"));
@@ -524,7 +524,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
                 }
                 Optional<Arena> arena = api.arenas().byName(args[2]);
                 if (arena.isEmpty()) {
-                    plugin.messages().send(sender, "bw.arena.unknown", "arena", args[2]);
+                    plugin.messages().send(sender, "arena.not-found", "name", args[2]);
                     return;
                 }
                 Location location = arena.get().spectatorLocation();
@@ -564,8 +564,8 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
                     return;
                 }
                 boolean removed = api.arenas().delete(args[2]);
-                plugin.messages().send(sender, removed ? "bw.arena.deleted" : "bw.arena.unknown",
-                        "arena", args[2]);
+                plugin.messages().send(sender, removed ? "arena.deleted" : "arena.not-found",
+                        "name", args[2]);
             }
             case "generate", "generer" -> generateArena(sender, api, args, 2);
             default -> plugin.messages().sendList(sender, "bw.arena.help");
@@ -606,7 +606,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
                 }
                 Optional<Arena> arena = api.arenas().byName(args[3]);
                 if (arena.isEmpty()) {
-                    plugin.messages().send(sender, "bw.arena.unknown", "arena", args[3]);
+                    plugin.messages().send(sender, "arena.not-found", "name", args[3]);
                     return;
                 }
                 MapTemplate template = api.maps().saveTemplate(args[2], arena.get());
@@ -621,7 +621,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
                     return;
                 }
                 boolean removed = api.maps().deleteTemplate(args[2]);
-                plugin.messages().send(sender, removed ? "bw.map.deleted" : "bw.map.unknown", "map", args[2]);
+                plugin.messages().send(sender, removed ? "map.deleted" : "map.not-found", "name", args[2]);
             }
             case "validate", "valider" -> {
                 if (args.length < 3) {
@@ -629,7 +629,7 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
                 }
                 Optional<Arena> arena = api.arenas().byName(args[2]);
                 if (arena.isEmpty()) {
-                    plugin.messages().send(sender, "bw.arena.unknown", "arena", args[2]);
+                    plugin.messages().send(sender, "arena.not-found", "name", args[2]);
                     return;
                 }
                 boolean valid = api.maps().validate(arena.get());

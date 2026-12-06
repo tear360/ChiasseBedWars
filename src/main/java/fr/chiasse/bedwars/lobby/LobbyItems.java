@@ -19,10 +19,6 @@ public final class LobbyItems {
 
     public static final String QUEUE = "queue";
     public static final String COSMETICS = "cosmetics";
-    public static final String FRIENDS = "friends";
-    public static final String TRAINING = "training";
-    public static final String REPLAYS = "replays";
-    public static final String STATS = "stats";
     public static final String DAILY = "daily";
     public static final String SOCIAL = "social";
     public static final String SERVER = "server";
@@ -61,24 +57,16 @@ public final class LobbyItems {
 
     public static void give(Player player) {
         player.getInventory().clear();
-        player.getInventory().setItem(0, item(QUEUE, Material.COMPASS, "&e&lFiles d'attente",
+        player.getInventory().setItem(0, item(QUEUE, Material.COMPASS, "&e&lJouer",
                 List.of("&7Choisis ton mode et lance-toi.", "&7Clic droit pour ouvrir.")));
-        player.getInventory().setItem(1, item(COSMETICS, Material.NETHER_STAR, "&d&lCosmétiques",
-                List.of("&7Effets d'élimination, animations de", "&7victoire et particules.")));
-        player.getInventory().setItem(2, item(FRIENDS, Material.PLAYER_HEAD, "&a&lAmis",
-                List.of("&7Gère tes amis et invite-les", "&7dans ta party.")));
-        player.getInventory().setItem(3, item(TRAINING, Material.DIAMOND_SWORD, "&b&lEntraînement",
-                List.of("&7Bridging, PvP, lits et parcours", "&7chronométrés.")));
-        player.getInventory().setItem(4, item(DAILY, Material.EMERALD, "&6&lRécompense quotidienne",
+        player.getInventory().setItem(2, item(COSMETICS, Material.NETHER_STAR, "&d&lCosmétiques",
+                List.of("&7Effets d'élimination et", "&7traînées de particules.")));
+        player.getInventory().setItem(4, item(SOCIAL, Material.SLIME_BALL, "&a&lSocial",
+                List.of("&7Émotes, amis et party.", "&7Clic droit pour ouvrir.")));
+        player.getInventory().setItem(6, item(DAILY, Material.EMERALD, "&6&lQuotidien",
                 List.of("&7Ta série actuelle et tes gains", "&7du jour.")));
-        player.getInventory().setItem(7, item(REPLAYS, Material.BOOK, "&9&lReplays",
-                List.of("&7Revoyez vos meilleures parties.")));
-        player.getInventory().setItem(8, item(STATS, Material.PAPER, "&f&lStatistiques",
-                List.of("&7Tes stats et le classement.")));
-        player.getInventory().setItem(5, item(SOCIAL, Material.SLIME_BALL, "&a&lSocial",
-                List.of("&7Émotes et interactions rapides.")));
-        player.getInventory().setItem(6, item(SERVER, Material.FEATHER, "&b&lServeur",
-                List.of("&7Informations et raccourcis.")));
+        player.getInventory().setItem(8, item(SERVER, Material.FEATHER, "&b&lServeur",
+                List.of("&7Stats, classements, replays,", "&7entraînement et infos.")));
         player.getInventory().setHeldItemSlot(0);
     }
 
@@ -86,10 +74,6 @@ public final class LobbyItems {
         return switch (id) {
             case QUEUE -> "Files d'attente";
             case COSMETICS -> "Cosmétiques";
-            case FRIENDS -> "Amis";
-            case TRAINING -> "Entraînement";
-            case REPLAYS -> "Replays";
-            case STATS -> "Statistiques";
             case DAILY -> "Récompense quotidienne";
             case SOCIAL -> "Social";
             case SERVER -> "Serveur";
