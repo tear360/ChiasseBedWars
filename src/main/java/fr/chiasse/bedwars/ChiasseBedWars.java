@@ -2,6 +2,7 @@ package fr.chiasse.bedwars;
 
 import fr.chiasse.bedwars.admin.AdminModule;
 import fr.chiasse.bedwars.arena.ArenaModule;
+import fr.chiasse.bedwars.auth.AuthModule;
 import fr.chiasse.bedwars.bugs.BugModule;
 import fr.chiasse.bedwars.challenges.ChallengesModule;
 import fr.chiasse.bedwars.commands.CommandRegistrar;
@@ -21,6 +22,7 @@ import fr.chiasse.bedwars.menu.MenuListener;
 import fr.chiasse.bedwars.menu.MenuManager;
 import fr.chiasse.bedwars.metrics.MetricsModule;
 import fr.chiasse.bedwars.party.PartyModule;
+import fr.chiasse.bedwars.ranks.RankModule;
 import fr.chiasse.bedwars.privategame.PrivateModule;
 import fr.chiasse.bedwars.queue.QueueModule;
 import fr.chiasse.bedwars.replay.ReplayModule;
@@ -34,6 +36,13 @@ import fr.chiasse.bedwars.stats.StatsModule;
 import fr.chiasse.bedwars.training.TrainingModule;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.logging.Level;
+import java.util.stream.Stream;
 
 /**
  * Point d'entrée du plugin ChiasseBedWars.
@@ -75,9 +84,51 @@ public final class ChiasseBedWars extends JavaPlugin {
     private BugModule bugModule;
     private AdminModule adminModule;
     private SheepWarsModule sheepWarsModule;
+    private AuthModule authModule;
+    private RankModule rankModule;
 
     public static ChiasseBedWars get() {
         return instance;
+    }
+
+    /**
+     * Copie les donnees de l'ancien dossier plugins/ChiasseBedWars vers le
+     * nouveau plugins/ChiasseGames (profils, config, rangs, arenes...).
+     * Les fichiers deja presents ne sont jamais ecrases.
+     */
+    private void migrateLegacyDataFolder() {
+        File dataFolder = getDataFolder();
+        File parent = dataFolder.getParentFile();
+        if (parent == null) {
+            return;
+        }
+        File legacy = new File(parent, "ChiasseBedWars");
+        if (!legacy.isDirectory() || new File(dataFolder, "config.yml").isFile()) {
+            return;
+        }
+        Path source = legacy.toPath();
+        Path target = dataFolder.toPath();
+        try {
+            Files.createDirectories(target);
+            try (Stream<Path> paths = Files.walk(source)) {
+                for (Path path : (Iterable<Path>) paths::iterator) {
+                    Path destination = target.resolve(source.relativize(path).toString());
+                    if (Files.isDirectory(path)) {
+                        Files.createDirectories(destination);
+                    } else if (!Files.exists(destination)) {
+                        Path directory = destination.getParent();
+                        if (directory != null) {
+                            Files.createDirectories(directory);
+                        }
+                        Files.copy(path, destination);
+                    }
+                }
+            }
+            getLogger().info("Donnees migrees depuis plugins/ChiasseBedWars vers plugins/ChiasseGames");
+        } catch (IOException exception) {
+            getLogger().log(Level.SEVERE,
+                    "Migration des donnees de plugins/ChiasseBedWars impossible", exception);
+        }
     }
 
     @Override
@@ -85,6 +136,7 @@ public final class ChiasseBedWars extends JavaPlugin {
         instance = this;
         long started = System.nanoTime();
 
+        migrateLegacyDataFolder();
         saveDefaultConfig();
         saveResourceIfMissing("messages.yml");
 
@@ -112,7 +164,7 @@ public final class ChiasseBedWars extends JavaPlugin {
         periodicFlush();
 
         long duration = (System.nanoTime() - started) / 1_000_000;
-        getLogger().info("ChiasseBedWars " + getPluginMeta().getVersion() + " pret en " + duration + " ms ("
+        getLogger().info("ChiasseGames " + getPluginMeta().getVersion() + " pret en " + duration + " ms ("
                 + modules.activeCount() + " modules actifs).");
     }
 
@@ -195,6 +247,12 @@ public final class ChiasseBedWars extends JavaPlugin {
             core.lobby(lobbyModule.service());
         }
 
+        authModule = new AuthModule(this);
+        modules.start(authModule);
+
+        rankModule = new RankModule(this);
+        modules.start(rankModule);
+
         trainingModule = new TrainingModule(this);
         if (modules.start(trainingModule)) {
             core.training(trainingModule.service());
@@ -217,7 +275,8 @@ public final class ChiasseBedWars extends JavaPlugin {
     }
 
     private void commands() {
-        getLogger().info("Commandes enregistrees : /bw, /bugreport, /friend, /party, /guild, /stats, /replay, /train, /cosmetics, /language");
+        getLogger().info("Commandes enregistrees : /bw, /bugreport, /friend, /party, /guild, /stats, /replay, "
+                + "/train, /cosmetics, /language, /register, /login, /rank");
     }
 
     private void periodicFlush() {
@@ -276,6 +335,14 @@ public final class ChiasseBedWars extends JavaPlugin {
 
     public SheepWarsModule sheepWars() {
         return sheepWarsModule;
+    }
+
+    public AuthModule auth() {
+        return authModule;
+    }
+
+    public RankModule ranks() {
+        return rankModule;
     }
 
     public CoreApi core() {

@@ -14,6 +14,8 @@ import fr.chiasse.bedwars.model.GameSettings;
 import fr.chiasse.bedwars.model.GameVariant;
 import fr.chiasse.bedwars.model.ThemeId;
 import fr.chiasse.bedwars.services.Services;
+import fr.chiasse.bedwars.util.Text;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -457,7 +459,26 @@ public final class QueueServiceImpl implements QueueService {
             if (online != null) {
                 plugin.messages().send(online, "queue.position",
                         "count", queue.size(), "min", minPlayers(queue));
+                showQueueTitle(online, queue);
             }
+        }
+    }
+
+    /** Sous-titre indiquant la file en cours (mode et variante). */
+    private void showQueueTitle(Player player, GameQueue queue) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        try {
+            player.showTitle(Title.title(
+                    Text.c(plugin.messages().get("queue.title")),
+                    Text.c(plugin.messages().get("queue.subtitle",
+                            "mode", queue.mode().display(),
+                            "variant", queue.variant().display(),
+                            "count", queue.size(),
+                            "min", minPlayers(queue)))));
+        } catch (Throwable ignored) {
+            // titre non bloquant (client ou API indisponible)
         }
     }
 
@@ -510,6 +531,8 @@ public final class QueueServiceImpl implements QueueService {
         map.put("queue.menu-leave", "&cQuitter la file");
         map.put("queue.menu-vote", "&eVoter pour une map");
         map.put("queue.menu-party", "&dTa party : &f{size} membre(s)");
+        map.put("queue.title", "&c&lBedWars");
+        map.put("queue.subtitle", "&fFile &e{mode} &7· &f{variant} &8- &7{count}&8/&7{min}");
         return map;
     }
 }

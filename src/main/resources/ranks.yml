@@ -1,0 +1,63 @@
+# ============================================================
+#  ChiasseGames - rangs et permissions
+#
+#  Chaque rang accorde des noeuds de permission Bukkit au joueur.
+#  Les jokers sont acceptes : "chiasse.bedwars.*" donne toutes les
+#  permissions du plugin.
+#
+#  Le rang marque "default: true" est attribue aux joueurs sans rang.
+#  Plus "weight" est grand, plus le rang est haut (tri de /rank list).
+#  "prefix" est affiche devant le pseudo dans la tablist.
+# ============================================================
+
+ranks:
+  default:
+    display: "&7Joueur"
+    prefix: "&7"
+    weight: 0
+    default: true
+    permissions:
+      - "chiasse.bedwars.play"
+      - "chiasse.bedwars.vote"
+      - "chiasse.bedwars.party"
+      - "chiasse.bedwars.friend"
+      - "chiasse.bedwars.guild"
+      - "chiasse.bedwars.replay"
+      - "chiasse.bedwars.train"
+      - "chiasse.bedwars.cosmetics"
+      - "chiasse.bedwars.bugreport"
+      - "chiasse.bedwars.language"
+      - "chiasse.bedwars.sheepwars.play"
+      - "chiasse.bedwars.sheepwars.private"
+
+  vip:
+    display: "&aVIP"
+    prefix: "&a[VIP] "
+    weight: 10
+    permissions:
+      - "chiasse.bedwars.rank.vip"
+
+  media:
+    display: "&dMedia"
+    prefix: "&d[Media] "
+    weight: 15
+    permissions:
+      - "chiasse.bedwars.rank.vip"
+      - "chiasse.bedwars.rank.media"
+
+  mvp:
+    display: "&bMVP"
+    prefix: "&b[MVP] "
+    weight: 20
+    permissions:
+      - "chiasse.bedwars.rank.vip"
+      - "chiasse.bedwars.rank.mvp"
+
+  admin:
+    display: "&cAdmin"
+    prefix: "&c[Admin] "
+    weight: 100
+    permissions:
+      - "chiasse.bedwars.*"
+      - "chiasse.bedwars.rank.admin"
+      - "chiasse.bedwars.rank.manage"

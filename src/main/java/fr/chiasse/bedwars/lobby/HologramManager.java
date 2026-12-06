@@ -39,7 +39,7 @@ public final class HologramManager {
         if (configured != null && !configured.isEmpty()) {
             announcements.addAll(configured);
         } else {
-            announcements.add("&eBienvenue sur &cChiasseBedWars &e!");
+            announcements.add("&eBienvenue sur &cChiasseGames &e!");
             announcements.add("&7Rejoins une file avec la &eboussole&7.");
             announcements.add("&7Vote pour ta map avant le lancement.");
             announcements.add("&7Utilise &e/bugreport <bug> &7pour signaler un problème.");
@@ -159,7 +159,7 @@ public final class HologramManager {
         refreshLeaderboard();
 
         String announcementText = announcements.isEmpty()
-                ? "&7Bienvenue sur ChiasseBedWars !"
+                ? "&7Bienvenue sur ChiasseGames !"
                 : announcements.get(rotationIndex % announcements.size());
         List<String> announcement = new ArrayList<>();
         announcement.add("&e&lANNONCES");

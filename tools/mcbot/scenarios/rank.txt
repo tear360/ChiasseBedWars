@@ -1,0 +1,23 @@
+# Rangs : attribution console, permission de gestion, préfixe tablist.
+wait 3000
+mark === rang au join ===
+cmd /rank info
+wait 800
+expect 2500 Admin
+
+mark === permission manage via wildcard admin ===
+cmd /rank set TestBot vip
+wait 800
+expect 2500 VIP
+cmd /rank info
+wait 800
+
+cmd /rank reload
+wait 800
+
+mark === retour au rang par defaut ===
+cmd /rank set TestBot default
+wait 800
+expect 2500 Joueur
+
+quit

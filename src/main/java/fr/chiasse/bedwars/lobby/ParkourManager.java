@@ -56,7 +56,7 @@ public final class ParkourManager {
         }
         Run run = runs.get(player.getUniqueId());
         if (run == null) {
-            if (near(player, 0, 1.6)) {
+            if (onStartPlate(player)) {
                 start(player);
             }
             return;
@@ -72,6 +72,25 @@ public final class ParkourManager {
                 finish(player, run);
             }
         }
+    }
+
+    /** Le chrono ne part que sur la plaque de pression du depart. */
+    private boolean onStartPlate(Player player) {
+        Location plate = LobbyLayout.parkourStartPlate(lobby.world());
+        if (plate == null) {
+            return false;
+        }
+        org.bukkit.block.Block block = plate.getBlock();
+        if (!block.getType().name().endsWith("_PRESSURE_PLATE")) {
+            // Ancien lobby pas encore reconstruit : on garde le declenchement
+            // par proximite pour ne pas bloquer le parcours.
+            return near(player, 0, 1.6);
+        }
+        Location location = player.getLocation();
+        return Math.abs(location.getBlockX() - plate.getBlockX()) <= 1
+                && Math.abs(location.getBlockZ() - plate.getBlockZ()) <= 1
+                && location.getY() >= plate.getBlockY()
+                && location.getY() <= plate.getBlockY() + 1.1;
     }
 
     private boolean near(Player player, int index, double radius) {

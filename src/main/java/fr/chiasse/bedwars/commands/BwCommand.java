@@ -135,12 +135,14 @@ public final class BwCommand implements CommandExecutor, TabCompleter {
         if (player == null) {
             return;
         }
-        if (api.queues() != null) {
+        boolean queued = api.queues() != null && api.queues().inQueue(player.getUniqueId());
+        if (queued) {
             api.queues().leave(player.getUniqueId());
+            plugin.messages().send(sender, "queue.left");
         }
         if (api.games() != null && api.games().byPlayer(player.getUniqueId()).isPresent()) {
             api.games().leave(player.getUniqueId());
-        } else {
+        } else if (!queued) {
             plugin.messages().send(sender, "game.left");
         }
     }

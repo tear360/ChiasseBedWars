@@ -30,9 +30,10 @@ import java.util.Set;
  * Generateur procedural d'arenes BedWars.
  *
  * <p>Le generateur construit une ile centrale, un anneau d'iles d'equipes
- * symetriques, des ponts praticables, les plateformes de lit, les spawns et
- * les generateurs. Toutes les positions sont determinees par la seed, ce qui
- * rend une map parfaitement reproductible.</p>
+ * symetriques et separees par le vide, les plateformes de lit, les spawns et
+ * les generateurs. Aucun pont ne relie les iles : les joueurs construisent
+ * le leur. Toutes les positions sont determinees par la seed, ce qui rend une
+ * map parfaitement reproductible.</p>
  */
 public final class MapGenerator {
 
@@ -49,6 +50,9 @@ public final class MapGenerator {
             };
         }
     }
+
+    /** Version de geometrie : incrementee quand les maps doivent etre regenerees. */
+    public static final String MAP_VERSION = "4";
 
     private final ChiasseBedWars plugin;
     private final WorldService worlds;
@@ -81,7 +85,7 @@ public final class MapGenerator {
             case 2 -> Math.PI / 8.0;
             default -> 0.0;
         };
-        int bridgeWidth = 3 + (chosenVariant % 3);
+        int bridgeWidth = 0;
 
         Random random = new Random(seed);
 
@@ -119,7 +123,8 @@ public final class MapGenerator {
             default -> "anneau";
         });
         arena.metadata.put("shape", shape.name().toLowerCase(Locale.ROOT));
-        arena.metadata.put("bridge-width", String.valueOf(bridgeWidth));
+        arena.metadata.put("bridge-width", "0");
+        arena.metadata.put("map-version", MAP_VERSION);
 
         List<GeneratorPoint> centerGenerators = buildCenterGenerators(world, top, theme);
         arena.generators.addAll(centerGenerators);
@@ -135,7 +140,6 @@ public final class MapGenerator {
             double dirX = length == 0 ? 1 : -cx / length;
             double dirZ = length == 0 ? 0 : -cz / length;
 
-            buildBridge(world, cx, cz, dirX, dirZ, centerRadius, islandRadius, top, bridgeWidth, theme);
             buildTeamFacilities(world, arena, theme, random, color, cx, cz, top, islandRadius,
                     bedRadius, dirX, dirZ, chosenVariant);
         }
@@ -171,7 +175,6 @@ public final class MapGenerator {
         addChunkDisc(chunks, 0, 0, centerRadius + 3);
         for (int i = 0; i < teamX.length; i++) {
             addChunkDisc(chunks, teamX[i], teamZ[i], islandRadius + 3);
-            addChunkSegment(chunks, teamX[i], teamZ[i], 0, 0, 3.0);
         }
         // Chargement synchrone : les chunks de la zone de spawn sont deja charges par
         // Paper a la creation du monde ; cette boucle ne complete que les bords.
@@ -512,6 +515,17 @@ public final class MapGenerator {
             bed.setFacing(facing);
         }
         head.setBlockData(headData, false);
+    }
+
+    /** Une arene generee par une ancienne version doit etre regeneree. */
+    public static boolean currentGeometry(Arena arena) {
+        if (arena == null) {
+            return false;
+        }
+        if (!"generated".equalsIgnoreCase(arena.source)) {
+            return true;
+        }
+        return arena.metadata != null && MAP_VERSION.equals(arena.metadata.get("map-version"));
     }
 
     /** Genere un nom de monde unique pour une arene. */

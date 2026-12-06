@@ -26,7 +26,7 @@ public final class ServerMenu extends LobbyMenu {
     public void build(Player viewer) {
         drawFrame();
         set(4, Items.make(privateMode ? Material.PINK_BED : Material.NETHER_STAR,
-                privateMode ? "&d&lPARTIES PRIVÉES" : "&b&lCHIASSE BEDWARS",
+                privateMode ? "&d&lPARTIES PRIVÉES" : "&b&lCHIASSE GAMES",
                 privateMode
                         ? List.of("&7Crée une partie sur mesure :",
                         "&8• &7nombre d'équipes et de joueurs",
@@ -35,7 +35,7 @@ public final class ServerMenu extends LobbyMenu {
                         "&8• &7événements et améliorations",
                         "",
                         "&e/bw private create &7pour commencer")
-                        : List.of("&7BedWars complet, maps",
+                        : List.of("&7BedWars & SheepWars, maps",
                         "&7générées à la volée.",
                         "",
                         "&fJoueurs : &a" + plugin.getServer().getOnlinePlayers().size(),

@@ -37,6 +37,9 @@ public class PlayerProfile {
     public String guildId;
     public String guildRank;
 
+    /** Identifiant du rang (ranks.yml) ; null = rang par defaut. */
+    public String rank;
+
     public Map<String, Integer> challengeProgress = new LinkedHashMap<>();
     public Set<String> completedChallenges = new LinkedHashSet<>();
     public Set<String> achievements = new LinkedHashSet<>();

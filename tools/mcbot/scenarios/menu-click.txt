@@ -1,0 +1,7 @@
+# Ouvre le menu des modes et clique le premier mode (slot 11).
+wait 5000
+use 0
+wait 1200
+click 11
+wait 1500
+quit

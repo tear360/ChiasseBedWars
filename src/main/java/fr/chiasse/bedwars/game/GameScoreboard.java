@@ -7,11 +7,13 @@ import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -19,9 +21,11 @@ import java.util.UUID;
  */
 public final class GameScoreboard {
 
+    private static final int MAX_LINES = 20;
+
     private final Game game;
     private final Map<UUID, Scoreboard> boards = new HashMap<>();
-    private final Map<UUID, List<String>> rendered = new HashMap<>();
+    private final Map<UUID, List<String>> lastLines = new HashMap<>();
 
     GameScoreboard(Game game) {
         this.game = game;
@@ -37,7 +41,7 @@ public final class GameScoreboard {
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         player.setScoreboard(board);
         boards.put(player.getUniqueId(), board);
-        rendered.remove(player.getUniqueId());
+        lastLines.remove(player.getUniqueId());
         update(player);
     }
 
@@ -64,26 +68,45 @@ public final class GameScoreboard {
             return;
         }
         List<String> lines = lines(player);
-        for (String old : rendered.getOrDefault(player.getUniqueId(), List.of())) {
-            try {
-                board.resetScores(old);
-            } catch (Exception ignored) {
-                // entree deja retiree
+        if (Objects.equals(lastLines.get(player.getUniqueId()), lines)) {
+            return;
+        }
+        lastLines.put(player.getUniqueId(), lines);
+        // Une equipe par ligne : le prefixe porte le texte, l'entree reste
+        // stable. Les anciennes entrees sont ainsi retirees proprement sans
+        // laisser de lignes fantomes.
+        int score = lines.size();
+        for (int i = 0; i < MAX_LINES; i++) {
+            String entry = entry(i);
+            Team team = board.getTeam(teamName(i));
+            if (i < lines.size()) {
+                if (team == null) {
+                    team = board.registerNewTeam(teamName(i));
+                }
+                if (!team.hasEntry(entry)) {
+                    team.addEntry(entry);
+                }
+                team.prefix(Text.c(shorten(lines.get(i))));
+                objective.getScore(entry).setScore(score--);
+            } else if (team != null) {
+                team.unregister();
+                board.resetScores(entry);
             }
         }
-        List<String> used = new ArrayList<>();
-        int score = lines.size();
-        for (int i = 0; i < lines.size(); i++) {
-            String suffix = "§" + Integer.toHexString((i + 1) % 16);
-            String entry = shorten(lines.get(i) + suffix);
-            objective.getScore(entry).setScore(score--);
-            used.add(entry);
-        }
-        rendered.put(player.getUniqueId(), used);
+    }
+
+    private static String teamName(int index) {
+        return "ch-line-" + index;
+    }
+
+    /** Entree invisible et unique : seuls les prefixes des equipes sont lus. */
+    private static String entry(int index) {
+        return "§" + Integer.toHexString(index % 16) + "§r§"
+                + Integer.toHexString((index / 16) % 16);
     }
 
     private String shorten(String entry) {
-        return entry.length() > 64 ? entry.substring(0, 64) : entry;
+        return entry.length() > 48 ? entry.substring(0, 48) : entry;
     }
 
     private List<String> lines(Player player) {
@@ -140,7 +163,7 @@ public final class GameScoreboard {
                 updateTab(player);
             } else {
                 boards.remove(uuid);
-                rendered.remove(uuid);
+                lastLines.remove(uuid);
             }
         }
     }
@@ -166,7 +189,7 @@ public final class GameScoreboard {
             return;
         }
         boards.remove(player.getUniqueId());
-        rendered.remove(player.getUniqueId());
+        lastLines.remove(player.getUniqueId());
         player.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
         player.playerListName(Text.c("&f" + player.getName()));
         player.sendPlayerListHeaderAndFooter(Text.c(""), Text.c(""));
@@ -180,7 +203,7 @@ public final class GameScoreboard {
             }
         }
         boards.clear();
-        rendered.clear();
+        lastLines.clear();
     }
 
     public Scoreboard board(Player player) {

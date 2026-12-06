@@ -396,8 +396,7 @@ public final class BugServiceImpl implements BugService {
         String count = String.valueOf(count(BugReport.Status.ACCEPTED));
         player.sendMessage(Text.c("&7Fichier des bugs acceptes (&f" + count + "&7) :"));
         player.sendMessage(Text.c("&a&n" + path)
-                .clickEvent(net.kyori.adventure.text.event.ClickEvent.clickEvent(
-                        net.kyori.adventure.text.event.ClickEvent.Action.OPEN_FILE, path))
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.openFile(path))
                 .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(Text.c("&7Clique pour ouvrir le fichier"))));
     }
 

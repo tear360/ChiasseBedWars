@@ -12,9 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -24,8 +22,6 @@ import java.util.Set;
  * generateurs, symetrie des distances. Une map invalide n'est jamais proposee.
  */
 public final class MapValidator {
-
-    private static final int[][] DIRECTIONS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     private final ChiasseBedWars plugin;
 
@@ -55,7 +51,6 @@ public final class MapValidator {
 
         boolean requireBeds = plugin.config().bool("mapgen.validation.require-beds", true);
         boolean requireGenerators = plugin.config().bool("mapgen.validation.require-generators", true);
-        boolean requirePath = plugin.config().bool("mapgen.validation.min-center-path", true);
 
         Set<TeamColor> seen = new HashSet<>();
         List<Double> distances = new ArrayList<>();
@@ -139,16 +134,6 @@ public final class MapValidator {
             }
 
             distances.add(Math.hypot(spawn.getX() - center.getX(), spawn.getZ() - center.getZ()));
-
-            if (requirePath) {
-                int reachable = floodFill(world, sx, sy, sz, center.getBlockX(), center.getBlockZ(),
-                        arena, result);
-                if (reachable < 0) {
-                    result.error("centre inaccessible depuis " + color.name());
-                } else {
-                    result.note("chemin " + color.name() + " -> centre: " + reachable + " blocs");
-                }
-            }
         }
 
         if (requireGenerators && arena.generators != null) {
@@ -204,78 +189,4 @@ public final class MapValidator {
         }
     }
 
-    /**
-     * Parcours en largeur sur les cases praticables, depuis le spawn jusqu'au centre.
-     * Retourne la longueur du chemin, ou -1 si le centre est inatteignable.
-     */
-    private int floodFill(World world, int startX, int startY, int startZ, int goalX, int goalZ,
-                          Arena arena, ValidationResult result) {
-        int minX = Math.max(arena.minX, goalX - 140);
-        int maxX = Math.min(arena.maxX, goalX + 140);
-        int minZ = Math.max(arena.minZ, goalZ - 140);
-        int maxZ = Math.min(arena.maxZ, goalZ + 140);
-        int minY = Math.max(world.getMinHeight(), startY - 12);
-        int maxY = Math.min(world.getMaxHeight() - 3, startY + 12);
-
-        if (minX > maxX || minZ > maxZ) {
-            return -1;
-        }
-
-        int sizeX = maxX - minX + 1;
-        int sizeZ = maxZ - minZ + 1;
-        int sizeY = maxY - minY + 1;
-        boolean[][][] visited = new boolean[sizeX][sizeY][sizeZ];
-        Deque<int[]> queue = new ArrayDeque<>();
-        queue.add(new int[]{startX, startY, startZ, 0});
-        visited[startX - minX][startY - minY][startZ - minZ] = true;
-        int visits = 0;
-        int limit = 600_000;
-
-        while (!queue.isEmpty()) {
-            int[] current = queue.poll();
-            visits++;
-            if (visits > limit) {
-                result.warn("validation interrompue (trop de blocs) depuis " + startX + "," + startZ);
-                return -1;
-            }
-            int x = current[0];
-            int y = current[1];
-            int z = current[2];
-            int depth = current[3];
-            if (Math.hypot(x - goalX, z - goalZ) <= 8.0) {
-                return depth;
-            }
-            for (int[] direction : DIRECTIONS) {
-                int nx = x + direction[0];
-                int nz = z + direction[1];
-                if (nx < minX || nx > maxX || nz < minZ || nz > maxZ) {
-                    continue;
-                }
-                for (int ny : new int[]{y, y - 1, y + 1}) {
-                    if (ny < minY || ny > maxY) {
-                        continue;
-                    }
-                    int ix = nx - minX;
-                    int iy = ny - minY;
-                    int iz = nz - minZ;
-                    if (visited[ix][iy][iz]) {
-                        continue;
-                    }
-                    if (!walkable(world, nx, ny, nz)) {
-                        continue;
-                    }
-                    visited[ix][iy][iz] = true;
-                    queue.add(new int[]{nx, ny, nz, depth + 1});
-                }
-            }
-        }
-        return -1;
-    }
-
-    private boolean walkable(World world, int x, int y, int z) {
-        Block feet = world.getBlockAt(x, y, z);
-        Block head = world.getBlockAt(x, y + 1, z);
-        Block ground = world.getBlockAt(x, y - 1, z);
-        return !feet.getType().isSolid() && !head.getType().isSolid() && ground.getType().isSolid();
-    }
 }

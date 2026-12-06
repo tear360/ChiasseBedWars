@@ -1,0 +1,31 @@
+# Scénario de fumée : lobby, rangs, files BedWars et SheepWars.
+# Syntaxe : voir docs/TEST_BOT.md
+mark === lobby ===
+wait 3000
+expect 3000 Bienvenue
+
+cmd /rank info
+wait 800
+
+mark === file bedwars ===
+cmd /bw join solo
+wait 2500
+expect 3000 File
+cmd /bw leave
+wait 1000
+
+mark === file sheepwars ===
+cmd /sw join 1v1
+wait 2500
+expect 3000 File
+cmd /sw leave
+wait 1000
+
+mark === rangs ===
+cmd /rank list
+wait 1000
+# Doit échouer : le rang default n'a pas la permission de gestion.
+cmd /rank set TestBot vip
+wait 1000
+
+quit

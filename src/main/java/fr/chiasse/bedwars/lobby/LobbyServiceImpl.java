@@ -97,6 +97,9 @@ public final class LobbyServiceImpl implements LobbyService {
             new LobbyBuilder(world).build();
             markBuilt();
         }
+        // Migration douce : les lobbys deja construits recoivent quand meme
+        // la plaque de pression du parcours.
+        new LobbyBuilder(world).ensureParkourStartPlate();
 
         sidebar = new LobbySidebar(plugin);
         holograms = new HologramManager(plugin, world);
@@ -232,7 +235,7 @@ public final class LobbyServiceImpl implements LobbyService {
             if (profile.settings.lobbyAnnouncements) {
                 player.showTitle(Title.title(
                         Text.c("&c&lCHIASSE"),
-                        Text.c("&f&lBEDWARS &7· &eBienvenue " + player.getName()),
+                        Text.c("&f&lCHIASSE GAMES &7· &eBienvenue " + player.getName()),
                         Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(500))));
                 api.messages().sendRaw(player, "&8» &7Bienvenue &e" + player.getName()
                         + "&7 ! Ouvre la &eboussole &7pour choisir un mode.");

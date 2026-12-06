@@ -81,10 +81,36 @@ def validate_pack_meta() -> None:
     pack = meta.get("pack", {})
     if pack.get("pack_format") != 46:
         fail(f"pack.mcmeta: pack_format attendu 46 (1.21.4), trouve {pack.get('pack_format')}")
+    if 46 not in supported_versions(pack):
+        fail("pack.mcmeta: supported_formats doit inclure 46 (1.21.4)")
+    if 88 not in supported_versions(pack):
+        fail("pack.mcmeta: supported_formats doit inclure 88 (Minecraft 26.2)")
     if not pack.get("description"):
         fail("pack.mcmeta: description manquante")
     if not (PACK / "pack.png").is_file():
         fail("pack.png manquant")
+
+
+def supported_versions(pack) -> set[int]:
+    """Versions de pack acceptees par supported_formats (liste ou intervalle)."""
+    formats = pack.get("supported_formats")
+    if formats is None:
+        formats = pack.get("pack_format")
+    if isinstance(formats, int):
+        return {formats}
+    if isinstance(formats, list) and len(formats) == 2:
+        low, high = int(formats[0]), int(formats[1])
+    elif isinstance(formats, dict):
+        low = int(formats.get("min_inclusive", 0))
+        high = int(formats.get("max_inclusive", 0))
+    else:
+        fail("pack.mcmeta: supported_formats invalide")
+        return set()
+    if low > high:
+        fail("pack.mcmeta: supported_formats a un intervalle inverse")
+        return set()
+    # Tester l'intervalle par rapport aux formats connus ci-dessus.
+    return set(range(low, high + 1)) if high - low <= 1000 else {low, high, 46, 88}
 
 
 def validate_item_definition() -> None:

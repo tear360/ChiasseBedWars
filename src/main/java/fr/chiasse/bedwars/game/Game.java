@@ -1,6 +1,7 @@
 package fr.chiasse.bedwars.game;
 
 import fr.chiasse.bedwars.ChiasseBedWars;
+import fr.chiasse.bedwars.NamespacedKeys;
 import fr.chiasse.bedwars.api.BwApi;
 import fr.chiasse.bedwars.api.GameHandle;
 import fr.chiasse.bedwars.api.ReplayRecorder;
@@ -40,7 +41,9 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
@@ -75,6 +78,7 @@ public final class Game implements GameHandle {
     private final Set<UUID> spectators = new LinkedHashSet<>();
     private final List<GameGenerator> generators = new ArrayList<>();
     private final Set<String> generatorProtection = new LinkedHashSet<>();
+    private final List<Villager> npcs = new ArrayList<>();
     private final Map<String, TeamColor> bedBlocks = new HashMap<>();
     private final BuildGuard buildGuard = new BuildGuard();
     private final Map<UUID, Long> purchaseCooldowns = new HashMap<>();
@@ -172,35 +176,123 @@ public final class Game implements GameHandle {
         if (world == null) {
             return;
         }
+        Set<String> loaded = new LinkedHashSet<>();
+        // Generateurs centraux (diamant / emeraude).
         for (GeneratorPoint point : arena.generators) {
-            Location location = point.toLocation(world);
-            if (location == null) {
+            addGenerator(point, null, loaded);
+        }
+        // Les generateurs d'equipe sont stockes dans ArenaTeam, pas dans
+        // Arena.generators : sans cette boucle, le fer et l'or n'apparaissaient
+        // jamais en jeu.
+        for (ArenaTeam arenaTeam : arena.teams) {
+            if (arenaTeam == null || arenaTeam.generators == null) {
                 continue;
             }
-            TeamColor team = point.team == null ? null : TeamColor.parse(point.team);
-            generators.add(new GameGenerator(this, point.type, location, team));
-            generatorProtection.add(BuildGuard.key(location));
+            TeamColor color = arenaTeam.teamColor();
+            for (GeneratorPoint point : arenaTeam.generators) {
+                addGenerator(point, color, loaded);
+            }
         }
-        if (generators.isEmpty()) {
-            for (GameTeam team : teams.values()) {
-                if (team.spawn() == null) {
-                    continue;
+        // Filet de securite pour les anciennes arenes / maps manuelles.
+        for (GameTeam team : teams.values()) {
+            ensureGenerator(team, GeneratorType.IRON, loaded, 3);
+            ensureGenerator(team, GeneratorType.GOLD, loaded, -3);
+        }
+        ensureCenterGenerator(GeneratorType.DIAMOND, loaded);
+        ensureCenterGenerator(GeneratorType.EMERALD, loaded);
+    }
+
+    private void addGenerator(GeneratorPoint point, TeamColor fallbackTeam, Set<String> loaded) {
+        if (point == null) {
+            return;
+        }
+        Location location = point.toLocation(world);
+        if (location == null) {
+            return;
+        }
+        TeamColor team = point.team == null || point.team.isBlank()
+                ? fallbackTeam : TeamColor.parse(point.team);
+        String descriptor = (team == null ? "center" : team.name()) + ":" + point.type.name();
+        if (!loaded.add(descriptor + "@" + BuildGuard.key(location))) {
+            return;
+        }
+        generators.add(new GameGenerator(this, point.type, location, team));
+        generatorProtection.add(BuildGuard.key(location));
+    }
+
+    private boolean hasGenerator(TeamColor team, GeneratorType type) {
+        for (GameGenerator generator : generators) {
+            if (generator.type() == type && generator.team() == team) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void ensureGenerator(GameTeam team, GeneratorType type, Set<String> loaded, int side) {
+        if (team == null || team.spawn() == null || hasGenerator(team.color(), type)) {
+            return;
+        }
+        Location location = generatorSpot(team.spawn(), side);
+        if (location == null) {
+            return;
+        }
+        prepareGeneratorBlock(location, team.color());
+        GeneratorPoint point = new GeneratorPoint(type,
+                fr.chiasse.bedwars.model.SerializableLocation.of(location), team.color().name());
+        addGenerator(point, team.color(), loaded);
+    }
+
+    private void ensureCenterGenerator(GeneratorType type, Set<String> loaded) {
+        if (hasGenerator(null, type)) {
+            return;
+        }
+        Location center = arena.centerLocation();
+        if (center == null) {
+            return;
+        }
+        Location location = center.clone().add(type == GeneratorType.DIAMOND ? 2 : -2, 0, 0);
+        prepareGeneratorBlock(location, null);
+        GeneratorPoint point = new GeneratorPoint(type,
+                fr.chiasse.bedwars.model.SerializableLocation.of(location), null);
+        addGenerator(point, null, loaded);
+    }
+
+    private Location generatorSpot(Location spawn, int side) {
+        Location center = arena.centerLocation();
+        Vector direction = center == null ? new Vector(0, 0, 1)
+                : center.toVector().subtract(spawn.toVector()).setY(0);
+        if (direction.lengthSquared() < 0.01) {
+            direction = new Vector(0, 0, 1);
+        }
+        direction.normalize();
+        Vector perpendicular = new Vector(-direction.getZ(), 0, direction.getX());
+        Location target = spawn.clone().add(perpendicular.multiply(side));
+        target.setY(spawn.getY());
+        for (int radius = 0; radius <= 2; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    Location candidate = target.clone().add(dx, 0, dz);
+                    if (candidate.getBlock().getType().isAir()
+                            && candidate.clone().subtract(0, 1, 0).getBlock().getType().isSolid()) {
+                        return candidate;
+                    }
                 }
-                Location iron = team.spawn().clone().add(0, 0, 0);
-                Location gold = team.spawn().clone().add(2, 0, 0);
-                generators.add(new GameGenerator(this, GeneratorType.IRON, iron, team.color()));
-                generators.add(new GameGenerator(this, GeneratorType.GOLD, gold, team.color()));
-                generatorProtection.add(BuildGuard.key(iron));
-                generatorProtection.add(BuildGuard.key(gold));
-            }
-            Location center = arena.centerLocation();
-            if (center != null) {
-                generators.add(new GameGenerator(this, GeneratorType.DIAMOND, center.clone().add(2, 0, 0), null));
-                generators.add(new GameGenerator(this, GeneratorType.EMERALD, center.clone().add(-2, 0, 0), null));
-                generatorProtection.add(BuildGuard.key(center.clone().add(2, 0, 0)));
-                generatorProtection.add(BuildGuard.key(center.clone().add(-2, 0, 0)));
             }
         }
+        return target;
+    }
+
+    private void prepareGeneratorBlock(Location location, TeamColor team) {
+        if (location == null || location.getWorld() == null) {
+            return;
+        }
+        Block ground = location.clone().subtract(0, 1, 0).getBlock();
+        if (!ground.getType().isSolid()) {
+            ground.setType(team == null ? Material.SMOOTH_STONE : team.wool(), false);
+        }
+        location.getBlock().setType(Material.AIR, false);
+        location.clone().add(0, 1, 0).getBlock().setType(Material.AIR, false);
     }
 
     /** Repere les deux blocs de chaque lit d'equipe. */
@@ -273,6 +365,9 @@ public final class Game implements GameHandle {
         }
         ensureSpawnPlatforms();
         rebalanceTeams();
+        spawnNpcs();
+        plugin.getLogger().info("Partie " + id + " : " + generators.size()
+                + " generateur(s), " + npcs.size() + " villageois.");
         for (GameGenerator generator : generators) {
             generator.start();
         }
@@ -865,6 +960,7 @@ public final class Game implements GameHandle {
     }
 
     private void cleanup() {
+        removeNpcs();
         for (GameGenerator generator : generators) {
             generator.stop();
         }
@@ -1460,22 +1556,95 @@ public final class Game implements GameHandle {
         return location.getBlockY() <= max;
     }
 
-    public boolean insideEnemyProtection(Player player, Location location) {
-        GamePlayer gp = players.get(player.getUniqueId());
-        if (gp == null || gp.team() == null) {
-            return false;
+    /** Villageois de boutique de l'equipe, ou null si l'entite n'en est pas un. */
+    public TeamColor npcTeam(Villager villager) {
+        if (villager == null) {
+            return null;
         }
-        double radius = plugin.config().integer("gameplay.protection-radius", 26);
+        String team = villager.getPersistentDataContainer()
+                .get(NamespacedKeys.GAME_NPC_TEAM, PersistentDataType.STRING);
+        return team == null ? null : TeamColor.parse(team);
+    }
+
+    private void spawnNpcs() {
+        removeNpcs();
+        if (world == null) {
+            return;
+        }
         for (GameTeam team : teams.values()) {
-            if (team.color() == gp.team() || team.spawn() == null) {
+            Location spawn = team.spawn();
+            if (spawn == null) {
                 continue;
             }
-            if (team.spawn().getWorld() == location.getWorld()
-                    && team.spawn().distanceSquared(location) <= radius * radius) {
-                return true;
+            Location center = arena.centerLocation();
+            Vector direction = center == null ? new Vector(0, 0, 1)
+                    : center.toVector().subtract(spawn.toVector()).setY(0);
+            if (direction.lengthSquared() < 0.01) {
+                direction = new Vector(0, 0, 1);
+            }
+            direction.normalize();
+            Vector perpendicular = new Vector(-direction.getZ(), 0, direction.getX());
+            spawnNpc(team, spawn.clone().add(perpendicular.clone().multiply(2)), "shop",
+                    "&a&lBOUTIQUE");
+            spawnNpc(team, spawn.clone().add(perpendicular.clone().multiply(-2)), "upgrade",
+                    "&b&lAMÉLIORATIONS");
+        }
+    }
+
+    private void spawnNpc(GameTeam team, Location base, String kind, String name) {
+        Location location = npcSpot(base);
+        if (location == null) {
+            return;
+        }
+        try {
+            Villager villager = world.spawn(location, Villager.class, entity -> {
+                entity.setAI(false);
+                entity.setSilent(true);
+                entity.setInvulnerable(true);
+                entity.setPersistent(false);
+                entity.setCollidable(false);
+                entity.setRemoveWhenFarAway(false);
+                entity.setProfession(Villager.Profession.NONE);
+                entity.setCustomNameVisible(true);
+                entity.customName(Text.c(name));
+                entity.getPersistentDataContainer().set(NamespacedKeys.GAME_NPC,
+                        PersistentDataType.STRING, kind);
+                entity.getPersistentDataContainer().set(NamespacedKeys.GAME_NPC_TEAM,
+                        PersistentDataType.STRING, team.color().name());
+            });
+            npcs.add(villager);
+        } catch (Exception exception) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING,
+                    "Villageois de boutique impossible a creer pour " + team.color(), exception);
+        }
+    }
+
+    private Location npcSpot(Location base) {
+        if (base == null || base.getWorld() == null) {
+            return null;
+        }
+        for (int radius = 0; radius <= 4; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    Location candidate = base.clone().add(dx, 0, dz);
+                    if (candidate.getBlock().getType().isAir()
+                            && candidate.getBlock().getRelative(0, 1, 0).getType().isAir()
+                            && candidate.getBlock().getRelative(0, -1, 0).getType().isSolid()) {
+                        return candidate;
+                    }
+                }
             }
         }
-        return false;
+        return null;
+    }
+
+    private void removeNpcs() {
+        for (Villager villager : npcs) {
+            if (villager != null && villager.isValid()) {
+                villager.remove();
+            }
+        }
+        npcs.clear();
     }
 
     /** Declenche le piege d'equipe si un ennemi entre dans la base. */

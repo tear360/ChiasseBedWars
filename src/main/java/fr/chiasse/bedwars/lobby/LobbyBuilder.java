@@ -62,7 +62,7 @@ public final class LobbyBuilder {
         // Lanternes suspendues
         for (int[] lantern : new int[][]{{5, 5}, {-5, 5}, {5, -5}, {-5, -5}}) {
             set(lantern[0], LobbyLayout.FLOOR_Y + 4, lantern[1], Material.SEA_LANTERN);
-            set(lantern[0], LobbyLayout.FLOOR_Y + 5, lantern[1], Material.CHAIN);
+            set(lantern[0], LobbyLayout.FLOOR_Y + 5, lantern[1], Material.IRON_CHAIN);
         }
     }
 
@@ -219,12 +219,24 @@ public final class LobbyBuilder {
         set(x, LobbyLayout.FLOOR_Y + 2, z, top);
     }
 
+    /** Ajoute la plaque de depart meme sur un lobby deja construit. */
+    public void ensureParkourStartPlate() {
+        int[] point = LobbyLayout.PARKOUR.get(0);
+        set(point[0], point[2], point[1], Material.SEA_LANTERN);
+        set(point[0], point[2] + 1, point[1], Material.LIGHT_WEIGHTED_PRESSURE_PLATE);
+    }
+
     private void parkour() {
         for (int i = 0; i < LobbyLayout.PARKOUR.size(); i++) {
             int[] point = LobbyLayout.PARKOUR.get(i);
             Material material = i == LobbyLayout.PARKOUR.size() - 1 ? Material.GOLD_BLOCK : Material.WHITE_CONCRETE;
             disc(point[0], point[1], point[2], 2, material);
             ring(point[0], point[1], point[2], 2, Material.CYAN_CONCRETE);
+            if (i == 0) {
+                // Depart bien visible : socle lumineux + plaque de pression doree.
+                set(point[0], point[2], point[1], Material.SEA_LANTERN);
+                set(point[0], point[2] + 1, point[1], Material.LIGHT_WEIGHTED_PRESSURE_PLATE);
+            }
             if (i == LobbyLayout.PARKOUR.size() - 1) {
                 // Balise au ras de la plateforme : elle ne bloque pas l'atterrissage.
                 set(point[0], point[2], point[1], Material.BEACON);

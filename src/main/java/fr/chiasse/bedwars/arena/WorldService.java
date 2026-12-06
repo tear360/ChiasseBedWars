@@ -76,14 +76,13 @@ public final class WorldService {
             return existing;
         }
         try {
+            // keepSpawnInMemory a ete supprime de l'API Paper en 26.1 :
+            // l'appeler fait echouer la creation du monde (NoSuchMethodError).
             WorldCreator creator = new WorldCreator(name)
                     .generator(new EmptyChunkGenerator(spawnY()))
                     .environment(World.Environment.NORMAL)
                     .type(WorldType.NORMAL)
-                    .generateStructures(false)
-                    // Evite le prechargement de la zone de spawn (plusieurs
-                    // centaines de chunks) : les arenes chargent a la demande.
-                    .keepSpawnInMemory(false);
+                    .generateStructures(false);
             World world = creator.createWorld();
             if (world == null) {
                 plugin.getLogger().warning("Creation du monde impossible: " + name);
@@ -128,8 +127,69 @@ public final class WorldService {
     // Copie / suppression
     // ------------------------------------------------------------------
 
+    /**
+     * Dossier disque d'un monde. Depuis 26.1, Paper range les mondes de
+     * plugin dans world/dimensions/minecraft/&lt;nom&gt; : getWorldContainer()
+     * + nom ne pointe plus dessus.
+     */
     public Path worldFolder(String name) {
-        return Bukkit.getWorldContainer().toPath().resolve(name);
+        if (name == null || name.isBlank()) {
+            return Bukkit.getWorldContainer().toPath().resolve(String.valueOf(name));
+        }
+        World world = Bukkit.getWorld(name);
+        if (world != null) {
+            try {
+                return world.getWorldFolder().toPath();
+            } catch (Throwable ignored) {
+                // repli sur les chemins calcules ci-dessous
+            }
+        }
+        Path legacy = Bukkit.getWorldContainer().toPath().resolve(name);
+        if (Files.isDirectory(legacy)) {
+            return legacy;
+        }
+        Path dimension = dimensionFolder(name);
+        if (Files.isDirectory(dimension)) {
+            return dimension;
+        }
+        // Nouveau monde : utiliser le dossier de la version courante.
+        return usesDimensionStorage() ? dimension : legacy;
+    }
+
+    /**
+     * Depuis 26.1 le monde principal contient dimensions/minecraft : c'est
+     * la que Paper cree et cherche les mondes de plugin.
+     */
+    private boolean usesDimensionStorage() {
+        java.util.List<World> worlds = Bukkit.getWorlds();
+        if (worlds.isEmpty()) {
+            return false;
+        }
+        try {
+            return Files.isDirectory(worlds.get(0).getWorldFolder().toPath().resolve("dimensions"));
+        } catch (Throwable throwable) {
+            return false;
+        }
+    }
+
+    /** Dossier des mondes custom (world/dimensions/minecraft) depuis 26.1. */
+    private Path dimensionRoot() {
+        Path base;
+        java.util.List<World> worlds = Bukkit.getWorlds();
+        if (!worlds.isEmpty()) {
+            try {
+                base = worlds.get(0).getWorldFolder().toPath();
+            } catch (Throwable throwable) {
+                base = Bukkit.getWorldContainer().toPath().resolve(worlds.get(0).getName());
+            }
+        } else {
+            base = Bukkit.getWorldContainer().toPath().resolve("world");
+        }
+        return base.resolve("dimensions").resolve("minecraft");
+    }
+
+    private Path dimensionFolder(String name) {
+        return dimensionRoot().resolve(name);
     }
 
     public boolean copyWorld(String sourceName, String targetName) {
@@ -243,26 +303,34 @@ public final class WorldService {
     public int cleanupOrphans(Set<String> protectedWorlds) {
         int removed = 0;
         Path container = Bukkit.getWorldContainer().toPath();
-        if (!Files.isDirectory(container)) {
-            return 0;
+        List<Path> roots = new ArrayList<>();
+        roots.add(container);
+        Path dimensions = dimensionRoot();
+        if (!dimensions.equals(container)) {
+            roots.add(dimensions);
         }
-        try (Stream<Path> stream = Files.list(container)) {
-            List<Path> candidates = stream
-                    .filter(Files::isDirectory)
-                    .filter(path -> path.getFileName().toString().startsWith(prefix()))
-                    .toList();
-            for (Path candidate : candidates) {
-                String name = candidate.getFileName().toString();
-                if (protectedWorlds != null && protectedWorlds.contains(name)) {
-                    continue;
-                }
-                plugin.getLogger().info("Nettoyage du monde orphelin " + name);
-                if (deleteWorld(name)) {
-                    removed++;
-                }
+        for (Path root : roots) {
+            if (!Files.isDirectory(root)) {
+                continue;
             }
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Nettoyage des mondes impossible", exception);
+            try (Stream<Path> stream = Files.list(root)) {
+                List<Path> candidates = stream
+                        .filter(Files::isDirectory)
+                        .filter(path -> path.getFileName().toString().startsWith(prefix()))
+                        .toList();
+                for (Path candidate : candidates) {
+                    String name = candidate.getFileName().toString();
+                    if (protectedWorlds != null && protectedWorlds.contains(name)) {
+                        continue;
+                    }
+                    plugin.getLogger().info("Nettoyage du monde orphelin " + name);
+                    if (deleteWorld(name)) {
+                        removed++;
+                    }
+                }
+            } catch (IOException exception) {
+                plugin.getLogger().log(Level.WARNING, "Nettoyage des mondes impossible", exception);
+            }
         }
         return removed;
     }

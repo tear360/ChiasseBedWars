@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -22,6 +23,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -31,6 +33,8 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Ecouteur unique du module de jeu : redirige chaque evenement vers la partie
@@ -77,11 +81,6 @@ public final class GameListener implements Listener {
         if (!game.validBuildHeight(location)) {
             event.setCancelled(true);
             player.sendActionBar(Text.c("&cHauteur maximale atteinte."));
-            return;
-        }
-        if (game.insideEnemyProtection(player, location)) {
-            event.setCancelled(true);
-            player.sendActionBar(Text.c("&cTu ne peux pas construire dans le spawn ennemi."));
             return;
         }
         if (game.generatorProtected(block)) {
@@ -251,6 +250,37 @@ public final class GameListener implements Listener {
                 || item.getType() == Material.TNT || item.getType() == Material.FIREWORK_ROCKET)) {
             game.logReplay("item_use", item.getType().name());
         }
+    }
+
+    @EventHandler
+    public void onNpcInteract(PlayerInteractEntityEvent event) {
+        if (!(event.getRightClicked() instanceof Villager villager)) {
+            return;
+        }
+        PersistentDataContainer data = villager.getPersistentDataContainer();
+        String kind = data.get(fr.chiasse.bedwars.NamespacedKeys.GAME_NPC,
+                PersistentDataType.STRING);
+        if (kind == null) {
+            return;
+        }
+        event.setCancelled(true);
+        Player player = event.getPlayer();
+        Game game = game(player);
+        if (game == null) {
+            return;
+        }
+        TeamColor owner = game.npcTeam(villager);
+        GamePlayer gp = game.player(player.getUniqueId());
+        if (owner != null && (gp == null || gp.team() != owner)) {
+            player.sendActionBar(Text.c("&cCette boutique appartient à une autre équipe."));
+            return;
+        }
+        if (kind.equals("upgrade")) {
+            game.openUpgrades(player);
+        } else {
+            game.openShop(player);
+        }
+        player.playSound(player.getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.6f, 1.2f);
     }
 
     @EventHandler

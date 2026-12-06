@@ -1,6 +1,9 @@
 package fr.chiasse.bedwars.gamemode;
 
 import fr.chiasse.bedwars.ChiasseBedWars;
+import fr.chiasse.bedwars.model.GameModeType;
+import fr.chiasse.bedwars.model.GameSettings;
+import fr.chiasse.bedwars.model.GameVariant;
 import fr.chiasse.bedwars.queue.QueueMenu;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -49,7 +52,12 @@ public final class BedWarsGameMode implements GameMode {
 
     @Override
     public void quickJoin(Player player) {
-        new QueueMenu(plugin).open(player);
+        if (player == null || plugin.core().queues() == null) {
+            return;
+        }
+        // Connexion rapide : file Solo en partie classique.
+        plugin.core().queues().join(player, GameModeType.SOLO, GameVariant.NORMAL,
+                GameSettings.defaults(GameModeType.SOLO));
     }
 
     @Override

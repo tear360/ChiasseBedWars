@@ -1,0 +1,18 @@
+# Plateforme bi-mode : liste, file BedWars, sortie, file SheepWars.
+wait 3500
+cmd /games list
+wait 1000
+expect 2500 Mini-jeux
+expect 2500 SheepWars
+expect 2500 BedWars
+cmd /games join bedwars
+wait 2500
+expect 3000 Solo
+cmd /games leave
+wait 1500
+cmd /games join sheepwars
+wait 2500
+expect 3000 File
+cmd /games leave
+wait 1000
+quit

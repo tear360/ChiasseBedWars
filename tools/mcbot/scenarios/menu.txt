@@ -1,0 +1,9 @@
+# Ouvre le menu avec la boussole en slot 0.
+wait 5000
+use 0
+wait 2000
+mark === menu ouvert ===
+wait 1000
+close
+wait 500
+quit

@@ -10,6 +10,7 @@ import fr.chiasse.bedwars.sheepwars.game.SwSession;
 import fr.chiasse.bedwars.sheepwars.map.SwArena;
 import fr.chiasse.bedwars.sheepwars.map.SwMapGenerator;
 import fr.chiasse.bedwars.sheepwars.map.SwMapValidator;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -44,6 +45,7 @@ public final class SwQueues {
     private final Map<UUID, Integer> format = new LinkedHashMap<>();
     private final Map<UUID, SheepWarsConfig.Variant> variants = new LinkedHashMap<>();
     private final Set<Integer> pending = new LinkedHashSet<>();
+    private final Map<Integer, Long> retryAt = new HashMap<>();
     private final Random random = new Random();
     private final Set<Integer> formats = new LinkedHashSet<>(List.of(1, 2, 3, 4, 5, 8));
 
@@ -63,6 +65,10 @@ public final class SwQueues {
         for (Map.Entry<Integer, Set<UUID>> entry : queues.entrySet()) {
             int teamSize = entry.getKey();
             if (pending.contains(teamSize)) {
+                continue;
+            }
+            Long retry = retryAt.get(teamSize);
+            if (retry != null && System.currentTimeMillis() < retry) {
                 continue;
             }
             Set<UUID> waiting = entry.getValue();
@@ -121,9 +127,14 @@ public final class SwQueues {
         prepareArena(teamSize).thenAccept(arena -> {
             pending.remove(teamSize);
             if (arena == null) {
-                plugin.getLogger().warning("SheepWars: aucune map disponible pour lancer une partie.");
+                // Ne relance pas une generation a chaque seconde tant que la
+                // cause (monde impossible a creer, validation...) persiste.
+                retryAt.put(teamSize, System.currentTimeMillis() + 5_000L);
+                plugin.getLogger().warning("SheepWars: aucune map disponible pour lancer une partie "
+                        + teamSize + "v" + teamSize + " (nouvelle tentative dans 5s).");
                 return;
             }
+            retryAt.remove(teamSize);
             List<UUID> stillWaiting = new ArrayList<>();
             for (UUID uuid : selected) {
                 if (inQueue(uuid) && context.sessions.byPlayer(uuid) == null) {
@@ -251,12 +262,44 @@ public final class SwQueues {
             Player online = Bukkit.getPlayer(member);
             if (online != null) {
                 plugin.messages().send(online, "sw.queue.joined", "format", teamSize + "v" + teamSize);
+                showQueueTitle(online, teamSize);
                 if (chosen != SheepWarsConfig.Variant.CLASSIC) {
                     online.sendMessage(fr.chiasse.bedwars.util.Text.c("&7Variante : &b" + chosen.display()));
                 }
             }
         }
+        // Met a jour le compteur affiche aux joueurs deja en file.
+        for (UUID waiting : queues.getOrDefault(teamSize, Set.of())) {
+            if (members.contains(waiting)) {
+                continue;
+            }
+            Player online = Bukkit.getPlayer(waiting);
+            if (online != null) {
+                showQueueTitle(online, teamSize);
+            }
+        }
         return true;
+    }
+
+    /** Sous-titre indiquant la file SheepWars en cours. */
+    private void showQueueTitle(Player player, int teamSize) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        try {
+            player.showTitle(Title.title(
+                    fr.chiasse.bedwars.util.Text.c(plugin.messages().get("sw.queue.title")),
+                    fr.chiasse.bedwars.util.Text.c(plugin.messages().get("sw.queue.subtitle",
+                            "format", teamSize + "v" + teamSize,
+                            "count", size(teamSize),
+                            "needed", teamSize * 2))));
+        } catch (Throwable ignored) {
+            // titre non bloquant
+        }
+    }
+
+    public boolean inQueue(UUID uuid) {
+        return uuid != null && format.containsKey(uuid);
     }
 
     public void leave(UUID uuid, boolean notify) {
@@ -286,10 +329,7 @@ public final class SwQueues {
         format.clear();
         variants.clear();
         pending.clear();
-    }
-
-    public boolean inQueue(UUID uuid) {
-        return uuid != null && format.containsKey(uuid);
+        retryAt.clear();
     }
 
     public int size(int teamSize) {

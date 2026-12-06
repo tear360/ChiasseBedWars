@@ -1,0 +1,9 @@
+# Vérifie que le rang par défaut est bien réappliqué.
+wait 2500
+cmd /rank info
+wait 800
+expect 2500 Joueur
+cmd /rank set TestBot vip
+wait 800
+expect 2500 permission
+quit

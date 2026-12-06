@@ -9,7 +9,7 @@ d'intégrité et le dépannage. Le détail des modèles et de leur édition se t
 
 | Élément | Détail |
 |---|---|
-| Format | Minecraft **1.21.4** — `pack_format` 46 |
+| Format | Minecraft **1.21.4 → 26.2** — `pack_format` 46, `supported_formats` 46–999 |
 | Fichier | `ChiasseResourcePack.zip` (~152 Ko, 45 entrées) |
 | Modèles | 10 moutons (`assets/chiasse/models/sw_<id>.json`) |
 | Textures | 20 PNG 64×64 (`assets/chiasse/textures/item/`) |
@@ -55,9 +55,9 @@ resource-pack:
   # true : le joueur qui refuse est déconnecté par le client ; false : œufs vanilla
   required: false
   # URL HTTPS publique du ZIP
-  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v1.1.0/ChiasseResourcePack.zip"
+  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v1.1.3/ChiasseResourcePack.zip"
   # SHA-1 hexadécimal minuscule (40 caractères) ; absent/invalide = pack non envoyé
-  sha1: "d1eca591268d54269b5e0c78bef1287d0dc2b7fc"
+  sha1: "5cad72bc4babfabf1b38159b50080f0518861073"
   prompt: "&eChiasse Resource Pack &7: moutons 3D SheepWars"
 ```
 
@@ -105,8 +105,8 @@ Le SHA-1 est calculé à chaque build :
 
 ```bash
 python tools/build_resource_pack.py
-# OK  dist/ChiasseResourcePack.zip  155566 octets (151.9 Ko)
-# SHA-1 d1eca591268d54269b5e0c78bef1287d0dc2b7fc
+# OK  dist/ChiasseResourcePack.zip  155579 octets (151.9 Ko)
+# SHA-1 5cad72bc4babfabf1b38159b50080f0518861073
 ```
 
 Le hash est aussi écrit dans `dist/ChiasseResourcePack.sha1`. Il doit être recopié tel quel
@@ -145,8 +145,10 @@ ajoute un point de friction et des faux positifs (proxy, antivirus, connexion le
 
 ## 8. Limites connues
 
-- **1.21.4 uniquement** : `pack_format` 46. Un client 1.21.5+ marque le pack comme
-  incompatible (il peut l'activer manuellement, le rendu n'est pas garanti).
+- **Plage de formats déclarée 46–999** : le pack est accepté de 1.21.4 à 26.2 (format 88)
+  sans avertissement d'incompatibilité. Les définitions d'items utilisent encore
+  `custom_model_data` (format 1.21.4), qui reste pris en charge mais déprécié en 26.2 ;
+  le rendu sur un client 26.2 n'a pas été vérifié dans cet environnement.
 - Pas d'animations squelettiques : les modèles sont des modèles d'items, animés par la
   transformation de l'`ItemDisplay` côté serveur.
 - Pas de fichier de langue fourni (il remplacerait le `en_us.json` vanilla) : les clés

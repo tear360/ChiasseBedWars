@@ -1,5 +1,108 @@
 # Journal des versions
 
+## 2.0.2 — 2026-12-06
+
+### Modifié
+
+- **Départ du parcours du lobby** : le point de départ est maintenant matérialisé par une
+  **plaque de pression dorée** posée sur un socle lumineux, bien visible depuis le lobby.
+  Le chrono démarre lorsque le joueur marche sur la plaque ; un repli par proximité reste
+  actif pour les lobbys qui n'ont pas encore été reconstruits.
+- Textes d'aide du parcours mis à jour dans les six langues.
+
+## 2.0.1 — 2026-12-06
+
+### Corrigé
+
+- **Générateurs BedWars** : les générateurs de fer et d'or des équipes sont maintenant
+  chargés par la partie (ils étaient stockés dans `ArenaTeam.generators` et jamais lus) ;
+  les générateurs diamant/émeraude du centre sont vérifiés et complétés si absents.
+- **Villageois** : les villageois **Boutique** et **Améliorations** apparaissent près du
+  spawn de chaque équipe et ouvrent les menus au clic droit (les ennemis ne peuvent pas
+  les utiliser).
+- **Scoreboard** : les codes couleur sont traduits (plus de `&7&m---` affiché en clair) et
+  les lignes sont rendues via des équipes de scoreboard stables, ce qui supprime les
+  lignes fantômes lors des mises à jour.
+- **Construction** : poser des blocs dans le spawn ennemi est de nouveau autorisé.
+- **Maps générées** : plus aucun pont entre les îles d'équipe et l'île centrale ; les maps
+  générées par une ancienne version sont ignorées puis régénérées automatiquement.
+
+## 2.0.0 — 2026-12-06
+
+### Plateforme deux mini-jeux
+
+- Le plugin devient **ChiasseGames** et n'est plus centré sur le BedWars : BedWars et
+  SheepWars sont les deux modes d'une même plateforme, servis par un seul JAR.
+- Nouvelle commande hub **`/games`** (alias `jeux`, `play`, `minigames`) : menu des modes,
+  `list` (joueurs en jeu et en file), `join <bedwars|sheepwars>` et `leave`.
+- Nouveau préfixe de chat `[ChiasseGames]`, titre du lobby, sous-titre d'accueil et titres
+  de menus mis à jour ; textes traduits dans les six langues.
+- **Migration automatique** : au premier démarrage, `plugins/ChiasseBedWars` est copié vers
+  `plugins/ChiasseGames` (sans écrasement). Le nom du plugin devient `ChiasseGames`, la
+  version passe à 2.0.0 et le JAR est produit sous `ChiasseGames-2.0.0.jar`.
+- Les commandes `/bw` et `/sw` restent les commandes de leur mode ; l'espace de permissions
+  `chiasse.bedwars.*` est conservé pour ne pas casser les configurations existantes.
+
+### Corrigé
+
+- `/games join bedwars` rejoint directement la file Solo (au lieu d'ouvrir le menu).
+- Les messages d'aide de `/games` affichent le texte traduit et non la clé `games.usage`.
+
+## 1.2.0 — 2026-12-06
+
+### Compatibilité
+
+- Cible **Paper 26.2** : compilation contre `paper-api` 26.2 (build 135), `api-version: '26.2'`,
+  build avec JDK 25. Adaptations API 26.2 : `Material.CHAIN` → `Material.IRON_CHAIN` et
+  `ClickEvent.openFile(...)` (Adventure 5).
+
+### Nouveau
+
+- **Sous-titre de file** : en rejoignant une file, un titre rappelle le mode de jeu et le
+  nombre de joueurs (BedWars : mode + variante ; SheepWars : format `1v1`…`8v8`), et le
+  compteur se met à jour quand un joueur rejoint ou quitte.
+- **Bot de test** : `tools/mcbot` (client headless 26.2) pour tester le plugin en jeu
+  (chat, titres, tablist, commandes, menus) ; documentation dans `docs/TEST_BOT.md`.
+- **Rangs et permissions** : `ranks.yml` définit des rangs (préfixe de tablist, poids,
+  permissions Bukkit), attribués avec `/rank set <joueur> <rang>` et stockés dans le profil
+  du joueur. Rangs fournis : `default`, `vip`, `media`, `mvp`, `admin`. `/rank list`, `/rank
+  info [joueur]` et `/rank reload` complètent la commande ; les permissions sont appliquées
+  à chaque connexion via des `PermissionAttachment`, donc `hasPermission()` fonctionne sans
+  plugin externe. Documentation : `docs/RANKS.md`.
+
+### Corrigé
+
+- Les codes couleur passés en paramètre de message (`&a`, `&7`…) ne s'affichent plus en
+  clair (« Recherche lancée : &aSolo », « (defaut) »).
+- `/bw leave` en file d'attente affiche « Tu as quitté la file d'attente » au lieu de
+  « Tu as quitté la partie ».
+- Titre du menu des modes : la clé `modes.title` manquante est enregistrée par défaut.
+
+## 1.1.3 — 2026-12-06
+
+Compatibilité Paper 26.2 (Minecraft 26.2) : les arènes BedWars et les maps SheepWars se
+génèrent à nouveau.
+
+### Corrigé
+
+- **Mondes d'arène impossibles à créer** : `WorldCreator.keepSpawnInMemory` a été supprimé de
+  l'API Paper en 26.1. L'appel levait un `NoSuchMethodError` avalé par la création de monde,
+  d'où « Impossible de préparer une arène » en BedWars, une file SheepWars sans map et le
+  monde d'entraînement indisponible. L'appel est retiré (les spawn chunks n'existent plus
+  depuis 1.21.9, il ne servait plus à rien).
+- **Nouveaux mondes au mauvais endroit** : depuis 26.1 Paper range les mondes de plugin dans
+  `world/dimensions/minecraft/`. Les copies de maps (templates BedWars, arènes SheepWars) et
+  les suppressions passaient encore par `getWorldContainer()/nom`. Le dossier est maintenant
+  résolu via `World#getWorldFolder()` et, pour un monde neuf, au chemin de dimensions de la
+  version courante.
+- **File SheepWars** : elle ne relance plus une génération à chaque seconde quand aucune map
+  n'est disponible (nouvelle tentative après 5 s) et journalise la raison.
+- **Diagnostic arène** : quand aucune arène n'est disponible, le rapport de validation de la
+  dernière génération est écrit dans la console.
+- **Resource pack** : `pack.mcmeta` déclare une plage de formats (46 → 999) au lieu du seul
+  format 1.21.4 ; Minecraft 26.2 (format 88) ne rejette donc plus le pack. Le script de build
+  vérifie que 46 et 88 sont couverts.
+
 ## 1.1.2 — 2026-12-06
 
 Corrections issues des rapports de bugs du 6 décembre, plus une commande de langue

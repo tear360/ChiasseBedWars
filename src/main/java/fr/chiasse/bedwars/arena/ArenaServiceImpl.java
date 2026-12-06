@@ -4,6 +4,7 @@ import fr.chiasse.bedwars.ChiasseBedWars;
 import fr.chiasse.bedwars.api.ArenaService;
 import fr.chiasse.bedwars.api.MapService;
 import fr.chiasse.bedwars.data.JsonFile;
+import fr.chiasse.bedwars.mapgen.MapGenerator;
 import fr.chiasse.bedwars.mapgen.MapServiceImpl;
 import fr.chiasse.bedwars.model.Arena;
 import fr.chiasse.bedwars.model.ArenaTeam;
@@ -212,14 +213,14 @@ public final class ArenaServiceImpl implements ArenaService {
         // 1. arene explicitement demandee
         if (preferred != null && !preferred.isBlank()) {
             Optional<Arena> requested = byName(preferred);
-            if (requested.isPresent()) {
+            if (requested.isPresent() && MapGenerator.currentGeometry(requested.get())) {
                 Optional<Arena> resolved = useSaved(requested.get());
                 if (resolved.isPresent()) {
                     return resolved;
                 }
             }
             Optional<MapTemplate> template = maps.template(preferred);
-            if (template.isPresent()) {
+            if (template.isPresent() && MapGenerator.currentGeometry(template.get().arena)) {
                 Arena instance = maps.instantiate(template.get(),
                         template.get().name + "-" + counter.incrementAndGet());
                 if (instance != null) {
@@ -232,7 +233,8 @@ public final class ArenaServiceImpl implements ArenaService {
         // 2. templates proceduraux sauvegardes
         List<MapTemplate> candidates = new ArrayList<>();
         for (MapTemplate template : maps.templates()) {
-            if (template == null || template.arena == null) {
+            if (template == null || template.arena == null
+                    || !MapGenerator.currentGeometry(template.arena)) {
                 continue;
             }
             if (effectiveTheme != null && template.themeId() != effectiveTheme) {
@@ -260,6 +262,9 @@ public final class ArenaServiceImpl implements ArenaService {
         if (!savedCandidates.isEmpty()) {
             java.util.Collections.shuffle(savedCandidates, ThreadLocalRandom.current());
             for (Arena arena : savedCandidates) {
+                if (!MapGenerator.currentGeometry(arena)) {
+                    continue;
+                }
                 Optional<Arena> resolved = useSaved(arena);
                 if (resolved.isPresent()) {
                     return resolved;
@@ -285,7 +290,9 @@ public final class ArenaServiceImpl implements ArenaService {
                 return Optional.of(generated);
             }
         }
-        plugin.getLogger().severe("Aucune arene disponible pour " + effectiveMode + " / " + effectiveTheme);
+        String report = maps.lastValidationReport();
+        plugin.getLogger().severe("Aucune arene disponible pour " + effectiveMode + " / " + effectiveTheme
+                + (report == null || report.isBlank() ? "" : " : " + report));
         return Optional.empty();
     }
 

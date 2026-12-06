@@ -1,5 +1,5 @@
 # ============================================================
-#  ChiasseBedWars - configuration principale
+#  ChiasseGames - configuration principale
 #  Chaque module peut etre desactive independamment.
 # ============================================================
 
@@ -56,6 +56,10 @@ modules:
   metrics:
     enabled: true
   api:
+    enabled: true
+  auth:
+    enabled: true
+  ranks:
     enabled: true
 
 gameplay:
@@ -136,7 +140,9 @@ mapgen:
     avoid-last: 3
   validation:
     enabled: true
-    min-center-path: true
+    # Les iles d'equipe sont separees du centre par le vide : aucun pont
+    # genere, les joueurs construisent le leur. Garde pour compatibilite.
+    min-center-path: false
     max-team-distance-diff: 8
     require-beds: true
     require-generators: true
@@ -225,3 +231,41 @@ metrics:
   error-alert-threshold: 5
   error-alert-window-seconds: 60
   structured-log: true
+
+# ============================================================
+#  Authentification (mode crack / hors ligne)
+#
+#  Pour accepter les clients non premium, le serveur doit aussi
+#  etre en online-mode=false dans server.properties : cette option
+#  ne fait qu'activer /register et /login cote plugin.
+# ============================================================
+auth:
+  # true = mode crack : chaque joueur doit s'inscrire puis se connecter
+  # avant de pouvoir jouer (gel, chat et commandes bloques).
+  enabled: false
+
+  # Connexion automatique des joueurs premium, sans /login.
+  premium-auto-login: true
+
+  # Comment reconnaitre un premium :
+  #   uuid   = UUID v4 ; fiable avec online-mode=true ou derriere un proxy
+  #            (Velocity/BungeeCord en ip_forward).
+  #   mojang = le pseudo existe chez Mojang. Fonctionne en mode crack, mais
+  #            un joueur crack peut usurper un pseudo premium : a activer en
+  #            connaissance de cause.
+  #   off    = jamais de connexion automatique (tout le monde /login).
+  premium-detection: mojang
+
+  # Longueur des mots de passe et resistance au brute force.
+  min-password-length: 6
+  max-password-length: 64
+  iterations: 120000
+  max-attempts: 5
+  attempt-cooldown-seconds: 2
+
+  # 0 = pas de limite de temps pour se connecter.
+  login-timeout-seconds: 60
+
+  # Effets pendant l'attente (le joueur est de toute facon fige).
+  blind: true
+  title: true

@@ -180,7 +180,7 @@ rated:
 | Clé | Défaut | Description |
 |---|---|---|
 | `enabled` | `true` | Validation automatique |
-| `min-center-path` | `true` | Exige un chemin praticable spawn → centre |
+| `min-center-path` | `false` | Ignoré : les îles sont séparées du centre par le vide |
 | `max-team-distance-diff` | `8` | Écart maximal de distance au centre entre équipes |
 | `require-beds` | `true` | Exige des lits valides |
 | `require-generators` | `true` | Exige les générateurs fer/or et diamant/émeraude |

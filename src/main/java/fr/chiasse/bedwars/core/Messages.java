@@ -38,13 +38,13 @@ public final class Messages {
     private final ChiasseBedWars plugin;
     private final Map<String, String> defaults = new ConcurrentHashMap<>();
     private final Map<Language, Map<String, String>> bundles = new ConcurrentHashMap<>();
-    private volatile String prefix = "&8[&c&lChiasse&f&lBW&8] &r";
+    private volatile String prefix = "&8[&c&lChiasse&f&lGames&8] &r";
     private volatile Language defaultLanguage = Language.FR;
 
     public Messages(ChiasseBedWars plugin) {
         this.plugin = plugin;
         registerDefaults(Map.ofEntries(
-                Map.entry("prefix", "&8[&c&lChiasse&f&lBW&8] &r"),
+                Map.entry("prefix", "&8[&c&lChiasse&f&lGames&8] &r"),
                 Map.entry("general.no-permission", "&cTu n'as pas la permission."),
                 Map.entry("general.player-only", "&cCommande réservée aux joueurs."),
                 Map.entry("general.unknown-player", "&cJoueur introuvable : &f{player}"),
@@ -54,12 +54,13 @@ public final class Messages {
                 Map.entry("general.confirm", "&eClique à nouveau pour confirmer."),
                 Map.entry("general.loading", "&7Chargement..."),
                 Map.entry("general.error", "&cUne erreur est survenue. L'incident a été journalisé."),
+                Map.entry("modes.title", "&8Modes de jeu"),
                 Map.entry("general.back", "&7Retour"),
                 Map.entry("general.close", "&cFermer"),
                 Map.entry("general.yes", "&aOui"),
                 Map.entry("general.no", "&cNon"),
                 Map.entry("general.none", "&7Aucun"),
-                Map.entry("language.menu-title", "&8&lLangues &7- &cChiasseBedWars"),
+                Map.entry("language.menu-title", "&8&lLangues &7- &cChiasseGames"),
                 Map.entry("language.current", "&aLangue actuelle"),
                 Map.entry("language.click", "&eClique pour jouer dans cette langue"),
                 Map.entry("language.server-default", "&7Langue par défaut du serveur : &f{language}"),
@@ -221,7 +222,9 @@ public final class Messages {
             value = value.replace("{" + name + "}", replacement);
             value = value.replace("%" + name + "%", replacement);
         }
-        return value;
+        // Les valeurs peuvent contenir des codes couleur (&a, &7...) : on les
+        // traduit apres substitution, sinon ils s'affichent en clair.
+        return Text.color(value);
     }
 
     // ------------------------------------------------------------------

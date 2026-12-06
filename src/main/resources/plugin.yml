@@ -1,19 +1,23 @@
-name: ChiasseBedWars
-version: 1.1.2
+name: ChiasseGames
+version: 2.0.2
 main: fr.chiasse.bedwars.ChiasseBedWars
-api-version: '1.21'
+api-version: '26.2'
 authors: [Chiasse]
-description: Plateforme mini-jeux BedWars et SheepWars, maps procedurales, lobby vivant, replays et classement.
+description: Plateforme de mini-jeux BedWars et SheepWars, maps procedurales, lobby vivant, replays et classement.
 website: https://chiasse.fr
 folia-supported: false
 
 commands:
+  games:
+    description: Choisir un mini-jeu, rejoindre une file ou en sortir.
+    usage: /games [menu|list|join <mode>|leave]
+    aliases: [jeux, play, minigames]
   bw:
-    description: Commande principale ChiasseBedWars.
+    description: Commandes du mode BedWars.
     usage: /bw help
     aliases: [bedwars, chiasse]
   sw:
-    description: Commande du mode SheepWars.
+    description: Commandes du mode SheepWars.
     usage: /sw help
     aliases: [sheepwars]
   bugreport:
@@ -48,6 +52,18 @@ commands:
     description: Choisir sa langue.
     usage: /language [fr|en|de|es|it|ru]
     aliases: [lang, langue]
+  register:
+    description: Creer son mot de passe (mode crack).
+    usage: /register <mot de passe> <confirmation>
+    aliases: [reg]
+  login:
+    description: Se connecter avec son mot de passe (mode crack).
+    usage: /login <mot de passe>
+    aliases: [l]
+  rank:
+    description: Voir et gerer les rangs.
+    usage: /rank [info|list|set|reload]
+    aliases: [ranks, rang]
 
 permissions:
   chiasse.bedwars.play:
@@ -88,6 +104,21 @@ permissions:
     default: true
   chiasse.bedwars.sheepwars.admin:
     description: Administration SheepWars (maps, moutons, statut).
+    default: op
+  chiasse.bedwars.rank.vip:
+    description: Rang VIP.
+    default: false
+  chiasse.bedwars.rank.mvp:
+    description: Rang MVP.
+    default: false
+  chiasse.bedwars.rank.media:
+    description: Rang Media.
+    default: false
+  chiasse.bedwars.rank.admin:
+    description: Rang administrateur.
+    default: op
+  chiasse.bedwars.rank.manage:
+    description: Attribuer des rangs avec /rank set.
     default: op
   chiasse.bedwars.admin:
     description: Panneau d'administration complet.

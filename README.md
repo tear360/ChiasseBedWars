@@ -1,6 +1,10 @@
-# ChiasseBedWars
+# ChiasseGames
 
-**Plateforme de mini-jeux Minecraft pour Paper 1.21.4** : deux modes complets derrière un
+**ChiasseGames** (anciennement ChiasseBedWars) est la plateforme qui réunit les deux
+mini-jeux du serveur. Le JAR, le plugin et le dossier de données sont désormais nommés
+`ChiasseGames` ; les commandes `/bw` et `/sw` restent disponibles.
+
+**Plateforme de mini-jeux Minecraft pour Paper 26.2** : deux modes complets derrière un
 même lobby, des maps procédurales validées automatiquement, un matchmaking classé, des
 replays, une administration en jeu, six langues et un resource pack maison.
 
@@ -13,32 +17,36 @@ Un seul JAR, aucune dépendance externe, aucune base de données : tout est stoc
 dans le dossier du plugin.
 
 [![Dernière version](https://img.shields.io/github/v/release/tear360/ChiasseBedWars?label=t%C3%A9l%C3%A9charger)](https://github.com/tear360/ChiasseBedWars/releases/latest)
-[![Paper](https://img.shields.io/badge/Paper-1.21.4-blue)](https://papermc.io)
-[![Java](https://img.shields.io/badge/Java-21-orange)](https://adoptium.net)
+[![Paper](https://img.shields.io/badge/Paper-26.2-blue)](https://papermc.io)
+[![Java](https://img.shields.io/badge/Java-25-orange)](https://adoptium.net)
 
 ---
 
 ## Téléchargement et installation
 
-Récupérez `ChiasseBedWars-1.1.0.jar` (et, en option,
+Récupérez `ChiasseGames-2.0.2.jar` (et, en option,
 `ChiasseResourcePack.zip` pour les moutons 3D) dans la
 [dernière release](https://github.com/tear360/ChiasseBedWars/releases/latest).
 
 | Prérequis | Version |
 |---|---|
-| Serveur | **Paper 1.21.4** (testé build 232) |
-| Java | **21** |
+| Serveur | **Paper 26.2** (testé build 135) |
+| Java | **25** |
 | Base de données | aucune |
 
 ```text
 plugins/
-└── ChiasseBedWars-1.1.0.jar
+└── ChiasseGames-2.0.2.jar
 ```
 
 1. Copier le JAR dans `plugins/`.
 2. Redémarrer le serveur.
-3. Vérifier avec `/bw status` et `/sw status`.
+3. Vérifier avec `/games`, `/bw status` et `/sw status`.
 4. Générer et figer quelques maps pour chaque mode (voir plus bas).
+
+> **Migration** : au premier démarrage, le contenu de `plugins/ChiasseBedWars` (config,
+> rangs, profils, arènes, langues, replays…) est copié vers `plugins/ChiasseGames` sans
+> écraser les fichiers déjà présents. L'ancien JAR peut ensuite être supprimé.
 
 ---
 
@@ -94,6 +102,14 @@ Architecture et ajout d'un troisième mode : [docs/GAME_MODES.md](docs/GAME_MODE
 
 ## Commandes
 
+### Plateforme
+
+| Commande | Description |
+|---|---|
+| `/games` · `/games list` | Menu des mini-jeux · état des modes et des files |
+| `/games join <bedwars\|sheepwars>` | Connexion rapide (BedWars Solo, SheepWars 4v4) |
+| `/games leave` | Quitter la file ou la partie en cours |
+
 ### BedWars
 
 | Commande | Description |
@@ -105,6 +121,7 @@ Architecture et ajout d'un troisième mode : [docs/GAME_MODES.md](docs/GAME_MODE
 | `/bw train …` · `/bw replay …` · `/bw private` | Entraînement, replays, parties privées |
 | `/language [fr\|en\|de\|es\|it\|ru]` | Choisir sa langue (`/bw language` marche aussi) |
 | `/bugreport <description>` | Signaler un bug |
+| `/rank [info\|list\|set\|reload]` | Rangs et permissions |
 
 ### SheepWars
 
@@ -117,6 +134,33 @@ Architecture et ajout d'un troisième mode : [docs/GAME_MODES.md](docs/GAME_MODE
 | `/sw arena <list\|generate\|validate\|save\|test\|delete\|tp>` | Maps (admin) |
 | `/sw sheep <list\|give\|test>` | Moutons (admin) |
 | `/sw status` · `/sw debug` · `/sw debug simulate` · `/sw reload` | Diagnostic (admin) |
+
+---
+
+## Rangs et permissions
+
+Les rangs sont définis dans `plugins/ChiasseGames/ranks.yml` : préfixe de tablist,
+poids et permissions Bukkit. Le rang du joueur est stocké dans son profil et appliqué à
+chaque connexion.
+
+| Commande | Effet |
+|---|---|
+| `/rank` · `/rank info [joueur]` | Voir son rang |
+| `/rank list` | Lister les rangs (poids, permissions) |
+| `/rank set <joueur> <rang>` | Attribuer un rang (admin) |
+| `/rank reload` | Recharger `ranks.yml` |
+
+Rangs fournis : `default`, `vip`, `media`, `mvp`, `admin`. Détails et nœuds de
+permissions : [docs/RANKS.md](docs/RANKS.md).
+
+---
+
+## Tester en jeu (bot headless)
+
+`tools/mcbot` contient un client Minecraft protocolaire (Paper 26.2, hors-ligne)
+qui rejoint le serveur comme un joueur, lit le chat, les titres et la tablist, et
+exécute des scénarios (`cmd`, `expect`, `click`…). Il sert à tester le plugin
+sans client Minecraft : voir [docs/TEST_BOT.md](docs/TEST_BOT.md).
 
 ---
 
@@ -158,7 +202,7 @@ python tools/build_resource_pack.py
 ```
 
 ```yaml
-# plugins/ChiasseBedWars/resource-pack.yml
+# plugins/ChiasseGames/resource-pack.yml
 resource-pack:
   enabled: true
   required: false
@@ -186,7 +230,7 @@ language: fr
 ```
 
 308 clés traduites par langue, dont 81 pour SheepWars ; surchargeables dans
-`plugins/ChiasseBedWars/lang/messages_<code>.yml`. Guide :
+`plugins/ChiasseGames/lang/messages_<code>.yml`. Guide :
 [docs/LANGUAGES.md](docs/LANGUAGES.md).
 
 ---
@@ -194,9 +238,9 @@ language: fr
 ## Compilation
 
 ```bash
-# Java 21 + Maven
+# Java 25 + Maven (l'API Paper 26.2 est compilée en Java 25)
 mvn -B -DskipTests package
-# → target/ChiasseBedWars-1.1.0.jar
+# → target/ChiasseGames-2.0.2.jar
 ```
 
 Le JAR de release est copié dans `dist/` après un build local.
@@ -215,6 +259,8 @@ Le JAR de release est copié dans `dist/` après un build local.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, ordre de démarrage, flux d'une partie BedWars |
 | [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md) | Panneau admin, maps, bugs, diagnostics |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Clés de `config.yml` |
+| [docs/RANKS.md](docs/RANKS.md) | Rangs, préfixes et permissions |
+| [docs/TEST_BOT.md](docs/TEST_BOT.md) | Tester en jeu avec un bot headless |
 | [docs/LANGUAGES.md](docs/LANGUAGES.md) | Langues, fichiers, surcharge |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Génération hors thread principal |
 | [docs/EXTENSIONS.md](docs/EXTENSIONS.md) | API `BwApi`, extensions |

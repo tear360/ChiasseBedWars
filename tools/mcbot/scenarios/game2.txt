@@ -1,0 +1,5 @@
+wait 4500
+cmd /bw join solo
+wait 48500
+scoreboard
+quit

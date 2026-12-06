@@ -79,4 +79,10 @@ public final class LobbyLayout {
         int[] point = PARKOUR.get(Math.max(0, Math.min(PARKOUR.size() - 1, index)));
         return new Location(world, point[0] + 0.5, point[2] + 1, point[1] + 0.5);
     }
+
+    /** Bloc de la plaque de pression qui marque le depart du parcours. */
+    public static Location parkourStartPlate(World world) {
+        int[] point = PARKOUR.get(0);
+        return new Location(world, point[0], point[2] + 1, point[1]);
+    }
 }

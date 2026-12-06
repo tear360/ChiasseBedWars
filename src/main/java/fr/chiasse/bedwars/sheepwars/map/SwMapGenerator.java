@@ -451,7 +451,7 @@ public final class SwMapGenerator {
                 case CELESTE -> new Taste(Material.WHITE_CONCRETE, Material.QUARTZ_BLOCK,
                         Material.SMOOTH_QUARTZ, Material.END_ROD, Material.GLASS);
                 case INDUSTRIEL -> new Taste(Material.GRAY_CONCRETE, Material.ANDESITE,
-                        Material.DEEPSLATE_BRICKS, Material.CHAIN, Material.IRON_BARS);
+                        Material.DEEPSLATE_BRICKS, Material.IRON_CHAIN, Material.IRON_BARS);
                 case DESERTIQUE -> new Taste(Material.SAND, Material.SANDSTONE, Material.CUT_SANDSTONE,
                         Material.CHISELED_SANDSTONE, Material.SANDSTONE_WALL);
                 case AQUATIQUE -> new Taste(Material.SAND, Material.PRISMARINE, Material.PRISMARINE_BRICKS,

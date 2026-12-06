@@ -127,6 +127,8 @@ public final class SheepWarsModule implements Module {
         values.put("sw.magic.team", "&b{team} &fa active la laine magique &8(&f{bonus}&8)&f.");
         values.put("sw.neutral.bonus", "&aBonus recupere sur l'ile centrale !");
         values.put("sw.queue.joined", "&bSheepWars &8» &fFile &b{format}&f, en attente...");
+        values.put("sw.queue.title", "&b&lSheepWars");
+        values.put("sw.queue.subtitle", "&fFile &b{format} &8- &7{count}&8/&7{needed} joueur(s)");
         values.put("sw.queue.left", "&bSheepWars &8» &7File quittee.");
         values.put("sw.replay.start", "&bReplay &8» &f{map}&7 (scene reduite).");
         values.put("sw.replay.end", "&bReplay &8» &7Termine.");
@@ -178,6 +180,16 @@ public final class SheepWarsModule implements Module {
         if (session != null) {
             session.removePlayer(player.getUniqueId(), false);
         }
+    }
+
+    /** Vrai si le joueur attend dans une file SheepWars. */
+    public boolean inQueue(Player player) {
+        return player != null && queues != null && queues.inQueue(player.getUniqueId());
+    }
+
+    /** Vrai si le joueur est dans une partie SheepWars. */
+    public boolean inGame(Player player) {
+        return player != null && sessions != null && sessions.byPlayer(player.getUniqueId()) != null;
     }
 
     public void openMenu(Player player) {

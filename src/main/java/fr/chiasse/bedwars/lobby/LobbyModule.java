@@ -32,7 +32,7 @@ public final class LobbyModule implements Module {
                 Map.entry("lobby.queue-left", "&7Tu as quitté la file d'attente."),
                 Map.entry("lobby.npc-idle", "&7Ce PNJ n'a rien à te proposer pour le moment."),
                 Map.entry("lobby.guild-hint", "&aGuilde &8» &7Utilise les commandes de guilde pour continuer."),
-                Map.entry("lobby.parkour-hint", "&bParcours &8» &7Monte sur la première plateforme pour lancer le chrono."),
+                Map.entry("lobby.parkour-hint", "&bParcours &8» &7Marche sur la &eplaque de pression &7pour lancer le chrono."),
                 Map.entry("lobby.egg-already", "&dSecret &8» &7Déjà trouvé."),
                 Map.entry("lobby.party-none", "&7Tu n'as pas de party active."),
                 Map.entry("lobby.menu-unavailable", "&cCette interface est indisponible."),

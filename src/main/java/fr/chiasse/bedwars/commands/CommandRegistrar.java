@@ -16,6 +16,7 @@ public final class CommandRegistrar {
     public static void register(ChiasseBedWars plugin) {
         BwCommand bw = new BwCommand(plugin);
         bind(plugin, "bw", bw);
+        bind(plugin, "games", new GamesCommand(plugin));
         bind(plugin, "bugreport", new BugReportCommand(plugin));
         bind(plugin, "friend", new FriendCommand(plugin));
         bind(plugin, "party", new PartyCommand(plugin));
@@ -27,6 +28,15 @@ public final class CommandRegistrar {
         bind(plugin, "language", new LanguageCommand(plugin));
         if (plugin.sheepWars() != null) {
             bind(plugin, "sw", new fr.chiasse.bedwars.sheepwars.command.SwCommand(plugin, plugin.sheepWars()));
+        }
+        if (plugin.auth() != null && plugin.auth().service() != null) {
+            fr.chiasse.bedwars.auth.AuthCommand auth =
+                    new fr.chiasse.bedwars.auth.AuthCommand(plugin, plugin.auth().service());
+            bind(plugin, "register", auth);
+            bind(plugin, "login", auth);
+        }
+        if (plugin.ranks() != null && plugin.ranks().service() != null) {
+            bind(plugin, "rank", new fr.chiasse.bedwars.ranks.RankCommand(plugin, plugin.ranks().service()));
         }
     }
 
