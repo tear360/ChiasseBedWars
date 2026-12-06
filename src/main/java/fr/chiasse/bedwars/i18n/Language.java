@@ -8,7 +8,7 @@ import java.util.Locale;
 /**
  * Langues proposées par le plugin. Le français est la langue de référence et la
  * langue par défaut ; les autres langues peuvent être choisies par le serveur
- * (config.yml) ou par chaque joueur (/bw language ou le menu des langues).
+ * (config.yml) ou par chaque joueur (/language ou le menu des langues).
  */
 public enum Language {
 

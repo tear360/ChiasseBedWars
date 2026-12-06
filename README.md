@@ -103,7 +103,7 @@ Architecture et ajout d'un troisième mode : [docs/GAME_MODES.md](docs/GAME_MODE
 | `/bw stats [joueur]` · `/bw top …` | Statistiques et classements |
 | `/bw party …` · `/bw guild …` · `/friend …` | Social |
 | `/bw train …` · `/bw replay …` · `/bw private` | Entraînement, replays, parties privées |
-| `/bw language [fr\|en\|de\|es\|it\|ru]` | Choisir sa langue |
+| `/language [fr\|en\|de\|es\|it\|ru]` | Choisir sa langue (`/bw language` marche aussi) |
 | `/bugreport <description>` | Signaler un bug |
 
 ### SheepWars
@@ -181,8 +181,8 @@ language: fr
 ```
 
 ```text
-/bw language        # menu de sélection
-/bw language en     # changement direct, enregistré dans le profil
+/language           # menu de sélection
+/language en        # changement direct, enregistré dans le profil
 ```
 
 308 clés traduites par langue, dont 81 pour SheepWars ; surchargeables dans

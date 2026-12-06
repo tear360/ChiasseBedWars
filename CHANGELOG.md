@@ -2,7 +2,15 @@
 
 ## 1.1.2 — 2026-12-06
 
-Corrections issues des rapports de bugs du 6 décembre.
+Corrections issues des rapports de bugs du 6 décembre, plus une commande de langue
+directement accessible.
+
+### Nouveau
+
+- **Commande `/language`** (alias `/lang`, `/langue`) : sans argument elle ouvre le menu des
+  six langues, avec un code (`fr`, `en`, `de`, `es`, `it`, `ru`) elle change la langue du
+  joueur et l'enregistre dans son profil ; lancée depuis la console, elle change la langue
+  par défaut du serveur. `/bw language` reste disponible à l'identique.
 
 ### Corrigé
 

@@ -24,6 +24,7 @@ public final class CommandRegistrar {
         bind(plugin, "replay", new ReplayCommand(plugin));
         bind(plugin, "train", new TrainCommand(plugin));
         bind(plugin, "cosmetics", new CosmeticsCommand(plugin));
+        bind(plugin, "language", new LanguageCommand(plugin));
         if (plugin.sheepWars() != null) {
             bind(plugin, "sw", new fr.chiasse.bedwars.sheepwars.command.SwCommand(plugin, plugin.sheepWars()));
         }

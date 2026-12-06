@@ -19,8 +19,9 @@ italien et russe.
 ### Par joueur
 
 ```text
-/bw language            # ouvre le menu des langues (6 entrées, langue courante surlignée)
-/bw language en         # change directement (fr, en, de, es, it, ru)
+/language               # ouvre le menu des langues (6 entrées, langue courante surlignée)
+/language en            # change directement (fr, en, de, es, it, ru)
+/bw language            # équivalent, conservé pour compatibilité
 /bw lang de             # alias
 ```
 
@@ -30,6 +31,12 @@ immédiatement à tous les messages qui lui sont adressés : chat, aide, files, 
 erreurs, signalements de bugs, etc. Un joueur sans préférence utilise la langue du serveur.
 
 Permission : `chiasse.bedwars.language` (activée par défaut).
+
+Les fichiers `plugins/ChiasseBedWars/lang/messages_<code>.yml` sont copiés au premier
+démarrage et servent de surcharge : tant qu'ils existent, ce sont eux qui font foi. Après
+une mise à jour du plugin, supprime ce dossier (ou les fichiers concernés) pour reprendre
+les textes embarqués ; les clés absentes d'une surcharge retombent déjà sur le fichier du
+JAR, donc aucun message ne manque.
 
 ### Par le serveur
 
@@ -136,6 +143,6 @@ Sur le serveur de test Paper 1.21.4 :
 - `bw language xx` → « Unknown language: xx. Choices: fr, en, de, es, it, ru » ;
 - parité des clés entre les six fichiers (227 clés identiques).
 
-Non vérifié : le parcours en jeu du menu `/bw language` et la persistance du choix par
+Non vérifié : le parcours en jeu du menu `/language` et la persistance du choix par
 joueur, faute de client Minecraft dans l'environnement de développement (le code écrit dans
 le profil et sauvegarde via `ProfileStore`).

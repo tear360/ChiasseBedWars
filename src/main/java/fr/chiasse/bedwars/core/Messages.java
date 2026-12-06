@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * sur le français, puis sur le message manquant.
  *
  * <p>La langue par défaut est config.yml (language:). Chaque joueur peut choisir
- * la sienne avec /bw language ou le menu des langues ; ce choix est enregistré
+ * la sienne avec /language ou le menu des langues ; ce choix est enregistré
  * dans son profil et s'applique immédiatement.</p>
  */
 public final class Messages {
@@ -66,7 +66,7 @@ public final class Messages {
                 Map.entry("language.set", "&aLangue définie : &f{language}"),
                 Map.entry("language.set-server", "&aLangue par défaut du serveur : &f{language}"),
                 Map.entry("language.unknown", "&cLangue inconnue : &f{code}&c. Choix : &ffr, en, de, es, it, ru"),
-                Map.entry("language.help", "&e/bw language [fr|en|de|es|it|ru] &8- &7choisir sa langue"),
+                Map.entry("language.help", "&e/language [fr|en|de|es|it|ru] &8- &7choisir sa langue"),
                 Map.entry("bw.help", String.join("\n",
                         "&8&m----------&r &c&lChiasse&f&lBW &8&m----------",
                         "&e/bw join <solo|duo|trio|squad> [classé] &8- &7rejoindre une file",
@@ -83,7 +83,7 @@ public final class Messages {
                         "&e/bw train &8- &7mode entraînement",
                         "&e/bw replay &8- &7voir ses replays",
                         "&e/bw season &8- &7saison classée en cours",
-                        "&e/bw language &8- &7choisir sa langue",
+                        "&e/language &8- &7choisir sa langue",
                         "&e/bugreport <bug> &8- &7signaler un bug")),
                 Map.entry("bw.help-admin",
                         "&cAdmin &8: &e/bw admin&7, &e/bw status&7, &e/bw bugs&7, &e/bw arena&7, &e/bw map&7, &e/bw debug")
@@ -116,11 +116,14 @@ public final class Messages {
             } catch (IOException exception) {
                 plugin.getLogger().warning("Traduction illisible : " + name + " (" + exception.getMessage() + ")");
             }
-            try {
-                // Copie initiale pour permettre la surcharge sans écraser les modifications.
-                plugin.saveResource(name, false);
-            } catch (IllegalArgumentException ignored) {
-                // ressource absente ou déjà présente : sans conséquence
+            // Copie initiale pour permettre la surcharge sans écraser les modifications.
+            File copy = new File(plugin.getDataFolder(), name);
+            if (!copy.isFile()) {
+                try {
+                    plugin.saveResource(name, false);
+                } catch (IllegalArgumentException ignored) {
+                    // ressource absente : sans conséquence
+                }
             }
         }
         File override = new File(plugin.getDataFolder(), name);

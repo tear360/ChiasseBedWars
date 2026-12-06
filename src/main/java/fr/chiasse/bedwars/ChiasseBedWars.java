@@ -217,7 +217,7 @@ public final class ChiasseBedWars extends JavaPlugin {
     }
 
     private void commands() {
-        getLogger().info("Commandes enregistrees : /bw, /bugreport, /friend, /party, /guild, /stats, /replay, /train, /cosmetics");
+        getLogger().info("Commandes enregistrees : /bw, /bugreport, /friend, /party, /guild, /stats, /replay, /train, /cosmetics, /language");
     }
 
     private void periodicFlush() {

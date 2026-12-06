@@ -178,10 +178,11 @@ tourner hors tick (plan async, chunks préchargés, pose par tranches), voir
 ### Langue du serveur
 
 ```text
-/bw language en      # change la langue par défaut (console) et l'écrit dans config.yml
+/language en         # change la langue par défaut (console) et l'écrit dans config.yml
 ```
 
-Les joueurs choisissent leur langue avec `/bw language` (menu) ou `/bw language <code>`.
+Les joueurs choisissent leur langue avec `/language` (menu) ou `/language <code>`.
+`/bw language` reste disponible à l'identique.
 Voir [LANGUAGES.md](LANGUAGES.md).
 
 ---

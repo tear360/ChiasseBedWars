@@ -6,7 +6,7 @@
 debug: false
 
 # Langue par defaut du serveur : fr (francais), en, de, es, it, ru.
-# Chaque joueur peut choisir la sienne avec /bw language ; les textes non
+# Chaque joueur peut choisir la sienne avec /language ; les textes non
 # traduits retombent automatiquement sur le francais.
 language: fr
 

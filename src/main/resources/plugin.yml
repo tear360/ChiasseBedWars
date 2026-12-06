@@ -44,6 +44,10 @@ commands:
     description: Choisir ses cosmetiques.
     usage: /cosmetics
     aliases: [cosmos]
+  language:
+    description: Choisir sa langue.
+    usage: /language [fr|en|de|es|it|ru]
+    aliases: [lang, langue]
 
 permissions:
   chiasse.bedwars.play:
