@@ -22,6 +22,8 @@ public final class CommandRegistrar {
         bind(plugin, "party", new PartyCommand(plugin));
         bind(plugin, "guild", new GuildCommand(plugin));
         bind(plugin, "stats", new StatsCommand(plugin));
+        bind(plugin, "queue", new QueueCommand(plugin));
+        bind(plugin, "start", new StartCommand(plugin));
         bind(plugin, "replay", new ReplayCommand(plugin));
         bind(plugin, "train", new TrainCommand(plugin));
         bind(plugin, "cosmetics", new CosmeticsCommand(plugin));
@@ -31,6 +33,9 @@ public final class CommandRegistrar {
         }
         if (plugin.bomberman() != null) {
             bind(plugin, "bomberman", new fr.chiasse.bedwars.bomberman.BombermanCommand(plugin));
+        }
+        if (plugin.blockSumo() != null) {
+            bind(plugin, "blocksumo", new fr.chiasse.bedwars.blocksumo.BlockSumoCommand(plugin));
         }
         if (plugin.auth() != null && plugin.auth().service() != null) {
             fr.chiasse.bedwars.auth.AuthCommand auth =

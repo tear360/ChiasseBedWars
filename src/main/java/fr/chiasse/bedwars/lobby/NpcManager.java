@@ -260,6 +260,7 @@ public final class NpcManager {
         Map<Language, TextDisplay> labelVariants = new EnumMap<>(Language.class);
         for (Language language : Language.values()) {
             TextDisplay label = world.spawn(location.clone().add(0, 2.55, 0), TextDisplay.class, display -> {
+                display.setVisibleByDefault(false);
                 display.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
                 display.setSeeThrough(true);
                 display.setShadowed(false);
@@ -277,6 +278,7 @@ public final class NpcManager {
         Map<Language, TextDisplay> counterVariants = new EnumMap<>(Language.class);
         for (Language language : Language.values()) {
             TextDisplay counter = world.spawn(location.clone().add(0, 2.20, 0), TextDisplay.class, display -> {
+                display.setVisibleByDefault(false);
                 display.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
                 display.setSeeThrough(true);
                 display.setShadowed(false);

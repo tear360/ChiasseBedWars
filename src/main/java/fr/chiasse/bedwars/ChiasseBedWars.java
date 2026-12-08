@@ -31,6 +31,7 @@ import fr.chiasse.bedwars.services.ExtensionManagerImpl;
 import fr.chiasse.bedwars.services.Services;
 import fr.chiasse.bedwars.sheepwars.SheepWarsModule;
 import fr.chiasse.bedwars.bomberman.BombermanModule;
+import fr.chiasse.bedwars.blocksumo.BlockSumoModule;
 import fr.chiasse.bedwars.social.GuildModule;
 import fr.chiasse.bedwars.social.SocialModule;
 import fr.chiasse.bedwars.stats.StatsModule;
@@ -86,6 +87,7 @@ public final class ChiasseBedWars extends JavaPlugin {
     private AdminModule adminModule;
     private SheepWarsModule sheepWarsModule;
     private BombermanModule bombermanModule;
+    private BlockSumoModule blockSumoModule;
     private AuthModule authModule;
     private RankModule rankModule;
 
@@ -271,6 +273,9 @@ public final class ChiasseBedWars extends JavaPlugin {
         bombermanModule = new BombermanModule(this);
         modules.start(bombermanModule);
 
+        blockSumoModule = new BlockSumoModule(this);
+        modules.start(blockSumoModule);
+
         gamemodes.register(new BedWarsGameMode(this));
 
         adminModule = new AdminModule(this);
@@ -344,6 +349,10 @@ public final class ChiasseBedWars extends JavaPlugin {
 
     public BombermanModule bomberman() {
         return bombermanModule;
+    }
+
+    public BlockSumoModule blockSumo() {
+        return blockSumoModule;
     }
 
     public AuthModule auth() {

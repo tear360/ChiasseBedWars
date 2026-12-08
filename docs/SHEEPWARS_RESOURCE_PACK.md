@@ -55,7 +55,7 @@ resource-pack:
   # true : le joueur qui refuse est déconnecté par le client ; false : œufs vanilla
   required: false
   # URL HTTPS publique du ZIP
-  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v2.1.0/ChiasseResourcePack.zip"
+  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v2.1.1/ChiasseResourcePack.zip"
   # SHA-1 hexadécimal minuscule (40 caractères) ; absent/invalide = pack non envoyé
   sha1: "8ce2cd032245c95bab559d3e8680bb4000527b73"
   prompt: "&eChiasse Resource Pack &7: moutons 3D et icônes d'interface"

@@ -1,5 +1,5 @@
 name: ChiasseGames
-version: 2.1.0
+version: 2.1.1
 main: fr.chiasse.bedwars.ChiasseBedWars
 api-version: '26.2'
 authors: [Chiasse]
@@ -24,6 +24,10 @@ commands:
     description: Rejoindre ou quitter une partie Bomberman.
     usage: /bomberman [menu|join|leave|start|status]
     aliases: [bm, bomb]
+  blocksumo:
+    description: Rejoindre ou quitter une partie BlockSumo.
+    usage: /blocksumo [menu|join|leave|start|status]
+    aliases: [bsumo, sumo]
   bugreport:
     description: Signaler un bug aux administrateurs.
     usage: /bugreport <description du bug>
@@ -39,6 +43,14 @@ commands:
     description: Gerer sa guilde.
     usage: /guild <create|invite|accept|leave|kick|info|top>
     aliases: [guilde]
+  queue:
+    description: Ouvrir les files d'attente ou quitter sa file.
+    usage: /queue [leave]
+    aliases: [file, files]
+  start:
+    description: Demarrer directement la salle d'attente de BlockSumo ou Bomberman (VIP/admin).
+    usage: /start [blocksumo|bomberman]
+    aliases: [demarrer, lancer]
   stats:
     description: Voir ses statistiques.
     usage: /stats [joueur]
@@ -114,6 +126,15 @@ permissions:
     default: true
   chiasse.bedwars.bomberman.admin:
     description: Administration Bomberman (lancement force, statut).
+    default: op
+  chiasse.bedwars.blocksumo.play:
+    description: Jouer a BlockSumo.
+    default: true
+  chiasse.bedwars.blocksumo.admin:
+    description: Administration BlockSumo (lancement force, statut).
+    default: op
+  chiasse.bedwars.start:
+    description: Demarrer directement une partie BlockSumo/Bomberman (VIP/admin).
     default: op
   chiasse.bedwars.rank.vip:
     description: Rang VIP.

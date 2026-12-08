@@ -24,7 +24,8 @@ public enum UiIcon {
     CLOSE("close", 2012, Material.BARRIER),
     BACK("back", 2013, Material.ARROW),
     QUEUE("queue", 2014, Material.COMPASS),
-    VOTE("vote", 2015, Material.COMPARATOR);
+    VOTE("vote", 2015, Material.COMPARATOR),
+    SETTINGS("settings", 2016, Material.COMPARATOR);
 
     private final String id;
     private final int customModelData;

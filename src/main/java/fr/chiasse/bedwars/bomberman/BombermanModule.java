@@ -132,12 +132,12 @@ public final class BombermanModule implements Module {
     }
 
     public boolean forceStart(Player player) {
-        if (queues == null) {
+        if (sessions == null) {
             return false;
         }
-        boolean started = queues.startNow();
+        boolean started = sessions.forceStart();
         if (!started && player != null) {
-            send(player, "bmb.queue.not-enough", "current", queues.total(),
+            send(player, "bmb.queue.not-enough", "current", waiting(),
                     "minimum", config.minPlayers());
         }
         return started;
@@ -160,7 +160,7 @@ public final class BombermanModule implements Module {
     }
 
     public int waiting() {
-        return queues == null ? 0 : queues.total();
+        return sessions == null ? 0 : sessions.waitingCount();
     }
 
     public ChiasseBedWars plugin() {

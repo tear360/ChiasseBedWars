@@ -36,6 +36,7 @@ ranks:
     weight: 10
     permissions:
       - "chiasse.bedwars.rank.vip"
+      - "chiasse.bedwars.start"
 
   media:
     display: "&dMedia"

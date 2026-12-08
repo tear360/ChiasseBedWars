@@ -1,0 +1,98 @@
+{
+  "bmb.waiting.busy": {
+    "fr": "&cUne partie est en cours, réessaie dans un instant.",
+    "en": "&cA game is running, try again in a moment.",
+    "de": "&cEin Spiel läuft, versuche es gleich noch einmal.",
+    "es": "&cHay una partida en curso, inténtalo en un momento.",
+    "it": "&cUna partita è in corso, riprova tra poco.",
+    "ru": "&cИдёт игра, попробуй чуть позже."
+  },
+  "bmb.waiting.joined": {
+    "fr": "&cBomberman &8» &fSalle d'attente : &7{count}/{max} joueurs.",
+    "en": "&cBomberman &8» &fWaiting room: &7{count}/{max} players.",
+    "de": "&cBomberman &8» &fWarteraum: &7{count}/{max} Spieler.",
+    "es": "&cBomberman &8» &fSala de espera: &7{count}/{max} jugadores.",
+    "it": "&cBomberman &8» &fSala d'attesa: &7{count}/{max} giocatori.",
+    "ru": "&cBomberman &8» &fКомната ожидания: &7{count}/{max} игроков."
+  },
+  "bmb.waiting.hint": {
+    "fr": "&7Départ à &f{min} &7joueurs : &f{seconds}s&7, &f-{step}s&7 par joueur en plus.",
+    "en": "&7Starts at &f{min} &7players: &f{seconds}s&7, &f-{step}s&7 per extra player.",
+    "de": "&7Start bei &f{min} &7Spielern: &f{seconds}s&7, &f-{step}s&7 pro weiterem Spieler.",
+    "es": "&7Empieza con &f{min} &7jugadores: &f{seconds}s&7, &f-{step}s&7 por jugador extra.",
+    "it": "&7Inizia con &f{min} &7giocatori: &f{seconds}s&7, &f-{step}s&7 per giocatore extra.",
+    "ru": "&7Старт с &f{min} &7игроков: &f{seconds}с&7, &f-{step}с&7 за каждого следующего."
+  },
+  "bmb.waiting.actionbar": {
+    "fr": "&eSalle d'attente &8- &7{count}/{max} &8| &7en attente de joueurs",
+    "en": "&eWaiting room &8- &7{count}/{max} &8| &7waiting for players",
+    "de": "&eWarteraum &8- &7{count}/{max} &8| &7warte auf Spieler",
+    "es": "&eSala de espera &8- &7{count}/{max} &8| &7esperando jugadores",
+    "it": "&eSala d'attesa &8- &7{count}/{max} &8| &7in attesa di giocatori",
+    "ru": "&eКомната ожидания &8- &7{count}/{max} &8| &7ждём игроков"
+  },
+  "bmb.waiting.countdown": {
+    "fr": "&eDépart dans &c{seconds}s &8- &7{count}/{max} joueurs",
+    "en": "&eStarting in &c{seconds}s &8- &7{count}/{max} players",
+    "de": "&eStart in &c{seconds}s &8- &7{count}/{max} Spieler",
+    "es": "&eEmpieza en &c{seconds}s &8- &7{count}/{max} jugadores",
+    "it": "&eInizio tra &c{seconds}s &8- &7{count}/{max} giocatori",
+    "ru": "&eСтарт через &c{seconds}с &8- &7{count}/{max} игроков"
+  },
+  "bsumo.waiting.busy": {
+    "fr": "&cUne partie est en cours, réessaie dans un instant.",
+    "en": "&cA game is running, try again in a moment.",
+    "de": "&cEin Spiel läuft, versuche es gleich noch einmal.",
+    "es": "&cHay una partida en curso, inténtalo en un momento.",
+    "it": "&cUna partita è in corso, riprova tra poco.",
+    "ru": "&cИдёт игра, попробуй чуть позже."
+  },
+  "bsumo.waiting.joined": {
+    "fr": "&dBlockSumo &8» &fSalle d'attente : &7{count}/{max} joueurs.",
+    "en": "&dBlockSumo &8» &fWaiting room: &7{count}/{max} players.",
+    "de": "&dBlockSumo &8» &fWarteraum: &7{count}/{max} Spieler.",
+    "es": "&dBlockSumo &8» &fSala de espera: &7{count}/{max} jugadores.",
+    "it": "&dBlockSumo &8» &fSala d'attesa: &7{count}/{max} giocatori.",
+    "ru": "&dBlockSumo &8» &fКомната ожидания: &7{count}/{max} игроков."
+  },
+  "bsumo.waiting.hint": {
+    "fr": "&7Départ à &f{min} &7joueurs : &f{seconds}s&7, &f-{step}s&7 par joueur en plus.",
+    "en": "&7Starts at &f{min} &7players: &f{seconds}s&7, &f-{step}s&7 per extra player.",
+    "de": "&7Start bei &f{min} &7Spielern: &f{seconds}s&7, &f-{step}s&7 pro weiterem Spieler.",
+    "es": "&7Empieza con &f{min} &7jugadores: &f{seconds}s&7, &f-{step}s&7 por jugador extra.",
+    "it": "&7Inizia con &f{min} &7giocatori: &f{seconds}s&7, &f-{step}s&7 per giocatore extra.",
+    "ru": "&7Старт с &f{min} &7игроков: &f{seconds}с&7, &f-{step}с&7 за каждого следующего."
+  },
+  "bsumo.waiting.actionbar": {
+    "fr": "&eSalle d'attente &8- &7{count}/{max} &8| &7en attente de joueurs",
+    "en": "&eWaiting room &8- &7{count}/{max} &8| &7waiting for players",
+    "de": "&eWarteraum &8- &7{count}/{max} &8| &7warte auf Spieler",
+    "es": "&eSala de espera &8- &7{count}/{max} &8| &7esperando jugadores",
+    "it": "&eSala d'attesa &8- &7{count}/{max} &8| &7in attesa di giocatori",
+    "ru": "&eКомната ожидания &8- &7{count}/{max} &8| &7ждём игроков"
+  },
+  "bsumo.waiting.countdown": {
+    "fr": "&eDépart dans &c{seconds}s &8- &7{count}/{max} joueurs &8| &c{lives} vies",
+    "en": "&eStarting in &c{seconds}s &8- &7{count}/{max} players &8| &c{lives} lives",
+    "de": "&eStart in &c{seconds}s &8- &7{count}/{max} Spieler &8| &c{lives} Leben",
+    "es": "&eEmpieza en &c{seconds}s &8- &7{count}/{max} jugadores &8| &c{lives} vidas",
+    "it": "&eInizio tra &c{seconds}s &8- &7{count}/{max} giocatori &8| &c{lives} vite",
+    "ru": "&eСтарт через &c{seconds}с &8- &7{count}/{max} игроков &8| &c{lives} жизней"
+  },
+  "bsumo.waiting.subtitle": {
+    "fr": "&fEn attente &8- &7{count}/{max} joueurs &8| &c{lives} vies",
+    "en": "&fWaiting &8- &7{count}/{max} players &8| &c{lives} lives",
+    "de": "&fWarten &8- &7{count}/{max} Spieler &8| &c{lives} Leben",
+    "es": "&fEsperando &8- &7{count}/{max} jugadores &8| &c{lives} vidas",
+    "it": "&fIn attesa &8- &7{count}/{max} giocatori &8| &c{lives} vite",
+    "ru": "&fОжидание &8- &7{count}/{max} игроков &8| &c{lives} жизней"
+  },
+  "bsumo.waiting.message": {
+    "fr": "&7La partie démarre à &f{min} &7joueurs : &f{seconds}s&7, &f-{step}s&7 par joueur en plus. Pose ta laine pour rejoindre les autres îles. Tu as &c{lives} vies&7.",
+    "en": "&7The game starts at &f{min} &7players: &f{seconds}s&7, &f-{step}s&7 per extra player. Place wool to reach the other islands. You have &c{lives} lives&7.",
+    "de": "&7Das Spiel startet bei &f{min} &7Spielern: &f{seconds}s&7, &f-{step}s&7 pro weiterem Spieler. Lege Wolle, um die anderen Inseln zu erreichen. Du hast &c{lives} Leben&7.",
+    "es": "&7La partida empieza con &f{min} &7jugadores: &f{seconds}s&7, &f-{step}s&7 por jugador extra. Coloca lana para llegar a las otras islas. Tienes &c{lives} vidas&7.",
+    "it": "&7La partita inizia con &f{min} &7giocatori: &f{seconds}s&7, &f-{step}s&7 per giocatore extra. Metti la lana per raggiungere le altre isole. Hai &c{lives} vite&7.",
+    "ru": "&7Игра начнётся с &f{min} &7игроков: &f{seconds}с&7, &f-{step}с&7 за каждого следующего. Клади шерсть, чтобы добраться до других островов. У тебя &c{lives} жизней&7."
+  }
+}

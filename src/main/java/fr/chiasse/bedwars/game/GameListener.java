@@ -305,6 +305,37 @@ public final class GameListener implements Listener {
         if (gp.alive()) {
             game.checkTrap(player);
         }
+        Location teamSpawn = gp.alive() && game.teamOf(player.getUniqueId()) != null
+                ? game.teamOf(player.getUniqueId()).spawn() : null;
+        if (gp.alive()) {
+            // Limite de hauteur : empeche de grimper a l'infini au-dessus de l'arene.
+            int maxY = game.plugin().config().integer("gameplay.max-build-height", 200);
+            if (event.getTo().getY() > maxY) {
+                if (teamSpawn != null) {
+                    player.teleport(teamSpawn);
+                    player.setFallDistance(0);
+                    player.sendActionBar(Text.c(game.plugin().messages().get(
+                            game.plugin().messages().languageOf(player), "bw.bounds.height")));
+                }
+                return;
+            }
+            // Limite horizontale : filet de securite si l'arene n'a pas de bornes.
+            Location center = game.center();
+            if (center != null && center.getWorld() != null
+                    && center.getWorld().equals(event.getTo().getWorld())) {
+                int maxDistance = Math.max(64, game.plugin().config().integer(
+                        "gameplay.max-horizontal-distance", 220));
+                if (event.getTo().distanceSquared(center) > (double) maxDistance * maxDistance) {
+                    if (teamSpawn != null) {
+                        player.teleport(teamSpawn);
+                        player.setFallDistance(0);
+                        player.sendActionBar(Text.c(game.plugin().messages().get(
+                                game.plugin().messages().languageOf(player), "bw.bounds.zone")));
+                    }
+                    return;
+                }
+            }
+        }
         if (gp.alive() && !game.inArena(event.getTo())) {
             Location spawn = game.teamOf(player.getUniqueId()) == null
                     ? null : game.teamOf(player.getUniqueId()).spawn();

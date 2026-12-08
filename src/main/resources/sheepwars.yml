@@ -51,6 +51,12 @@ sheepwars:
     max-distance: 80
     lifetime-ticks: 120
 
+  # Limites de l'arene : au-dela de la hauteur maximale au-dessus de la map
+  # ou de la marge horizontale autour de la carte, le joueur est renvoye
+  # sur son ile (empeche de partir a l'infini dans le vide).
+  max-build-height: 60
+  bounds-margin: 64
+
   # Variantes de partie, selectionnables avec /sw join <format> <variante>
   # ou /sw private <format> [map] <variante>.
   # RAPIDE : distribution plus frequente (intervalle ci-dessous).

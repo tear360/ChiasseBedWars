@@ -50,7 +50,6 @@ public final class BugServiceImpl implements BugService {
     private final Path reportsFile;
     private final Path acceptedFile;
     private final Map<String, BugReport> reports = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> lastSubmit = new ConcurrentHashMap<>();
     private final ExecutorService io;
     private final AtomicBoolean saveQueued = new AtomicBoolean();
     private volatile String lastError;
@@ -210,16 +209,6 @@ public final class BugServiceImpl implements BugService {
             clean = clean.substring(0, max);
         }
 
-        long cooldown = plugin.config().integer("bugs.cooldown-seconds", 45);
-        Long previous = author == null ? null : lastSubmit.get(author);
-        if (previous != null && cooldown > 0) {
-            long waited = (System.currentTimeMillis() - previous) / 1000;
-            if (waited < cooldown) {
-                lastError = "Patiente encore " + (cooldown - waited) + "s avant un nouveau signalement.";
-                return null;
-            }
-        }
-
         int maxOpen = plugin.config().integer("bugs.max-open-per-player", 5);
         if (author != null && maxOpen > 0) {
             int open = 0;
@@ -239,7 +228,6 @@ public final class BugServiceImpl implements BugService {
         report.serverVersion = Bukkit.getVersion();
         reports.put(id, report);
         if (author != null) {
-            lastSubmit.put(author, System.currentTimeMillis());
         }
         persist();
         fire(report, null);

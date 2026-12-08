@@ -96,8 +96,8 @@ public final class ServerDialog {
                     .action(Dialogs.close())
                     .build();
 
-            DialogBase base = DialogBase.builder(Text.c("&b&lSERVEUR &8» &fChiasseGames"))
-                    .externalTitle(Text.c("&bServeur"))
+            DialogBase base = DialogBase.builder(Text.c("&b&lPARAMÈTRES &8» &fChiasseGames"))
+                    .externalTitle(Text.c("&bParamètres"))
                     .canCloseWithEscape(true)
                     .pause(false)
                     .afterAction(DialogBase.DialogAfterAction.CLOSE)

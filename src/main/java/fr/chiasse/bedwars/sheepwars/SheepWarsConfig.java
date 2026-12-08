@@ -44,6 +44,8 @@ public final class SheepWarsConfig {
     private int secondaryIslands;
     private int mapVariants;
     private int maxDistance;
+    private int maxBuildHeight;
+    private int boundsMargin;
     private int lifetimeTicks;
     private boolean replayEnabled;
     private boolean scoreboardEnabled;
@@ -92,6 +94,8 @@ public final class SheepWarsConfig {
         secondaryIslands = Math.max(0, yaml.getInt("sheepwars.maps.secondary-islands", 4));
         mapVariants = Math.max(1, yaml.getInt("sheepwars.maps.variants", 3));
         maxDistance = Math.max(20, yaml.getInt("sheepwars.sheep.max-distance", 80));
+        maxBuildHeight = Math.max(0, yaml.getInt("sheepwars.max-build-height", 60));
+        boundsMargin = Math.max(8, yaml.getInt("sheepwars.bounds-margin", 64));
         lifetimeTicks = Math.max(20, yaml.getInt("sheepwars.sheep.lifetime-ticks", 120));
         replayEnabled = yaml.getBoolean("sheepwars.replay-enabled", true);
         scoreboardEnabled = yaml.getBoolean("sheepwars.scoreboard-enabled", true);
@@ -268,6 +272,14 @@ public final class SheepWarsConfig {
 
     public int maxDistance() {
         return maxDistance;
+    }
+
+    public int maxBuildHeight() {
+        return maxBuildHeight;
+    }
+
+    public int boundsMargin() {
+        return boundsMargin;
     }
 
     public int lifetimeTicks() {

@@ -24,7 +24,7 @@ dans le dossier du plugin.
 
 ## Téléchargement et installation
 
-Récupérez `ChiasseGames-2.1.0.jar` (et, en option,
+Récupérez `ChiasseGames-2.1.1.jar` (et, en option,
 `ChiasseResourcePack.zip` pour les moutons 3D) dans la
 [dernière release](https://github.com/tear360/ChiasseBedWars/releases/latest).
 
@@ -36,7 +36,7 @@ Récupérez `ChiasseGames-2.1.0.jar` (et, en option,
 
 ```text
 plugins/
-└── ChiasseGames-2.1.0.jar
+└── ChiasseGames-2.1.1.jar
 ```
 
 1. Copier le JAR dans `plugins/`.
@@ -211,7 +211,7 @@ resource-pack:
   enabled: true
   required: false
   # Joindre le ZIP de dist/ à cette release avant d'activer l'envoi.
-  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v2.1.0/ChiasseResourcePack.zip"
+  url: "https://github.com/tear360/ChiasseBedWars/releases/download/v2.1.1/ChiasseResourcePack.zip"
   sha1: "8ce2cd032245c95bab559d3e8680bb4000527b73"
 ```
 
@@ -245,7 +245,7 @@ language: fr
 ```bash
 # Java 25 + Maven (l'API Paper 26.2 est compilée en Java 25)
 mvn -B -DskipTests package
-# → target/ChiasseGames-2.1.0.jar
+# → target/ChiasseGames-2.1.1.jar
 ```
 
 Le JAR de release est copié dans `dist/` après un build local.

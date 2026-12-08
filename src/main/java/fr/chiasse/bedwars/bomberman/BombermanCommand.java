@@ -25,16 +25,25 @@ public final class BombermanCommand implements CommandExecutor, TabCompleter {
         return plugin.bomberman();
     }
 
+    /** Message traduit pour l'expediteur (langue du joueur, sinon defaut). */
+    private void send(CommandSender sender, String key, Object... placeholders) {
+        if (sender == null) {
+            return;
+        }
+        sender.sendMessage(fr.chiasse.bedwars.util.Text.c(plugin.messages().get(
+                plugin.messages().languageOf(sender), key, placeholders)));
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         BombermanModule module = module();
         if (module == null || !module.available()) {
-            sender.sendMessage(fr.chiasse.bedwars.util.Text.c("&cBomberman est desactive."));
+            send(sender, "bmb.disabled");
             return true;
         }
         if (args.length == 0 || args[0].equalsIgnoreCase("menu")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(fr.chiasse.bedwars.util.Text.c("&cCommande reservee aux joueurs."));
+                send(sender, "general.player-only");
                 return true;
             }
             module.openMenu(player);
@@ -44,43 +53,38 @@ public final class BombermanCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "join", "jouer", "play" -> {
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(fr.chiasse.bedwars.util.Text.c("&cCommande reservee aux joueurs."));
+                    send(sender, "general.player-only");
                     return true;
                 }
                 module.join(player);
             }
             case "leave", "quitter" -> {
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(fr.chiasse.bedwars.util.Text.c("&cCommande reservee aux joueurs."));
+                    send(sender, "general.player-only");
                     return true;
                 }
                 module.leave(player);
             }
             case "start", "forcer" -> {
                 if (!sender.hasPermission("chiasse.bedwars.bomberman.admin")) {
-                    sender.sendMessage(fr.chiasse.bedwars.util.Text.c("&cTu n'as pas la permission."));
+                    send(sender, "general.no-permission");
                     return true;
                 }
                 if (!module.forceStart(sender instanceof Player player ? player : null)) {
-                    sender.sendMessage(fr.chiasse.bedwars.util.Text.c(
-                            "&cPas assez de joueurs dans la file."));
+                    send(sender, "bmb.queue.not-enough", "current", module.waiting(),
+                            "minimum", module.config() == null ? 2 : module.config().minPlayers());
                 } else {
-                    sender.sendMessage(fr.chiasse.bedwars.util.Text.c(
-                            "&aPartie Bomberman lancee."));
+                    send(sender, "bmb.cmd.started");
                 }
             }
             case "status", "etat" -> {
-                sender.sendMessage(fr.chiasse.bedwars.util.Text.c(
-                        "&c&lBomberman &7- file : &f" + module.waiting()
-                                + "&7, joueurs en partie : &f" + module.playing()));
+                send(sender, "bmb.cmd.status", "queue", module.waiting(),
+                        "playing", module.playing());
                 BombermanSession active = module.sessions().active();
-                sender.sendMessage(fr.chiasse.bedwars.util.Text.c(
-                        "&7Etat : &f" + (active == null ? "aucune partie" : active.state())
-                                + "&7, equipes : rouge, bleu, violet, orange."));
+                send(sender, "bmb.cmd.status-state",
+                        "state", active == null ? "-" : active.state());
             }
-            default -> sender.sendMessage(fr.chiasse.bedwars.util.Text.c(
-                    "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, "
-                            + "&f/bm start&7, &f/bm status"));
+            default -> send(sender, "bmb.cmd.help");
         }
         return true;
     }

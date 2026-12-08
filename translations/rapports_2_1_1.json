@@ -1,0 +1,82 @@
+{
+  "queue.usage": {
+    "fr": "&7/queue pour ouvrir les files, &f/queue leave &7pour en sortir.",
+    "en": "&7/queue to open the queues, &f/queue leave &7to leave.",
+    "de": "&7/queue öffnet die Warteschlangen, &f/queue leave &7zum Verlassen.",
+    "es": "&7/queue abre las colas, &f/queue leave &7para salir.",
+    "it": "&7/queue apre le code, &f/queue leave &7per uscire.",
+    "ru": "&7/queue откроет очереди, &f/queue leave &7чтобы выйти."
+  },
+  "gui.cosmetics.guide-title": {
+    "fr": "&e&lComment ça marche",
+    "en": "&e&lHow it works",
+    "de": "&e&lSo funktioniert's",
+    "es": "&e&lCómo funciona",
+    "it": "&e&lCome funziona",
+    "ru": "&e&lКак это работает"
+  },
+  "gui.cosmetics.guide": {
+    "fr": "&7Clic gauche : sélectionner\n&7Clic droit : aperçu\n&8Objet grisé : verrouillé (niveau indiqué)",
+    "en": "&7Left click: select\n&7Right click: preview\n&8Grey item: locked (level shown)",
+    "de": "&7Linksklick: auswählen\n&7Rechtsklick: Vorschau\n&8Graues Item: gesperrt (Level angezeigt)",
+    "es": "&7Clic izquierdo: seleccionar\n&7Clic derecho: vista previa\n&8Objeto gris: bloqueado (nivel indicado)",
+    "it": "&7Clic sinistro: seleziona\n&7Clic destro: anteprima\n&8Oggetto grigio: bloccato (livello indicato)",
+    "ru": "&7Левый клик: выбрать\n&7Правый клик: просмотр\n&8Серый предмет: заблокирован (уровень указан)"
+  },
+  "parkour.start": {
+    "fr": "&bParcours &8» &7Go ! Le chrono démarre.",
+    "en": "&bParkour &8» &7Go! Timer started.",
+    "de": "&bParkour &8» &7Los! Die Zeit läuft.",
+    "es": "&bParkour &8» &7¡Ya! Cronómetro en marcha.",
+    "it": "&bPercorso &8» &7Via! Cronometro avviato.",
+    "ru": "&bПаркур &8» &7Вперёд! Таймер запущен."
+  },
+  "parkour.cancelled": {
+    "fr": "&bParcours &8» &cParcours annulé, le chrono est arrêté.",
+    "en": "&bParkour &8» &cParkour cancelled, timer stopped.",
+    "de": "&bParkour &8» &cParkour abgebrochen, Zeit gestoppt.",
+    "es": "&bParkour &8» &cParkour cancelado, cronómetro detenido.",
+    "it": "&bPercorso &8» &cPercorso annullato, cronometro fermo.",
+    "ru": "&bПаркур &8» &cПаркур отменён, таймер остановлен."
+  },
+  "parkour.finished": {
+    "fr": "&bParcours &8» &aTerminé en &f{time}&a !",
+    "en": "&bParkour &8» &aFinished in &f{time}&a!",
+    "de": "&bParkour &8» &aGeschafft in &f{time}&a!",
+    "es": "&bParkour &8» &a¡Completado en &f{time}&a!",
+    "it": "&bPercorso &8» &aCompletato in &f{time}&a!",
+    "ru": "&bПаркур &8» &aПройден за &f{time}&a!"
+  },
+  "parkour.record": {
+    "fr": "&bParcours &8» &eNouveau record personnel !",
+    "en": "&bParkour &8» &eNew personal record!",
+    "de": "&bParkour &8» &eNeuer persönlicher Rekord!",
+    "es": "&bParkour &8» &e¡Nuevo récord personal!",
+    "it": "&bPercorso &8» &eNuovo record personale!",
+    "ru": "&bПаркур &8» &eНовый личный рекорд!"
+  },
+  "parkour.reset": {
+    "fr": "&bParcours &8» &7Retour au départ.",
+    "en": "&bParkour &8» &7Back to the start.",
+    "de": "&bParkour &8» &7Zurück zum Start.",
+    "es": "&bParkour &8» &7De vuelta al inicio.",
+    "it": "&bPercorso &8» &7Tornato al via.",
+    "ru": "&bПаркур &8» &7Возврат на старт."
+  },
+  "parkour.reward": {
+    "fr": "&6Récompense &8» &a+{coins} pièces &7et &b+{xp} XP",
+    "en": "&6Reward &8» &a+{coins} coins &7and &b+{xp} XP",
+    "de": "&6Belohnung &8» &a+{coins} Münzen &7und &b+{xp} XP",
+    "es": "&6Recompensa &8» &a+{coins} monedas &7y &b+{xp} XP",
+    "it": "&6Ricompensa &8» &a+{coins} monete &7e &b+{xp} XP",
+    "ru": "&6Награда &8» &a+{coins} монет &7и &b+{xp} XP"
+  },
+  "gui.cosmetics.trails": {
+    "fr": "Traces",
+    "en": "Trails",
+    "de": "Spuren",
+    "es": "Estelas",
+    "it": "Scia",
+    "ru": "Следы"
+  }
+}

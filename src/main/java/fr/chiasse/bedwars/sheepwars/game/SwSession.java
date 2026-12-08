@@ -190,6 +190,7 @@ public final class SwSession {
             return;
         }
         handleVoid();
+        handleBounds();
         int interval = context.config.distributionInterval(variant);
         if (now - lastDistribution >= interval * 1000L) {
             lastDistribution = now;
@@ -216,6 +217,45 @@ public final class SwSession {
             if (player.getLocation().getY() < limit && !isSpectator(player.getUniqueId())) {
                 onDeath(player, null);
             }
+        }
+    }
+
+    /**
+     * Empeche de partir a l'infini dans le vide : au-dela de la hauteur
+     * maximale ou de la marge autour de la carte, retour sur son ile.
+     */
+    private void handleBounds() {
+        int maxBuild = context.config().maxBuildHeight();
+        int margin = context.config().boundsMargin();
+        boolean hasHeight = arena.maxY > arena.minY;
+        boolean hasBounds = arena.maxX > arena.minX && arena.maxZ > arena.minZ;
+        if (!hasHeight && !hasBounds) {
+            return;
+        }
+        int maxY = hasHeight ? arena.maxY + maxBuild : Integer.MAX_VALUE;
+        for (Player player : onlinePlayers()) {
+            if (isSpectator(player.getUniqueId())) {
+                continue;
+            }
+            SwPlayer swPlayer = players.get(player.getUniqueId());
+            if (swPlayer == null) {
+                continue;
+            }
+            Location location = player.getLocation();
+            boolean tooHigh = location.getY() > maxY;
+            boolean outside = hasBounds
+                    && (location.getX() < arena.minX - margin
+                    || location.getX() > arena.maxX + margin
+                    || location.getZ() < arena.minZ - margin
+                    || location.getZ() > arena.maxZ + margin);
+            if (!tooHigh && !outside) {
+                continue;
+            }
+            teleportToSpawn(player, swPlayer);
+            player.setFallDistance(0);
+            player.sendActionBar(Text.c(plugin.messages().get(
+                    plugin.messages().languageOf(player),
+                    tooHigh ? "sw.bounds.height" : "sw.bounds.zone")));
         }
     }
 

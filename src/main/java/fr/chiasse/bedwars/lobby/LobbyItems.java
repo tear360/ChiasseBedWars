@@ -74,7 +74,7 @@ public final class LobbyItems {
         player.getInventory().setItem(6, item(DAILY, UiIcon.DAILY,
                 plugin.messages().get(language, "gui.lobby.items.daily.name"),
                 plugin.messages().lore(language, "gui.lobby.items.daily.lore")));
-        player.getInventory().setItem(8, item(SERVER, UiIcon.SERVER,
+        player.getInventory().setItem(8, item(SERVER, UiIcon.SETTINGS,
                 plugin.messages().get(language, "gui.lobby.items.server.name"),
                 plugin.messages().lore(language, "gui.lobby.items.server.lore")));
         player.getInventory().setHeldItemSlot(0);

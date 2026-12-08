@@ -1,114 +1,1010 @@
 {
-  "bmb.team.red": {"fr": "&cRouge", "en": "&cRed", "de": "&cRot", "es": "&cRojo", "it": "&cRosso", "ru": "&cКрасный"},
-  "bmb.team.blue": {"fr": "&9Bleu", "en": "&9Blue", "de": "&9Blau", "es": "&9Azul", "it": "&9Blu", "ru": "&9Синий"},
-  "bmb.team.purple": {"fr": "&5Violet", "en": "&5Purple", "de": "&5Violett", "es": "&5Morado", "it": "&5Viola", "ru": "&5Фиолетовый"},
-  "bmb.team.orange": {"fr": "&6Orange", "en": "&6Orange", "de": "&6Orange", "es": "&6Naranja", "it": "&6Arancione", "ru": "&6Оранжевый"},
-  "bmb.team-name.red": {"fr": "ROUGE", "en": "RED", "de": "ROT", "es": "ROJO", "it": "ROSSO", "ru": "КРАСНЫЙ"},
-  "bmb.team-name.blue": {"fr": "BLEU", "en": "BLUE", "de": "BLAU", "es": "AZUL", "it": "BLU", "ru": "СИНИЙ"},
-  "bmb.team-name.purple": {"fr": "VIOLET", "en": "PURPLE", "de": "VIOLETT", "es": "MORADO", "it": "VIOLA", "ru": "ФИОЛЕТОВЫЙ"},
-  "bmb.team-name.orange": {"fr": "ORANGE", "en": "ORANGE", "de": "ORANGE", "es": "NARANJA", "it": "ARANCIONE", "ru": "ОРАНЖЕВЫЙ"},
-  "bmb.leave": {"fr": "&cBomberman &8» &7File quittée.", "en": "&cBomberman &8» &7Left the queue.", "de": "&cBomberman &8» &7Warteschlange verlassen.", "es": "&cBomberman &8» &7Saliste de la cola.", "it": "&cBomberman &8» &7Hai lasciato la coda.", "ru": "&cBomberman &8» &7Ты покинул очередь."},
-  "bmb.full": {"fr": "&cLa partie est pleine.", "en": "&cThe game is full.", "de": "&cDas Spiel ist voll.", "es": "&cLa partida está llena.", "it": "&cLa partita è piena.", "ru": "&cИгра заполнена."},
-  "bmb.not-playing": {"fr": "&cTu n'es pas dans une partie Bomberman.", "en": "&cYou are not in a Bomberman game.", "de": "&cDu bist in keinem Bomberman-Spiel.", "es": "&cNo estás en una partida de Bomberman.", "it": "&cNon sei in una partita Bomberman.", "ru": "&cТы не в игре Bomberman."},
-  "bmb.disabled": {"fr": "&cBomberman est désactivé.", "en": "&cBomberman is disabled.", "de": "&cBomberman ist deaktiviert.", "es": "&cBomberman está desactivado.", "it": "&cBomberman è disattivato.", "ru": "&cBomberman отключён."},
-  "bmb.team-only-lobby": {"fr": "&7Le choix d'équipe n'est disponible qu'avant le départ.", "en": "&7Team selection is only available before the start.", "de": "&7Die Teamwahl ist nur vor dem Start möglich.", "es": "&7La elección de equipo solo está disponible antes del inicio.", "it": "&7La scelta della squadra è disponibile solo prima della partenza.", "ru": "&7Выбор команды доступен только до старта."},
-  "bmb.queue.not-enough": {"fr": "&cFile insuffisante : {current}/{minimum}.", "en": "&cNot enough players: {current}/{minimum}.", "de": "&cNicht genug Spieler: {current}/{minimum}.", "es": "&cJugadores insuficientes: {current}/{minimum}.", "it": "&cGiocatori insufficienti: {current}/{minimum}.", "ru": "&cНедостаточно игроков: {current}/{minimum}."},
-  "bmb.bonus-chest": {"fr": "&7Cette caisse contient un bonus : fais-la exploser.", "en": "&7This crate contains a bonus: blow it up.", "de": "&7Diese Kiste enthält einen Bonus: sprenge sie.", "es": "&7Esta caja contiene un bonus: hazla explotar.", "it": "&7Questa cassa contiene un bonus: falla esplodere.", "ru": "&7В этом ящике бонус: взорви его."},
-  "bmb.lobby.title": {"fr": "&c&lBOMBERMAN", "en": "&c&lBOMBERMAN", "de": "&c&lBOMBERMAN", "es": "&c&lBOMBERMAN", "it": "&c&lBOMBERMAN", "ru": "&c&lBOMBERMAN"},
-  "bmb.lobby.subtitle": {"fr": "&fChoisis ton équipe, puis attends le départ.", "en": "&fChoose your team, then wait for the start.", "de": "&fWähle dein Team und warte auf den Start.", "es": "&fElige tu equipo y espera el inicio.", "it": "&fScegli la squadra e attendi la partenza.", "ru": "&fВыбери команду и жди старта."},
-  "bmb.lobby.header": {"fr": "&8&m---------------- &c&lBOMBERMAN &8&m----------------", "en": "&8&m---------------- &c&lBOMBERMAN &8&m----------------", "de": "&8&m---------------- &c&lBOMBERMAN &8&m----------------", "es": "&8&m---------------- &c&lBOMBERMAN &8&m----------------", "it": "&8&m---------------- &c&lBOMBERMAN &8&m----------------", "ru": "&8&m---------------- &c&lBOMBERMAN &8&m----------------"},
-  "bmb.lobby.footer": {"fr": "&8&m--------------------------------------------", "en": "&8&m--------------------------------------------", "de": "&8&m--------------------------------------------", "es": "&8&m--------------------------------------------", "it": "&8&m--------------------------------------------", "ru": "&8&m--------------------------------------------"},
-  "bmb.lobby.cell": {"fr": "&7Tu es dans la cellule {team}&7. Clic droit sur le sol de ta cellule pour changer d'équipe.", "en": "&7You are in the {team} &7cell. Right-click the floor of your cell to change team.", "de": "&7Du bist in der Zelle {team}&7. Rechtsklick auf den Boden deiner Zelle wechselt das Team.", "es": "&7Estás en la celda {team}&7. Haz clic derecho en el suelo para cambiar de equipo.", "it": "&7Sei nella cella {team}&7. Clic destro sul pavimento per cambiare squadra.", "ru": "&7Ты в ячейке {team}&7. ПКМ по полу ячейки меняет команду."},
-  "bmb.lobby.tnt-hint": {"fr": "&7Clic droit sur la TNT pour poser une bombe (maximum &c{max} &7en même temps).", "en": "&7Right-click the TNT to place a bomb (maximum &c{max} &7at once).", "de": "&7Rechtsklick auf TNT legt eine Bombe (maximal &c{max} &7gleichzeitig).", "es": "&7Clic derecho en la TNT para poner una bomba (máximo &c{max} &7a la vez).", "it": "&7Clic destro sulla TNT per piazzare una bomba (massimo &c{max} &7alla volta).", "ru": "&7ПКМ по ТНТ ставит бомбу (максимум &c{max} &7одновременно)."},
-  "bmb.actionbar.countdown": {"fr": "&eDépart dans &c{seconds}s &8- &7TNT : &c{max} max", "en": "&eStarting in &c{seconds}s &8- &7TNT: &c{max} max", "de": "&eStart in &c{seconds}s &8- &7TNT: &c{max} max", "es": "&eEmpieza en &c{seconds}s &8- &7TNT: &c{max} máx.", "it": "&eInizio tra &c{seconds}s &8- &7TNT: &c{max} max", "ru": "&eСтарт через &c{seconds}с &8- &7ТНТ: &c{max} макс."},
-  "bmb.drop.title": {"fr": "&c&lCHUTE !", "en": "&c&lDROP!", "de": "&c&lFALL!", "es": "&c&l¡CAÍDA!", "it": "&c&lCADUTA!", "ru": "&c&lПАДЕНИЕ!"},
-  "bmb.drop.subtitle": {"fr": "&7Pose tes bombes dès que tu atterris.", "en": "&7Place your bombs as soon as you land.", "de": "&7Lege deine Bomben, sobald du landest.", "es": "&7Pon tus bombas en cuanto aterrices.", "it": "&7Piazza le bombe appena atterri.", "ru": "&7Ставь бомбы сразу после приземления."},
-  "bmb.go.title": {"fr": "&a&lGO !", "en": "&a&lGO!", "de": "&a&lLOS!", "es": "&a&l¡YA!", "it": "&a&lVIA!", "ru": "&a&lСТАРТ!"},
-  "bmb.go.subtitle": {"fr": "&7Dernière équipe en vie.", "en": "&7Last team standing.", "de": "&7Letztes Team übrig.", "es": "&7Último equipo en pie.", "it": "&7Ultima squadra in piedi.", "ru": "&7Последняя команда."},
-  "bmb.join.full": {"fr": "&cLa partie est pleine.", "en": "&cThe game is full.", "de": "&cDas Spiel ist voll.", "es": "&cLa partida está llena.", "it": "&cLa partita è piena.", "ru": "&cИгра заполнена."},
-  "bmb.join.no-cell": {"fr": "&cAucune cellule disponible.", "en": "&cNo cell available.", "de": "&cKeine Zelle verfügbar.", "es": "&cNo hay celda disponible.", "it": "&cNessuna cella disponibile.", "ru": "&cНет свободной ячейки."},
-  "bmb.join.team": {"fr": "&cBomberman &8» &fTu rejoins l'équipe {team}&f.", "en": "&cBomberman &8» &fYou joined the {team}&f team.", "de": "&cBomberman &8» &fDu bist im Team {team}&f.", "es": "&cBomberman &8» &fTe uniste al equipo {team}&f.", "it": "&cBomberman &8» &fSei nella squadra {team}&f.", "ru": "&cBomberman &8» &fТы в команде {team}&f."},
-  "bmb.team.same": {"fr": "&7Tu es déjà dans cette équipe.", "en": "&7You are already in this team.", "de": "&7Du bist bereits in diesem Team.", "es": "&7Ya estás en este equipo.", "it": "&7Sei già in questa squadra.", "ru": "&7Ты уже в этой команде."},
-  "bmb.team.full": {"fr": "&cCette équipe est complète.", "en": "&cThis team is full.", "de": "&cDieses Team ist voll.", "es": "&cEste equipo está completo.", "it": "&cQuesta squadra è piena.", "ru": "&cЭта команда заполнена."},
-  "bmb.team.keep-two": {"fr": "&cIl faut conserver au moins deux équipes en jeu.", "en": "&cAt least two teams must remain in play.", "de": "&cMindestens zwei Teams müssen im Spiel bleiben.", "es": "&cDeben quedar al menos dos equipos en juego.", "it": "&cDevono restare almeno due squadre in gioco.", "ru": "&cВ игре должно остаться минимум две команды."},
-  "bmb.team.changed": {"fr": "&cBomberman &8» &fÉquipe : {team}&f.", "en": "&cBomberman &8» &fTeam: {team}&f.", "de": "&cBomberman &8» &fTeam: {team}&f.", "es": "&cBomberman &8» &fEquipo: {team}&f.", "it": "&cBomberman &8» &fSquadra: {team}&f.", "ru": "&cBomberman &8» &fКоманда: {team}&f."},
-  "bmb.cell.selector.name": {"fr": "&e&lChoisir mon équipe", "en": "&e&lChoose my team", "de": "&e&lTeam wählen", "es": "&e&lElegir mi equipo", "it": "&e&lScegli la squadra", "ru": "&e&lВыбрать команду"},
-  "bmb.cell.selector.lore1": {"fr": "&7Équipe actuelle : {team}", "en": "&7Current team: {team}", "de": "&7Aktuelles Team: {team}", "es": "&7Equipo actual: {team}", "it": "&7Squadra attuale: {team}", "ru": "&7Текущая команда: {team}"},
-  "bmb.cell.selector.lore2": {"fr": "&7Clic droit sur le sol ou une trappe.", "en": "&7Right-click the floor or a trapdoor.", "de": "&7Rechtsklick auf Boden oder Falltür.", "es": "&7Clic derecho en el suelo o una trampilla.", "it": "&7Clic destro sul pavimento o su una botola.", "ru": "&7ПКМ по полу или люку."},
-  "bmb.cell.selector.lore3": {"fr": "&8Rouge, bleu, violet ou orange.", "en": "&8Red, blue, purple or orange.", "de": "&8Rot, Blau, Violett oder Orange.", "es": "&8Rojo, azul, morado o naranja.", "it": "&8Rosso, blu, viola o arancione.", "ru": "&8Красный, синий, фиолетовый или оранжевый."},
-  "bmb.tnt.name": {"fr": "&c&lTNT de Bomberman", "en": "&c&lBomberman TNT", "de": "&c&lBomberman-TNT", "es": "&c&lTNT de Bomberman", "it": "&c&lTNT di Bomberman", "ru": "&c&lТНТ Bomberman"},
-  "bmb.tnt.lore1": {"fr": "&7Clic droit sur le sol pour poser.", "en": "&7Right-click the floor to place.", "de": "&7Rechtsklick auf den Boden zum Legen.", "es": "&7Clic derecho en el suelo para colocar.", "it": "&7Clic destro sul pavimento per piazzare.", "ru": "&7ПКМ по полу, чтобы поставить."},
-  "bmb.tnt.lore2": {"fr": "&7Mèche : &c{seconds}s", "en": "&7Fuse: &c{seconds}s", "de": "&7Zündschnur: &c{seconds}s", "es": "&7Mecha: &c{seconds}s", "it": "&7Miccia: &c{seconds}s", "ru": "&7Фитиль: &c{seconds}с"},
-  "bmb.tnt.lore3": {"fr": "&7Maximum : &c{max} bombes actives.", "en": "&7Maximum: &c{max} active bombs.", "de": "&7Maximum: &c{max} aktive Bomben.", "es": "&7Máximo: &c{max} bombas activas.", "it": "&7Massimo: &c{max} bombe attive.", "ru": "&7Максимум: &c{max} активных бомб."},
-  "bmb.tnt.lore4": {"fr": "&8Le bedrock protège le sol.", "en": "&8Bedrock protects the floor.", "de": "&8Bedrock schützt den Boden.", "es": "&8La bedrock protege el suelo.", "it": "&8Il bedrock protegge il pavimento.", "ru": "&8Бедрок защищает пол."},
-  "bmb.bomb.limit": {"fr": "&cMaximum de {max} bombes actives. Attends une explosion.", "en": "&cMaximum of {max} active bombs. Wait for an explosion.", "de": "&cMaximal {max} aktive Bomben. Warte auf eine Explosion.", "es": "&cMáximo de {max} bombas activas. Espera una explosión.", "it": "&cMassimo {max} bombe attive. Attendi un'esplosione.", "ru": "&cМаксимум {max} активных бомб. Дождись взрыва."},
-  "bmb.bomb.floor": {"fr": "&7Pose la TNT sur le sol de l'arène.", "en": "&7Place the TNT on the arena floor.", "de": "&7Lege das TNT auf den Arenaboden.", "es": "&7Coloca la TNT en el suelo de la arena.", "it": "&7Piazza la TNT sul pavimento dell'arena.", "ru": "&7Ставь ТНТ на пол арены."},
-  "bmb.bomb.occupied": {"fr": "&7Il y a déjà une bombe ici.", "en": "&7There is already a bomb here.", "de": "&7Hier ist bereits eine Bombe.", "es": "&7Ya hay una bomba aquí.", "it": "&7C'è già una bomba qui.", "ru": "&7Здесь уже есть бомба."},
-  "bmb.bonus.line": {"fr": "&6Bonus &8» &e{name} &8- &7{description}", "en": "&6Bonus &8» &e{name} &8- &7{description}", "de": "&6Bonus &8» &e{name} &8- &7{description}", "es": "&6Bonus &8» &e{name} &8- &7{description}", "it": "&6Bonus &8» &e{name} &8- &7{description}", "ru": "&6Бонус &8» &e{name} &8- &7{description}"},
-  "bmb.bonus.emerald.name": {"fr": "Émeraude", "en": "Emerald", "de": "Smaragd", "es": "Esmeralda", "it": "Smeraldo", "ru": "Изумруд"},
-  "bmb.bonus.emerald.desc": {"fr": "Ralentit les ennemis proches", "en": "Slows nearby enemies", "de": "Verlangsamt nahe Feinde", "es": "Ralentiza a los enemigos cercanos", "it": "Rallenta i nemici vicini", "ru": "Замедляет врагов рядом"},
-  "bmb.bonus.obsidian.name": {"fr": "Obsidienne", "en": "Obsidian", "de": "Obsidian", "es": "Obsidiana", "it": "Ossidiana", "ru": "Обсидиан"},
-  "bmb.bonus.obsidian.desc": {"fr": "Aveugle les ennemis proches", "en": "Blinds nearby enemies", "de": "Blendet nahe Feinde", "es": "Ciega a los enemigos cercanos", "it": "Acceca i nemici vicini", "ru": "Ослепляет врагов рядом"},
-  "bmb.bonus.gold.name": {"fr": "Or", "en": "Gold", "de": "Gold", "es": "Oro", "it": "Oro", "ru": "Золото"},
-  "bmb.bonus.gold.desc": {"fr": "Vitesse pendant 5 secondes", "en": "Speed for 5 seconds", "de": "Geschwindigkeit für 5 Sekunden", "es": "Velocidad durante 5 segundos", "it": "Velocità per 5 secondi", "ru": "Скорость на 5 секунд"},
-  "bmb.bonus.teleporter.name": {"fr": "Téléporteur", "en": "Teleporter", "de": "Teleporter", "es": "Teletransportador", "it": "Teletrasporto", "ru": "Телепорт"},
-  "bmb.bonus.teleporter.desc": {"fr": "Téléportation aléatoire", "en": "Random teleport", "de": "Zufällige Teleportation", "es": "Teletransporte aleatorio", "it": "Teletrasporto casuale", "ru": "Случайное перемещение"},
-  "bmb.bonus.protector.name": {"fr": "Protecteur", "en": "Protector", "de": "Beschützer", "es": "Protector", "it": "Protettore", "ru": "Защитник"},
-  "bmb.bonus.protector.desc": {"fr": "Résistance pendant 5 secondes", "en": "Resistance for 5 seconds", "de": "Widerstand für 5 Sekunden", "es": "Resistencia durante 5 segundos", "it": "Resistenza per 5 secondi", "ru": "Сопротивление на 5 секунд"},
-  "bmb.bonus.creeper.name": {"fr": "Creeper", "en": "Creeper", "de": "Creeper", "es": "Creeper", "it": "Creeper", "ru": "Крипер"},
-  "bmb.bonus.creeper.desc": {"fr": "Un creeper allié", "en": "An allied creeper", "de": "Ein verbündeter Creeper", "es": "Un creeper aliado", "it": "Un creeper alleato", "ru": "Союзный крипер"},
-  "bmb.bonus.mega_creeper.name": {"fr": "Méga-Creeper", "en": "Mega Creeper", "de": "Mega-Creeper", "es": "Megacreeper", "it": "Megacreeper", "ru": "Мега-крипер"},
-  "bmb.bonus.mega_creeper.desc": {"fr": "Un creeper chargé", "en": "A charged creeper", "de": "Ein aufgeladener Creeper", "es": "Un creeper cargado", "it": "Un creeper carico", "ru": "Заряженный крипер"},
-  "bmb.creeper.name": {"fr": "{color}Creeper de {owner}", "en": "{color}{owner}'s Creeper", "de": "{color}Creeper von {owner}", "es": "{color}Creeper de {owner}", "it": "{color}Creeper di {owner}", "ru": "{color}Крипер {owner}"},
-  "bmb.creeper.name-mega": {"fr": "{color}Méga-Creeper de {owner}", "en": "{color}{owner}'s Mega Creeper", "de": "{color}Mega-Creeper von {owner}", "es": "{color}Megacreeper de {owner}", "it": "{color}Megacreeper di {owner}", "ru": "{color}Мега-крипер {owner}"},
-  "bmb.eliminated.title": {"fr": "&c&lÉLIMINÉ", "en": "&c&lELIMINATED", "de": "&c&lELIMINIERT", "es": "&c&lELIMINADO", "it": "&c&lELIMINATO", "ru": "&c&lВЫБЫЛ"},
-  "bmb.eliminated.subtitle": {"fr": "&7{reason} &8- &7spectateur", "en": "&7{reason} &8- &7spectator", "de": "&7{reason} &8- &7Zuschauer", "es": "&7{reason} &8- &7espectador", "it": "&7{reason} &8- &7spettatore", "ru": "&7{reason} &8- &7наблюдатель"},
-  "bmb.kill": {"fr": "&aTu élimines &f{victim} &8(&7{reason}&8).", "en": "&aYou eliminated &f{victim} &8(&7{reason}&8).", "de": "&aDu eliminierst &f{victim} &8(&7{reason}&8).", "es": "&aEliminaste a &f{victim} &8(&7{reason}&8).", "it": "&aHai eliminato &f{victim} &8(&7{reason}&8).", "ru": "&aТы выбил &f{victim} &8(&7{reason}&8)."},
-  "bmb.player.eliminated": {"fr": "&c{player} &7est éliminé &8(&f{reason}&8).", "en": "&c{player} &7was eliminated &8(&f{reason}&8).", "de": "&c{player} &7wurde eliminiert &8(&f{reason}&8).", "es": "&c{player} &7fue eliminado &8(&f{reason}&8).", "it": "&c{player} &7è stato eliminato &8(&f{reason}&8).", "ru": "&c{player} &7выбыл &8(&f{reason}&8)."},
-  "bmb.team.eliminated": {"fr": "&8» &fL'équipe {team} &fest éliminée.", "en": "&8» &fThe {team} &fteam was eliminated.", "de": "&8» &fDas Team {team} &fist eliminiert.", "es": "&8» &fEl equipo {team} &ffue eliminado.", "it": "&8» &fLa squadra {team} &fè stata eliminata.", "ru": "&8» &fКоманда {team} &fвыбыла."},
-  "bmb.finish.draw": {"fr": "&eMatch nul &7: plus aucun survivant.", "en": "&eDraw &7: no survivors left.", "de": "&eUnentschieden &7: keine Überlebenden.", "es": "&eEmpate &7: no queda ningún superviviente.", "it": "&ePareggio &7: nessun sopravvissuto.", "ru": "&eНичья &7: выживших нет."},
-  "bmb.finish.winner": {"fr": "&6Victoire de l'équipe {team} &6!", "en": "&6Victory for the {team} &6team!", "de": "&6Sieg für Team {team} &6!", "es": "&6¡Victoria del equipo {team} &6!", "it": "&6Vittoria della squadra {team} &6!", "ru": "&6Победа команды {team} &6!"},
-  "bmb.finish.winner-name": {"fr": "&6Victoire de l'équipe {team} &6! &7({player})", "en": "&6Victory for the {team} &6team! &7({player})", "de": "&6Sieg für Team {team} &6! &7({player})", "es": "&6¡Victoria del equipo {team} &6! &7({player})", "it": "&6Vittoria della squadra {team} &6! &7({player})", "ru": "&6Победа команды {team} &6! &7({player})"},
-  "bmb.finish.title-draw": {"fr": "&e&lMATCH NUL", "en": "&e&lDRAW", "de": "&e&lUNENTSCHIEDEN", "es": "&e&lEMPATE", "it": "&e&lPAREGGIO", "ru": "&e&lНИЧЬЯ"},
-  "bmb.finish.title-win": {"fr": "&6&lVICTOIRE {team}", "en": "&6&lVICTORY {team}", "de": "&6&lSIEG {team}", "es": "&6&lVICTORIA {team}", "it": "&6&lVITTORIA {team}", "ru": "&6&lПОБЕДА {team}"},
-  "bmb.finish.subtitle": {"fr": "&7Fin de la partie.", "en": "&7End of the game.", "de": "&7Spielende.", "es": "&7Fin de la partida.", "it": "&7Fine della partita.", "ru": "&7Конец игры."},
-  "bmb.stop": {"fr": "&cBomberman &8» &7Partie terminée &8(&f{reason}&8).", "en": "&cBomberman &8» &7Game over &8(&f{reason}&8).", "de": "&cBomberman &8» &7Spiel beendet &8(&f{reason}&8).", "es": "&cBomberman &8» &7Partida terminada &8(&f{reason}&8).", "it": "&cBomberman &8» &7Partita terminata &8(&f{reason}&8).", "ru": "&cBomberman &8» &7Игра завершена &8(&f{reason}&8)."},
-  "bmb.reason.not-enough-players": {"fr": "pas assez de joueurs", "en": "not enough players", "de": "nicht genug Spieler", "es": "jugadores insuficientes", "it": "giocatori insufficienti", "ru": "недостаточно игроков"},
-  "bmb.reason.two-teams": {"fr": "il faut au moins deux équipes", "en": "at least two teams are needed", "de": "mindestens zwei Teams nötig", "es": "se necesitan al menos dos equipos", "it": "servono almeno due squadre", "ru": "нужно минимум две команды"},
-  "bmb.reason.finished": {"fr": "terminé", "en": "finished", "de": "beendet", "es": "terminada", "it": "terminata", "ru": "завершено"},
-  "bmb.reason.disconnect": {"fr": "déconnexion", "en": "disconnection", "de": "Verbindungsabbruch", "es": "desconexión", "it": "disconnessione", "ru": "отключение"},
-  "bmb.reason.abandon": {"fr": "abandon", "en": "abandon", "de": "Aufgabe", "es": "abandono", "it": "abbandono", "ru": "выход"},
-  "bmb.reason.death": {"fr": "mort", "en": "death", "de": "Tod", "es": "muerte", "it": "morte", "ru": "смерть"},
-  "bmb.reason.tnt": {"fr": "TNT", "en": "TNT", "de": "TNT", "es": "TNT", "it": "TNT", "ru": "ТНТ"},
-  "gui.bomberman.menu.title": {"fr": "&8Bomberman", "en": "&8Bomberman", "de": "&8Bomberman", "es": "&8Bomberman", "it": "&8Bomberman", "ru": "&8Bomberman"},
-  "gui.bomberman.menu.intro.name": {"fr": "&c&lBOMBERMAN", "en": "&c&lBOMBERMAN", "de": "&c&lBOMBERMAN", "es": "&c&lBOMBERMAN", "it": "&c&lBOMBERMAN", "ru": "&c&lBOMBERMAN"},
-  "gui.bomberman.menu.intro.line1": {"fr": "&7Fais exploser le cobblestone,", "en": "&7Blow up the cobblestone,", "de": "&7Sprenge den Bruchstein,", "es": "&7Vuela el adoquín,", "it": "&7Fai esplodere il cobblestone,", "ru": "&7Взрывай булыжник,"},
-  "gui.bomberman.menu.intro.line2": {"fr": "&7élimine les autres équipes et", "en": "&7eliminate the other teams and", "de": "&7eliminiere die anderen Teams und", "es": "&7elimina a los otros equipos y", "it": "&7elimina le altre squadre e", "ru": "&7уничтожай другие команды и"},
-  "gui.bomberman.menu.intro.line3": {"fr": "&7reste le dernier survivant.", "en": "&7be the last one standing.", "de": "&7bleib als Letzter übrig.", "es": "&7sé el último en pie.", "it": "&7resta l'ultimo in piedi.", "ru": "&7останься последним."},
-  "gui.bomberman.menu.intro.teams": {"fr": "&8Rouge &7- &9Bleu &7- &5Violet &7- &6Orange", "en": "&8Red &7- &9Blue &7- &5Purple &7- &6Orange", "de": "&8Rot &7- &9Blau &7- &5Violett &7- &6Orange", "es": "&8Rojo &7- &9Azul &7- &5Morado &7- &6Naranja", "it": "&8Rosso &7- &9Blu &7- &5Viola &7- &6Arancione", "ru": "&8Красный &7- &9Синий &7- &5Фиолетовый &7- &6Оранжевый"},
-  "gui.bomberman.menu.action.in-queue": {"fr": "&7File : &f{count} joueur(s).", "en": "&7Queue: &f{count} player(s).", "de": "&7Warteschlange: &f{count} Spieler.", "es": "&7Cola: &f{count} jugador(es).", "it": "&7Coda: &f{count} giocatore/i.", "ru": "&7Очередь: &f{count} игрок(ов)."},
-  "gui.bomberman.menu.action.in-game.line1": {"fr": "&7Tu es en partie.", "en": "&7You are in a game.", "de": "&7Du bist im Spiel.", "es": "&7Estás en una partida.", "it": "&7Sei in partita.", "ru": "&7Ты в игре."},
-  "gui.bomberman.menu.action.in-game.line2": {"fr": "&7Clic pour revenir au lobby.", "en": "&7Click to return to the lobby.", "de": "&7Klicke, um zur Lobby zurückzukehren.", "es": "&7Haz clic para volver al lobby.", "it": "&7Clicca per tornare alla lobby.", "ru": "&7Нажми, чтобы вернуться в лобби."},
-  "gui.bomberman.menu.action.idle.queue": {"fr": "&7File ouverte : &f{count} joueur(s).", "en": "&7Open queue: &f{count} player(s).", "de": "&7Offene Warteschlange: &f{count} Spieler.", "es": "&7Cola abierta: &f{count} jugador(es).", "it": "&7Coda aperta: &f{count} giocatore/i.", "ru": "&7Открытая очередь: &f{count} игрок(ов)."},
-  "gui.bomberman.menu.action.idle.minimum": {"fr": "&7Minimum : &f{count}.", "en": "&7Minimum: &f{count}.", "de": "&7Minimum: &f{count}.", "es": "&7Mínimo: &f{count}.", "it": "&7Minimo: &f{count}.", "ru": "&7Минимум: &f{count}."},
-  "gui.bomberman.menu.action.idle.click": {"fr": "&eClic pour jouer.", "en": "&eClick to play.", "de": "&eKlicke zum Spielen.", "es": "&eHaz clic para jugar.", "it": "&eClicca per giocare.", "ru": "&eНажми, чтобы играть."},
-  "gui.bomberman.menu.action.leave-queue": {"fr": "&c&lQuitter la file", "en": "&c&lLeave the queue", "de": "&c&lWarteschlange verlassen", "es": "&c&lSalir de la cola", "it": "&c&lLascia la coda", "ru": "&c&lПокинуть очередь"},
-  "gui.bomberman.menu.action.leave-game": {"fr": "&c&lQuitter la partie", "en": "&c&lLeave the game", "de": "&c&lSpiel verlassen", "es": "&c&lSalir de la partida", "it": "&c&lLascia la partita", "ru": "&c&lПокинуть игру"},
-  "gui.bomberman.menu.action.join": {"fr": "&a&lRejoindre", "en": "&a&lJoin", "de": "&a&lBeitreten", "es": "&a&lUnirse", "it": "&a&lEntra", "ru": "&a&lПрисоединиться"},
-  "gui.bomberman.menu.rules.name": {"fr": "&e&lRègles", "en": "&e&lRules", "de": "&e&lRegeln", "es": "&e&lReglas", "it": "&e&lRegole", "ru": "&e&lПравила"},
-  "gui.bomberman.menu.rules.line1": {"fr": "&7- Chaque joueur reçoit de la TNT.", "en": "&7- Each player receives TNT.", "de": "&7- Jeder Spieler erhält TNT.", "es": "&7- Cada jugador recibe TNT.", "it": "&7- Ogni giocatore riceve la TNT.", "ru": "&7- Каждый получает ТНТ."},
-  "gui.bomberman.menu.rules.line2": {"fr": "&7- Clic droit sur le sol pour poser.", "en": "&7- Right-click the floor to place.", "de": "&7- Rechtsklick auf den Boden zum Legen.", "es": "&7- Clic derecho en el suelo para colocar.", "it": "&7- Clic destro sul pavimento per piazzare.", "ru": "&7- ПКМ по полу, чтобы поставить."},
-  "gui.bomberman.menu.rules.line3": {"fr": "&7- Mèche de 4 secondes.", "en": "&7- Four-second fuse.", "de": "&7- Vier Sekunden Zündschnur.", "es": "&7- Mecha de 4 segundos.", "it": "&7- Miccia di 4 secondi.", "ru": "&7- Фитиль 4 секунды."},
-  "gui.bomberman.menu.rules.line4": {"fr": "&7- Maximum 2 bombes actives.", "en": "&7- Maximum 2 active bombs.", "de": "&7- Maximal 2 aktive Bomben.", "es": "&7- Máximo 2 bombas activas.", "it": "&7- Massimo 2 bombe attive.", "ru": "&7- Максимум 2 активные бомбы."},
-  "gui.bomberman.menu.rules.line5": {"fr": "&7- Les bonus apparaissent dans les caisses.", "en": "&7- Bonuses appear in the crates.", "de": "&7- Boni erscheinen in den Kisten.", "es": "&7- Los bonus aparecen en las cajas.", "it": "&7- I bonus appaiono nelle casse.", "ru": "&7- Бонусы появляются в ящиках."},
-  "gui.bomberman.menu.rules.line6": {"fr": "&7- Dernière équipe en vie = victoire.", "en": "&7- Last team alive wins.", "de": "&7- Letztes lebendes Team gewinnt.", "es": "&7- El último equipo en pie gana.", "it": "&7- L'ultima squadra in vita vince.", "ru": "&7- Последняя команда побеждает."},
-  "gui.bomberman.menu.teams.name": {"fr": "&c&lÉquipes", "en": "&c&lTeams", "de": "&c&lTeams", "es": "&c&lEquipos", "it": "&c&lSquadre", "ru": "&c&lКоманды"},
-  "gui.bomberman.menu.teams.line1": {"fr": "&cRouge &8- &9Bleu", "en": "&cRed &8- &9Blue", "de": "&cRot &8- &9Blau", "es": "&cRojo &8- &9Azul", "it": "&cRosso &8- &9Blu", "ru": "&cКрасный &8- &9Синий"},
-  "gui.bomberman.menu.teams.line2": {"fr": "&5Violet &8- &6Orange", "en": "&5Purple &8- &6Orange", "de": "&5Violett &8- &6Orange", "es": "&5Morado &8- &6Naranja", "it": "&5Viola &8- &6Arancione", "ru": "&5Фиолетовый &8- &6Оранжевый"},
-  "gui.bomberman.menu.teams.line3": {"fr": "&7Deux joueurs maximum par équipe.", "en": "&7Two players maximum per team.", "de": "&7Maximal zwei Spieler pro Team.", "es": "&7Máximo dos jugadores por equipo.", "it": "&7Massimo due giocatori per squadra.", "ru": "&7Максимум два игрока в команде."},
-  "gui.bomberman.menu.teams.line4": {"fr": "&7Le choix se fait dans ta cellule.", "en": "&7Choose from your cell.", "de": "&7Die Wahl erfolgt in deiner Zelle.", "es": "&7Elige desde tu celda.", "it": "&7Scegli dalla tua cella.", "ru": "&7Выбор в твоей ячейке."},
-  "gui.bomberman.team.title": {"fr": "&8Choisir mon équipe", "en": "&8Choose my team", "de": "&8Team wählen", "es": "&8Elegir mi equipo", "it": "&8Scegli la squadra", "ru": "&8Выбрать команду"},
-  "gui.bomberman.team.players": {"fr": "&7Joueurs : &f{count}&7/&f2", "en": "&7Players: &f{count}&7/&f2", "de": "&7Spieler: &f{count}&7/&f2", "es": "&7Jugadores: &f{count}&7/&f2", "it": "&7Giocatori: &f{count}&7/&f2", "ru": "&7Игроки: &f{count}&7/&f2"},
-  "gui.bomberman.team.full": {"fr": "&cÉquipe complète.", "en": "&cTeam full.", "de": "&cTeam voll.", "es": "&cEquipo completo.", "it": "&cSquadra piena.", "ru": "&cКоманда заполнена."},
-  "gui.bomberman.team.click": {"fr": "&eClic pour rejoindre.", "en": "&eClick to join.", "de": "&eKlicke zum Beitreten.", "es": "&eHaz clic para unirte.", "it": "&eClicca per entrare.", "ru": "&eНажми, чтобы войти."}
+  "bmb.team.red": {
+    "fr": "&cRouge",
+    "en": "&cRed",
+    "de": "&cRot",
+    "es": "&cRojo",
+    "it": "&cRosso",
+    "ru": "&cКрасный"
+  },
+  "bmb.team.blue": {
+    "fr": "&9Bleu",
+    "en": "&9Blue",
+    "de": "&9Blau",
+    "es": "&9Azul",
+    "it": "&9Blu",
+    "ru": "&9Синий"
+  },
+  "bmb.team.purple": {
+    "fr": "&5Violet",
+    "en": "&5Purple",
+    "de": "&5Violett",
+    "es": "&5Morado",
+    "it": "&5Viola",
+    "ru": "&5Фиолетовый"
+  },
+  "bmb.team.orange": {
+    "fr": "&6Orange",
+    "en": "&6Orange",
+    "de": "&6Orange",
+    "es": "&6Naranja",
+    "it": "&6Arancione",
+    "ru": "&6Оранжевый"
+  },
+  "bmb.team-name.red": {
+    "fr": "ROUGE",
+    "en": "RED",
+    "de": "ROT",
+    "es": "ROJO",
+    "it": "ROSSO",
+    "ru": "КРАСНЫЙ"
+  },
+  "bmb.team-name.blue": {
+    "fr": "BLEU",
+    "en": "BLUE",
+    "de": "BLAU",
+    "es": "AZUL",
+    "it": "BLU",
+    "ru": "СИНИЙ"
+  },
+  "bmb.team-name.purple": {
+    "fr": "VIOLET",
+    "en": "PURPLE",
+    "de": "VIOLETT",
+    "es": "MORADO",
+    "it": "VIOLA",
+    "ru": "ФИОЛЕТОВЫЙ"
+  },
+  "bmb.team-name.orange": {
+    "fr": "ORANGE",
+    "en": "ORANGE",
+    "de": "ORANGE",
+    "es": "NARANJA",
+    "it": "ARANCIONE",
+    "ru": "ОРАНЖЕВЫЙ"
+  },
+  "bmb.leave": {
+    "fr": "&cBomberman &8» &7File quittée.",
+    "en": "&cBomberman &8» &7Left the queue.",
+    "de": "&cBomberman &8» &7Warteschlange verlassen.",
+    "es": "&cBomberman &8» &7Saliste de la cola.",
+    "it": "&cBomberman &8» &7Hai lasciato la coda.",
+    "ru": "&cBomberman &8» &7Ты покинул очередь."
+  },
+  "bmb.full": {
+    "fr": "&cLa partie est pleine.",
+    "en": "&cThe game is full.",
+    "de": "&cDas Spiel ist voll.",
+    "es": "&cLa partida está llena.",
+    "it": "&cLa partita è piena.",
+    "ru": "&cИгра заполнена."
+  },
+  "bmb.not-playing": {
+    "fr": "&cTu n'es pas dans une partie Bomberman.",
+    "en": "&cYou are not in a Bomberman game.",
+    "de": "&cDu bist in keinem Bomberman-Spiel.",
+    "es": "&cNo estás en una partida de Bomberman.",
+    "it": "&cNon sei in una partita Bomberman.",
+    "ru": "&cТы не в игре Bomberman."
+  },
+  "bmb.disabled": {
+    "fr": "&cBomberman est désactivé.",
+    "en": "&cBomberman is disabled.",
+    "de": "&cBomberman ist deaktiviert.",
+    "es": "&cBomberman está desactivado.",
+    "it": "&cBomberman è disattivato.",
+    "ru": "&cBomberman отключён."
+  },
+  "bmb.team-only-lobby": {
+    "fr": "&7Le choix d'équipe n'est disponible qu'avant le départ.",
+    "en": "&7Team selection is only available before the start.",
+    "de": "&7Die Teamwahl ist nur vor dem Start möglich.",
+    "es": "&7La elección de equipo solo está disponible antes del inicio.",
+    "it": "&7La scelta della squadra è disponibile solo prima della partenza.",
+    "ru": "&7Выбор команды доступен только до старта."
+  },
+  "bmb.queue.not-enough": {
+    "fr": "&cFile insuffisante : {current}/{minimum}.",
+    "en": "&cNot enough players: {current}/{minimum}.",
+    "de": "&cNicht genug Spieler: {current}/{minimum}.",
+    "es": "&cJugadores insuficientes: {current}/{minimum}.",
+    "it": "&cGiocatori insufficienti: {current}/{minimum}.",
+    "ru": "&cНедостаточно игроков: {current}/{minimum}."
+  },
+  "bmb.bonus-chest": {
+    "fr": "&7Cette caisse contient un bonus : fais-la exploser.",
+    "en": "&7This crate contains a bonus: blow it up.",
+    "de": "&7Diese Kiste enthält einen Bonus: sprenge sie.",
+    "es": "&7Esta caja contiene un bonus: hazla explotar.",
+    "it": "&7Questa cassa contiene un bonus: falla esplodere.",
+    "ru": "&7В этом ящике бонус: взорви его."
+  },
+  "bmb.lobby.title": {
+    "fr": "&c&lBOMBERMAN",
+    "en": "&c&lBOMBERMAN",
+    "de": "&c&lBOMBERMAN",
+    "es": "&c&lBOMBERMAN",
+    "it": "&c&lBOMBERMAN",
+    "ru": "&c&lBOMBERMAN"
+  },
+  "bmb.lobby.subtitle": {
+    "fr": "&fChoisis ton équipe, puis attends le départ.",
+    "en": "&fChoose your team, then wait for the start.",
+    "de": "&fWähle dein Team und warte auf den Start.",
+    "es": "&fElige tu equipo y espera el inicio.",
+    "it": "&fScegli la squadra e attendi la partenza.",
+    "ru": "&fВыбери команду и жди старта."
+  },
+  "bmb.lobby.header": {
+    "fr": "&8&m---------------- &c&lBOMBERMAN &8&m----------------",
+    "en": "&8&m---------------- &c&lBOMBERMAN &8&m----------------",
+    "de": "&8&m---------------- &c&lBOMBERMAN &8&m----------------",
+    "es": "&8&m---------------- &c&lBOMBERMAN &8&m----------------",
+    "it": "&8&m---------------- &c&lBOMBERMAN &8&m----------------",
+    "ru": "&8&m---------------- &c&lBOMBERMAN &8&m----------------"
+  },
+  "bmb.lobby.footer": {
+    "fr": "&8&m--------------------------------------------",
+    "en": "&8&m--------------------------------------------",
+    "de": "&8&m--------------------------------------------",
+    "es": "&8&m--------------------------------------------",
+    "it": "&8&m--------------------------------------------",
+    "ru": "&8&m--------------------------------------------"
+  },
+  "bmb.lobby.cell": {
+    "fr": "&7Tu es dans la cellule {team}&7. Clic droit sur le sol de ta cellule pour changer d'équipe.",
+    "en": "&7You are in the {team} &7cell. Right-click the floor of your cell to change team.",
+    "de": "&7Du bist in der Zelle {team}&7. Rechtsklick auf den Boden deiner Zelle wechselt das Team.",
+    "es": "&7Estás en la celda {team}&7. Haz clic derecho en el suelo para cambiar de equipo.",
+    "it": "&7Sei nella cella {team}&7. Clic destro sul pavimento per cambiare squadra.",
+    "ru": "&7Ты в ячейке {team}&7. ПКМ по полу ячейки меняет команду."
+  },
+  "bmb.lobby.tnt-hint": {
+    "fr": "&7Clic droit sur la TNT pour poser une bombe (maximum &c{max} &7en même temps).",
+    "en": "&7Right-click the TNT to place a bomb (maximum &c{max} &7at once).",
+    "de": "&7Rechtsklick auf TNT legt eine Bombe (maximal &c{max} &7gleichzeitig).",
+    "es": "&7Clic derecho en la TNT para poner una bomba (máximo &c{max} &7a la vez).",
+    "it": "&7Clic destro sulla TNT per piazzare una bomba (massimo &c{max} &7alla volta).",
+    "ru": "&7ПКМ по ТНТ ставит бомбу (максимум &c{max} &7одновременно)."
+  },
+  "bmb.actionbar.countdown": {
+    "fr": "&eDépart dans &c{seconds}s &8- &7TNT : &c{max} max",
+    "en": "&eStarting in &c{seconds}s &8- &7TNT: &c{max} max",
+    "de": "&eStart in &c{seconds}s &8- &7TNT: &c{max} max",
+    "es": "&eEmpieza en &c{seconds}s &8- &7TNT: &c{max} máx.",
+    "it": "&eInizio tra &c{seconds}s &8- &7TNT: &c{max} max",
+    "ru": "&eСтарт через &c{seconds}с &8- &7ТНТ: &c{max} макс."
+  },
+  "bmb.drop.title": {
+    "fr": "&c&lCHUTE !",
+    "en": "&c&lDROP!",
+    "de": "&c&lFALL!",
+    "es": "&c&l¡CAÍDA!",
+    "it": "&c&lCADUTA!",
+    "ru": "&c&lПАДЕНИЕ!"
+  },
+  "bmb.drop.subtitle": {
+    "fr": "&7Pose tes bombes dès que tu atterris.",
+    "en": "&7Place your bombs as soon as you land.",
+    "de": "&7Lege deine Bomben, sobald du landest.",
+    "es": "&7Pon tus bombas en cuanto aterrices.",
+    "it": "&7Piazza le bombe appena atterri.",
+    "ru": "&7Ставь бомбы сразу после приземления."
+  },
+  "bmb.go.title": {
+    "fr": "&a&lGO !",
+    "en": "&a&lGO!",
+    "de": "&a&lLOS!",
+    "es": "&a&l¡YA!",
+    "it": "&a&lVIA!",
+    "ru": "&a&lСТАРТ!"
+  },
+  "bmb.go.subtitle": {
+    "fr": "&7Dernière équipe en vie.",
+    "en": "&7Last team standing.",
+    "de": "&7Letztes Team übrig.",
+    "es": "&7Último equipo en pie.",
+    "it": "&7Ultima squadra in piedi.",
+    "ru": "&7Последняя команда."
+  },
+  "bmb.join.full": {
+    "fr": "&cLa partie est pleine.",
+    "en": "&cThe game is full.",
+    "de": "&cDas Spiel ist voll.",
+    "es": "&cLa partida está llena.",
+    "it": "&cLa partita è piena.",
+    "ru": "&cИгра заполнена."
+  },
+  "bmb.join.no-cell": {
+    "fr": "&cAucune cellule disponible.",
+    "en": "&cNo cell available.",
+    "de": "&cKeine Zelle verfügbar.",
+    "es": "&cNo hay celda disponible.",
+    "it": "&cNessuna cella disponibile.",
+    "ru": "&cНет свободной ячейки."
+  },
+  "bmb.join.team": {
+    "fr": "&cBomberman &8» &fTu rejoins l'équipe {team}&f.",
+    "en": "&cBomberman &8» &fYou joined the {team}&f team.",
+    "de": "&cBomberman &8» &fDu bist im Team {team}&f.",
+    "es": "&cBomberman &8» &fTe uniste al equipo {team}&f.",
+    "it": "&cBomberman &8» &fSei nella squadra {team}&f.",
+    "ru": "&cBomberman &8» &fТы в команде {team}&f."
+  },
+  "bmb.team.same": {
+    "fr": "&7Tu es déjà dans cette équipe.",
+    "en": "&7You are already in this team.",
+    "de": "&7Du bist bereits in diesem Team.",
+    "es": "&7Ya estás en este equipo.",
+    "it": "&7Sei già in questa squadra.",
+    "ru": "&7Ты уже в этой команде."
+  },
+  "bmb.team.full": {
+    "fr": "&cCette équipe est complète.",
+    "en": "&cThis team is full.",
+    "de": "&cDieses Team ist voll.",
+    "es": "&cEste equipo está completo.",
+    "it": "&cQuesta squadra è piena.",
+    "ru": "&cЭта команда заполнена."
+  },
+  "bmb.team.keep-two": {
+    "fr": "&cIl faut conserver au moins deux équipes en jeu.",
+    "en": "&cAt least two teams must remain in play.",
+    "de": "&cMindestens zwei Teams müssen im Spiel bleiben.",
+    "es": "&cDeben quedar al menos dos equipos en juego.",
+    "it": "&cDevono restare almeno due squadre in gioco.",
+    "ru": "&cВ игре должно остаться минимум две команды."
+  },
+  "bmb.team.changed": {
+    "fr": "&cBomberman &8» &fÉquipe : {team}&f.",
+    "en": "&cBomberman &8» &fTeam: {team}&f.",
+    "de": "&cBomberman &8» &fTeam: {team}&f.",
+    "es": "&cBomberman &8» &fEquipo: {team}&f.",
+    "it": "&cBomberman &8» &fSquadra: {team}&f.",
+    "ru": "&cBomberman &8» &fКоманда: {team}&f."
+  },
+  "bmb.cell.selector.name": {
+    "fr": "&e&lChoisir mon équipe",
+    "en": "&e&lChoose my team",
+    "de": "&e&lTeam wählen",
+    "es": "&e&lElegir mi equipo",
+    "it": "&e&lScegli la squadra",
+    "ru": "&e&lВыбрать команду"
+  },
+  "bmb.cell.selector.lore1": {
+    "fr": "&7Équipe actuelle : {team}",
+    "en": "&7Current team: {team}",
+    "de": "&7Aktuelles Team: {team}",
+    "es": "&7Equipo actual: {team}",
+    "it": "&7Squadra attuale: {team}",
+    "ru": "&7Текущая команда: {team}"
+  },
+  "bmb.cell.selector.lore2": {
+    "fr": "&7Clic droit sur le sol ou une trappe.",
+    "en": "&7Right-click the floor or a trapdoor.",
+    "de": "&7Rechtsklick auf Boden oder Falltür.",
+    "es": "&7Clic derecho en el suelo o una trampilla.",
+    "it": "&7Clic destro sul pavimento o su una botola.",
+    "ru": "&7ПКМ по полу или люку."
+  },
+  "bmb.cell.selector.lore3": {
+    "fr": "&8Rouge, bleu, violet ou orange.",
+    "en": "&8Red, blue, purple or orange.",
+    "de": "&8Rot, Blau, Violett oder Orange.",
+    "es": "&8Rojo, azul, morado o naranja.",
+    "it": "&8Rosso, blu, viola o arancione.",
+    "ru": "&8Красный, синий, фиолетовый или оранжевый."
+  },
+  "bmb.tnt.name": {
+    "fr": "&c&lTNT de Bomberman",
+    "en": "&c&lBomberman TNT",
+    "de": "&c&lBomberman-TNT",
+    "es": "&c&lTNT de Bomberman",
+    "it": "&c&lTNT di Bomberman",
+    "ru": "&c&lТНТ Bomberman"
+  },
+  "bmb.tnt.lore1": {
+    "fr": "&7Clic droit sur le sol pour poser.",
+    "en": "&7Right-click the floor to place.",
+    "de": "&7Rechtsklick auf den Boden zum Legen.",
+    "es": "&7Clic derecho en el suelo para colocar.",
+    "it": "&7Clic destro sul pavimento per piazzare.",
+    "ru": "&7ПКМ по полу, чтобы поставить."
+  },
+  "bmb.tnt.lore2": {
+    "fr": "&7Mèche : &c{seconds}s",
+    "en": "&7Fuse: &c{seconds}s",
+    "de": "&7Zündschnur: &c{seconds}s",
+    "es": "&7Mecha: &c{seconds}s",
+    "it": "&7Miccia: &c{seconds}s",
+    "ru": "&7Фитиль: &c{seconds}с"
+  },
+  "bmb.tnt.lore3": {
+    "fr": "&7Maximum : &c{max} bombes actives.",
+    "en": "&7Maximum: &c{max} active bombs.",
+    "de": "&7Maximum: &c{max} aktive Bomben.",
+    "es": "&7Máximo: &c{max} bombas activas.",
+    "it": "&7Massimo: &c{max} bombe attive.",
+    "ru": "&7Максимум: &c{max} активных бомб."
+  },
+  "bmb.tnt.lore4": {
+    "fr": "&8Le bedrock protège le sol.",
+    "en": "&8Bedrock protects the floor.",
+    "de": "&8Bedrock schützt den Boden.",
+    "es": "&8La bedrock protege el suelo.",
+    "it": "&8Il bedrock protegge il pavimento.",
+    "ru": "&8Бедрок защищает пол."
+  },
+  "bmb.bomb.limit": {
+    "fr": "&cMaximum de {max} bombes actives. Attends une explosion.",
+    "en": "&cMaximum of {max} active bombs. Wait for an explosion.",
+    "de": "&cMaximal {max} aktive Bomben. Warte auf eine Explosion.",
+    "es": "&cMáximo de {max} bombas activas. Espera una explosión.",
+    "it": "&cMassimo {max} bombe attive. Attendi un'esplosione.",
+    "ru": "&cМаксимум {max} активных бомб. Дождись взрыва."
+  },
+  "bmb.bomb.floor": {
+    "fr": "&7Pose la TNT sur le sol de l'arène.",
+    "en": "&7Place the TNT on the arena floor.",
+    "de": "&7Lege das TNT auf den Arenaboden.",
+    "es": "&7Coloca la TNT en el suelo de la arena.",
+    "it": "&7Piazza la TNT sul pavimento dell'arena.",
+    "ru": "&7Ставь ТНТ на пол арены."
+  },
+  "bmb.bomb.occupied": {
+    "fr": "&7Il y a déjà une bombe ici.",
+    "en": "&7There is already a bomb here.",
+    "de": "&7Hier ist bereits eine Bombe.",
+    "es": "&7Ya hay una bomba aquí.",
+    "it": "&7C'è già una bomba qui.",
+    "ru": "&7Здесь уже есть бомба."
+  },
+  "bmb.bonus.line": {
+    "fr": "&6Bonus &8» &e{name} &8- &7{description}",
+    "en": "&6Bonus &8» &e{name} &8- &7{description}",
+    "de": "&6Bonus &8» &e{name} &8- &7{description}",
+    "es": "&6Bonus &8» &e{name} &8- &7{description}",
+    "it": "&6Bonus &8» &e{name} &8- &7{description}",
+    "ru": "&6Бонус &8» &e{name} &8- &7{description}"
+  },
+  "bmb.bonus.emerald.name": {
+    "fr": "Émeraude",
+    "en": "Emerald",
+    "de": "Smaragd",
+    "es": "Esmeralda",
+    "it": "Smeraldo",
+    "ru": "Изумруд"
+  },
+  "bmb.bonus.emerald.desc": {
+    "fr": "Ralentit les ennemis proches",
+    "en": "Slows nearby enemies",
+    "de": "Verlangsamt nahe Feinde",
+    "es": "Ralentiza a los enemigos cercanos",
+    "it": "Rallenta i nemici vicini",
+    "ru": "Замедляет врагов рядом"
+  },
+  "bmb.bonus.obsidian.name": {
+    "fr": "Obsidienne",
+    "en": "Obsidian",
+    "de": "Obsidian",
+    "es": "Obsidiana",
+    "it": "Ossidiana",
+    "ru": "Обсидиан"
+  },
+  "bmb.bonus.obsidian.desc": {
+    "fr": "Aveugle les ennemis proches",
+    "en": "Blinds nearby enemies",
+    "de": "Blendet nahe Feinde",
+    "es": "Ciega a los enemigos cercanos",
+    "it": "Acceca i nemici vicini",
+    "ru": "Ослепляет врагов рядом"
+  },
+  "bmb.bonus.gold.name": {
+    "fr": "Or",
+    "en": "Gold",
+    "de": "Gold",
+    "es": "Oro",
+    "it": "Oro",
+    "ru": "Золото"
+  },
+  "bmb.bonus.gold.desc": {
+    "fr": "Vitesse pendant 5 secondes",
+    "en": "Speed for 5 seconds",
+    "de": "Geschwindigkeit für 5 Sekunden",
+    "es": "Velocidad durante 5 segundos",
+    "it": "Velocità per 5 secondi",
+    "ru": "Скорость на 5 секунд"
+  },
+  "bmb.bonus.teleporter.name": {
+    "fr": "Téléporteur",
+    "en": "Teleporter",
+    "de": "Teleporter",
+    "es": "Teletransportador",
+    "it": "Teletrasporto",
+    "ru": "Телепорт"
+  },
+  "bmb.bonus.teleporter.desc": {
+    "fr": "Téléportation aléatoire",
+    "en": "Random teleport",
+    "de": "Zufällige Teleportation",
+    "es": "Teletransporte aleatorio",
+    "it": "Teletrasporto casuale",
+    "ru": "Случайное перемещение"
+  },
+  "bmb.bonus.protector.name": {
+    "fr": "Protecteur",
+    "en": "Protector",
+    "de": "Beschützer",
+    "es": "Protector",
+    "it": "Protettore",
+    "ru": "Защитник"
+  },
+  "bmb.bonus.protector.desc": {
+    "fr": "Résistance pendant 5 secondes",
+    "en": "Resistance for 5 seconds",
+    "de": "Widerstand für 5 Sekunden",
+    "es": "Resistencia durante 5 segundos",
+    "it": "Resistenza per 5 secondi",
+    "ru": "Сопротивление на 5 секунд"
+  },
+  "bmb.bonus.creeper.name": {
+    "fr": "Creeper",
+    "en": "Creeper",
+    "de": "Creeper",
+    "es": "Creeper",
+    "it": "Creeper",
+    "ru": "Крипер"
+  },
+  "bmb.bonus.creeper.desc": {
+    "fr": "Un creeper allié",
+    "en": "An allied creeper",
+    "de": "Ein verbündeter Creeper",
+    "es": "Un creeper aliado",
+    "it": "Un creeper alleato",
+    "ru": "Союзный крипер"
+  },
+  "bmb.bonus.mega_creeper.name": {
+    "fr": "Méga-Creeper",
+    "en": "Mega Creeper",
+    "de": "Mega-Creeper",
+    "es": "Megacreeper",
+    "it": "Megacreeper",
+    "ru": "Мега-крипер"
+  },
+  "bmb.bonus.mega_creeper.desc": {
+    "fr": "Un creeper chargé",
+    "en": "A charged creeper",
+    "de": "Ein aufgeladener Creeper",
+    "es": "Un creeper cargado",
+    "it": "Un creeper carico",
+    "ru": "Заряженный крипер"
+  },
+  "bmb.creeper.name": {
+    "fr": "{color}Creeper de {owner}",
+    "en": "{color}{owner}'s Creeper",
+    "de": "{color}Creeper von {owner}",
+    "es": "{color}Creeper de {owner}",
+    "it": "{color}Creeper di {owner}",
+    "ru": "{color}Крипер {owner}"
+  },
+  "bmb.creeper.name-mega": {
+    "fr": "{color}Méga-Creeper de {owner}",
+    "en": "{color}{owner}'s Mega Creeper",
+    "de": "{color}Mega-Creeper von {owner}",
+    "es": "{color}Megacreeper de {owner}",
+    "it": "{color}Megacreeper di {owner}",
+    "ru": "{color}Мега-крипер {owner}"
+  },
+  "bmb.eliminated.title": {
+    "fr": "&c&lÉLIMINÉ",
+    "en": "&c&lELIMINATED",
+    "de": "&c&lELIMINIERT",
+    "es": "&c&lELIMINADO",
+    "it": "&c&lELIMINATO",
+    "ru": "&c&lВЫБЫЛ"
+  },
+  "bmb.eliminated.subtitle": {
+    "fr": "&7{reason} &8- &7spectateur",
+    "en": "&7{reason} &8- &7spectator",
+    "de": "&7{reason} &8- &7Zuschauer",
+    "es": "&7{reason} &8- &7espectador",
+    "it": "&7{reason} &8- &7spettatore",
+    "ru": "&7{reason} &8- &7наблюдатель"
+  },
+  "bmb.kill": {
+    "fr": "&aTu élimines &f{victim} &8(&7{reason}&8).",
+    "en": "&aYou eliminated &f{victim} &8(&7{reason}&8).",
+    "de": "&aDu eliminierst &f{victim} &8(&7{reason}&8).",
+    "es": "&aEliminaste a &f{victim} &8(&7{reason}&8).",
+    "it": "&aHai eliminato &f{victim} &8(&7{reason}&8).",
+    "ru": "&aТы выбил &f{victim} &8(&7{reason}&8)."
+  },
+  "bmb.player.eliminated": {
+    "fr": "&c{player} &7est éliminé &8(&f{reason}&8).",
+    "en": "&c{player} &7was eliminated &8(&f{reason}&8).",
+    "de": "&c{player} &7wurde eliminiert &8(&f{reason}&8).",
+    "es": "&c{player} &7fue eliminado &8(&f{reason}&8).",
+    "it": "&c{player} &7è stato eliminato &8(&f{reason}&8).",
+    "ru": "&c{player} &7выбыл &8(&f{reason}&8)."
+  },
+  "bmb.team.eliminated": {
+    "fr": "&8» &fL'équipe {team} &fest éliminée.",
+    "en": "&8» &fThe {team} &fteam was eliminated.",
+    "de": "&8» &fDas Team {team} &fist eliminiert.",
+    "es": "&8» &fEl equipo {team} &ffue eliminado.",
+    "it": "&8» &fLa squadra {team} &fè stata eliminata.",
+    "ru": "&8» &fКоманда {team} &fвыбыла."
+  },
+  "bmb.finish.draw": {
+    "fr": "&eMatch nul &7: plus aucun survivant.",
+    "en": "&eDraw &7: no survivors left.",
+    "de": "&eUnentschieden &7: keine Überlebenden.",
+    "es": "&eEmpate &7: no queda ningún superviviente.",
+    "it": "&ePareggio &7: nessun sopravvissuto.",
+    "ru": "&eНичья &7: выживших нет."
+  },
+  "bmb.finish.winner": {
+    "fr": "&6Victoire de l'équipe {team} &6!",
+    "en": "&6Victory for the {team} &6team!",
+    "de": "&6Sieg für Team {team} &6!",
+    "es": "&6¡Victoria del equipo {team} &6!",
+    "it": "&6Vittoria della squadra {team} &6!",
+    "ru": "&6Победа команды {team} &6!"
+  },
+  "bmb.finish.winner-name": {
+    "fr": "&6Victoire de l'équipe {team} &6! &7({player})",
+    "en": "&6Victory for the {team} &6team! &7({player})",
+    "de": "&6Sieg für Team {team} &6! &7({player})",
+    "es": "&6¡Victoria del equipo {team} &6! &7({player})",
+    "it": "&6Vittoria della squadra {team} &6! &7({player})",
+    "ru": "&6Победа команды {team} &6! &7({player})"
+  },
+  "bmb.finish.title-draw": {
+    "fr": "&e&lMATCH NUL",
+    "en": "&e&lDRAW",
+    "de": "&e&lUNENTSCHIEDEN",
+    "es": "&e&lEMPATE",
+    "it": "&e&lPAREGGIO",
+    "ru": "&e&lНИЧЬЯ"
+  },
+  "bmb.finish.title-win": {
+    "fr": "&6&lVICTOIRE {team}",
+    "en": "&6&lVICTORY {team}",
+    "de": "&6&lSIEG {team}",
+    "es": "&6&lVICTORIA {team}",
+    "it": "&6&lVITTORIA {team}",
+    "ru": "&6&lПОБЕДА {team}"
+  },
+  "bmb.finish.subtitle": {
+    "fr": "&7Fin de la partie.",
+    "en": "&7End of the game.",
+    "de": "&7Spielende.",
+    "es": "&7Fin de la partida.",
+    "it": "&7Fine della partita.",
+    "ru": "&7Конец игры."
+  },
+  "bmb.stop": {
+    "fr": "&cBomberman &8» &7Partie terminée &8(&f{reason}&8).",
+    "en": "&cBomberman &8» &7Game over &8(&f{reason}&8).",
+    "de": "&cBomberman &8» &7Spiel beendet &8(&f{reason}&8).",
+    "es": "&cBomberman &8» &7Partida terminada &8(&f{reason}&8).",
+    "it": "&cBomberman &8» &7Partita terminata &8(&f{reason}&8).",
+    "ru": "&cBomberman &8» &7Игра завершена &8(&f{reason}&8)."
+  },
+  "bmb.reason.not-enough-players": {
+    "fr": "pas assez de joueurs",
+    "en": "not enough players",
+    "de": "nicht genug Spieler",
+    "es": "jugadores insuficientes",
+    "it": "giocatori insufficienti",
+    "ru": "недостаточно игроков"
+  },
+  "bmb.reason.two-teams": {
+    "fr": "il faut au moins deux équipes",
+    "en": "at least two teams are needed",
+    "de": "mindestens zwei Teams nötig",
+    "es": "se necesitan al menos dos equipos",
+    "it": "servono almeno due squadre",
+    "ru": "нужно минимум две команды"
+  },
+  "bmb.reason.finished": {
+    "fr": "terminé",
+    "en": "finished",
+    "de": "beendet",
+    "es": "terminada",
+    "it": "terminata",
+    "ru": "завершено"
+  },
+  "bmb.reason.disconnect": {
+    "fr": "déconnexion",
+    "en": "disconnection",
+    "de": "Verbindungsabbruch",
+    "es": "desconexión",
+    "it": "disconnessione",
+    "ru": "отключение"
+  },
+  "bmb.reason.abandon": {
+    "fr": "abandon",
+    "en": "abandon",
+    "de": "Aufgabe",
+    "es": "abandono",
+    "it": "abbandono",
+    "ru": "выход"
+  },
+  "bmb.reason.death": {
+    "fr": "mort",
+    "en": "death",
+    "de": "Tod",
+    "es": "muerte",
+    "it": "morte",
+    "ru": "смерть"
+  },
+  "bmb.reason.tnt": {
+    "fr": "TNT",
+    "en": "TNT",
+    "de": "TNT",
+    "es": "TNT",
+    "it": "TNT",
+    "ru": "ТНТ"
+  },
+  "gui.bomberman.menu.title": {
+    "fr": "&8Bomberman",
+    "en": "&8Bomberman",
+    "de": "&8Bomberman",
+    "es": "&8Bomberman",
+    "it": "&8Bomberman",
+    "ru": "&8Bomberman"
+  },
+  "gui.bomberman.menu.intro.name": {
+    "fr": "&c&lBOMBERMAN",
+    "en": "&c&lBOMBERMAN",
+    "de": "&c&lBOMBERMAN",
+    "es": "&c&lBOMBERMAN",
+    "it": "&c&lBOMBERMAN",
+    "ru": "&c&lBOMBERMAN"
+  },
+  "gui.bomberman.menu.intro.line1": {
+    "fr": "&7Fais exploser le cobblestone,",
+    "en": "&7Blow up the cobblestone,",
+    "de": "&7Sprenge den Bruchstein,",
+    "es": "&7Vuela el adoquín,",
+    "it": "&7Fai esplodere il cobblestone,",
+    "ru": "&7Взрывай булыжник,"
+  },
+  "gui.bomberman.menu.intro.line2": {
+    "fr": "&7élimine les autres équipes et",
+    "en": "&7eliminate the other teams and",
+    "de": "&7eliminiere die anderen Teams und",
+    "es": "&7elimina a los otros equipos y",
+    "it": "&7elimina le altre squadre e",
+    "ru": "&7уничтожай другие команды и"
+  },
+  "gui.bomberman.menu.intro.line3": {
+    "fr": "&7reste le dernier survivant.",
+    "en": "&7be the last one standing.",
+    "de": "&7bleib als Letzter übrig.",
+    "es": "&7sé el último en pie.",
+    "it": "&7resta l'ultimo in piedi.",
+    "ru": "&7останься последним."
+  },
+  "gui.bomberman.menu.intro.teams": {
+    "fr": "&8Rouge &7- &9Bleu &7- &5Violet &7- &6Orange",
+    "en": "&8Red &7- &9Blue &7- &5Purple &7- &6Orange",
+    "de": "&8Rot &7- &9Blau &7- &5Violett &7- &6Orange",
+    "es": "&8Rojo &7- &9Azul &7- &5Morado &7- &6Naranja",
+    "it": "&8Rosso &7- &9Blu &7- &5Viola &7- &6Arancione",
+    "ru": "&8Красный &7- &9Синий &7- &5Фиолетовый &7- &6Оранжевый"
+  },
+  "gui.bomberman.menu.action.in-queue": {
+    "fr": "&7File : &f{count} joueur(s).",
+    "en": "&7Queue: &f{count} player(s).",
+    "de": "&7Warteschlange: &f{count} Spieler.",
+    "es": "&7Cola: &f{count} jugador(es).",
+    "it": "&7Coda: &f{count} giocatore/i.",
+    "ru": "&7Очередь: &f{count} игрок(ов)."
+  },
+  "gui.bomberman.menu.action.in-game.line1": {
+    "fr": "&7Tu es en partie.",
+    "en": "&7You are in a game.",
+    "de": "&7Du bist im Spiel.",
+    "es": "&7Estás en una partida.",
+    "it": "&7Sei in partita.",
+    "ru": "&7Ты в игре."
+  },
+  "gui.bomberman.menu.action.in-game.line2": {
+    "fr": "&7Clic pour revenir au lobby.",
+    "en": "&7Click to return to the lobby.",
+    "de": "&7Klicke, um zur Lobby zurückzukehren.",
+    "es": "&7Haz clic para volver al lobby.",
+    "it": "&7Clicca per tornare alla lobby.",
+    "ru": "&7Нажми, чтобы вернуться в лобби."
+  },
+  "gui.bomberman.menu.action.idle.queue": {
+    "fr": "&7File ouverte : &f{count} joueur(s).",
+    "en": "&7Open queue: &f{count} player(s).",
+    "de": "&7Offene Warteschlange: &f{count} Spieler.",
+    "es": "&7Cola abierta: &f{count} jugador(es).",
+    "it": "&7Coda aperta: &f{count} giocatore/i.",
+    "ru": "&7Открытая очередь: &f{count} игрок(ов)."
+  },
+  "gui.bomberman.menu.action.idle.minimum": {
+    "fr": "&7Minimum : &f{count}.",
+    "en": "&7Minimum: &f{count}.",
+    "de": "&7Minimum: &f{count}.",
+    "es": "&7Mínimo: &f{count}.",
+    "it": "&7Minimo: &f{count}.",
+    "ru": "&7Минимум: &f{count}."
+  },
+  "gui.bomberman.menu.action.idle.click": {
+    "fr": "&eClic pour jouer.",
+    "en": "&eClick to play.",
+    "de": "&eKlicke zum Spielen.",
+    "es": "&eHaz clic para jugar.",
+    "it": "&eClicca per giocare.",
+    "ru": "&eНажми, чтобы играть."
+  },
+  "gui.bomberman.menu.action.leave-queue": {
+    "fr": "&c&lQuitter la file",
+    "en": "&c&lLeave the queue",
+    "de": "&c&lWarteschlange verlassen",
+    "es": "&c&lSalir de la cola",
+    "it": "&c&lLascia la coda",
+    "ru": "&c&lПокинуть очередь"
+  },
+  "gui.bomberman.menu.action.leave-game": {
+    "fr": "&c&lQuitter la partie",
+    "en": "&c&lLeave the game",
+    "de": "&c&lSpiel verlassen",
+    "es": "&c&lSalir de la partida",
+    "it": "&c&lLascia la partita",
+    "ru": "&c&lПокинуть игру"
+  },
+  "gui.bomberman.menu.action.join": {
+    "fr": "&a&lRejoindre",
+    "en": "&a&lJoin",
+    "de": "&a&lBeitreten",
+    "es": "&a&lUnirse",
+    "it": "&a&lEntra",
+    "ru": "&a&lПрисоединиться"
+  },
+  "gui.bomberman.menu.rules.name": {
+    "fr": "&e&lRègles",
+    "en": "&e&lRules",
+    "de": "&e&lRegeln",
+    "es": "&e&lReglas",
+    "it": "&e&lRegole",
+    "ru": "&e&lПравила"
+  },
+  "gui.bomberman.menu.rules.line1": {
+    "fr": "&7- Chaque joueur reçoit de la TNT.",
+    "en": "&7- Each player receives TNT.",
+    "de": "&7- Jeder Spieler erhält TNT.",
+    "es": "&7- Cada jugador recibe TNT.",
+    "it": "&7- Ogni giocatore riceve la TNT.",
+    "ru": "&7- Каждый получает ТНТ."
+  },
+  "gui.bomberman.menu.rules.line2": {
+    "fr": "&7- Clic droit sur le sol pour poser.",
+    "en": "&7- Right-click the floor to place.",
+    "de": "&7- Rechtsklick auf den Boden zum Legen.",
+    "es": "&7- Clic derecho en el suelo para colocar.",
+    "it": "&7- Clic destro sul pavimento per piazzare.",
+    "ru": "&7- ПКМ по полу, чтобы поставить."
+  },
+  "gui.bomberman.menu.rules.line3": {
+    "fr": "&7- Mèche de 4 secondes.",
+    "en": "&7- Four-second fuse.",
+    "de": "&7- Vier Sekunden Zündschnur.",
+    "es": "&7- Mecha de 4 segundos.",
+    "it": "&7- Miccia di 4 secondi.",
+    "ru": "&7- Фитиль 4 секунды."
+  },
+  "gui.bomberman.menu.rules.line4": {
+    "fr": "&7- Maximum 2 bombes actives.",
+    "en": "&7- Maximum 2 active bombs.",
+    "de": "&7- Maximal 2 aktive Bomben.",
+    "es": "&7- Máximo 2 bombas activas.",
+    "it": "&7- Massimo 2 bombe attive.",
+    "ru": "&7- Максимум 2 активные бомбы."
+  },
+  "gui.bomberman.menu.rules.line5": {
+    "fr": "&7- Les bonus apparaissent dans les caisses.",
+    "en": "&7- Bonuses appear in the crates.",
+    "de": "&7- Boni erscheinen in den Kisten.",
+    "es": "&7- Los bonus aparecen en las cajas.",
+    "it": "&7- I bonus appaiono nelle casse.",
+    "ru": "&7- Бонусы появляются в ящиках."
+  },
+  "gui.bomberman.menu.rules.line6": {
+    "fr": "&7- Dernière équipe en vie = victoire.",
+    "en": "&7- Last team alive wins.",
+    "de": "&7- Letztes lebendes Team gewinnt.",
+    "es": "&7- El último equipo en pie gana.",
+    "it": "&7- L'ultima squadra in vita vince.",
+    "ru": "&7- Последняя команда побеждает."
+  },
+  "gui.bomberman.menu.teams.name": {
+    "fr": "&c&lÉquipes",
+    "en": "&c&lTeams",
+    "de": "&c&lTeams",
+    "es": "&c&lEquipos",
+    "it": "&c&lSquadre",
+    "ru": "&c&lКоманды"
+  },
+  "gui.bomberman.menu.teams.line1": {
+    "fr": "&cRouge &8- &9Bleu",
+    "en": "&cRed &8- &9Blue",
+    "de": "&cRot &8- &9Blau",
+    "es": "&cRojo &8- &9Azul",
+    "it": "&cRosso &8- &9Blu",
+    "ru": "&cКрасный &8- &9Синий"
+  },
+  "gui.bomberman.menu.teams.line2": {
+    "fr": "&5Violet &8- &6Orange",
+    "en": "&5Purple &8- &6Orange",
+    "de": "&5Violett &8- &6Orange",
+    "es": "&5Morado &8- &6Naranja",
+    "it": "&5Viola &8- &6Arancione",
+    "ru": "&5Фиолетовый &8- &6Оранжевый"
+  },
+  "gui.bomberman.menu.teams.line3": {
+    "fr": "&7Deux joueurs maximum par équipe.",
+    "en": "&7Two players maximum per team.",
+    "de": "&7Maximal zwei Spieler pro Team.",
+    "es": "&7Máximo dos jugadores por equipo.",
+    "it": "&7Massimo due giocatori per squadra.",
+    "ru": "&7Максимум два игрока в команде."
+  },
+  "gui.bomberman.menu.teams.line4": {
+    "fr": "&7Le choix se fait dans ta cellule.",
+    "en": "&7Choose from your cell.",
+    "de": "&7Die Wahl erfolgt in deiner Zelle.",
+    "es": "&7Elige desde tu celda.",
+    "it": "&7Scegli dalla tua cella.",
+    "ru": "&7Выбор в твоей ячейке."
+  },
+  "gui.bomberman.team.title": {
+    "fr": "&8Choisir mon équipe",
+    "en": "&8Choose my team",
+    "de": "&8Team wählen",
+    "es": "&8Elegir mi equipo",
+    "it": "&8Scegli la squadra",
+    "ru": "&8Выбрать команду"
+  },
+  "gui.bomberman.team.players": {
+    "fr": "&7Joueurs : &f{count}&7/&f2",
+    "en": "&7Players: &f{count}&7/&f2",
+    "de": "&7Spieler: &f{count}&7/&f2",
+    "es": "&7Jugadores: &f{count}&7/&f2",
+    "it": "&7Giocatori: &f{count}&7/&f2",
+    "ru": "&7Игроки: &f{count}&7/&f2"
+  },
+  "gui.bomberman.team.full": {
+    "fr": "&cÉquipe complète.",
+    "en": "&cTeam full.",
+    "de": "&cTeam voll.",
+    "es": "&cEquipo completo.",
+    "it": "&cSquadra piena.",
+    "ru": "&cКоманда заполнена."
+  },
+  "gui.bomberman.team.click": {
+    "fr": "&eClic pour rejoindre.",
+    "en": "&eClick to join.",
+    "de": "&eKlicke zum Beitreten.",
+    "es": "&eHaz clic para unirte.",
+    "it": "&eClicca per entrare.",
+    "ru": "&eНажми, чтобы войти."
+  },
+  "bmb.queue.already-game": {
+    "fr": "&cTu es déjà dans une partie Bomberman.",
+    "en": "&cYou are already in a Bomberman game.",
+    "de": "&cDu bist bereits in einem Bomberman-Spiel.",
+    "es": "&cYa estás en una partida de Bomberman.",
+    "it": "&cSei già in una partita Bomberman.",
+    "ru": "&cТы уже в игре Bomberman."
+  },
+  "bmb.queue.already-queued": {
+    "fr": "&7Tu es déjà dans la file.",
+    "en": "&7You are already in the queue.",
+    "de": "&7Du bist bereits in der Warteschlange.",
+    "es": "&7Ya estás en la cola.",
+    "it": "&7Sei già in coda.",
+    "ru": "&7Ты уже в очереди."
+  },
+  "bmb.queue.joined": {
+    "fr": "&cBomberman &8» &fFile rejointe. &7{count}/{max} joueurs.",
+    "en": "&cBomberman &8» &fJoined the queue. &7{count}/{max} players.",
+    "de": "&cBomberman &8» &fWarteschlange beigetreten. &7{count}/{max} Spieler.",
+    "es": "&cBomberman &8» &fTe uniste a la cola. &7{count}/{max} jugadores.",
+    "it": "&cBomberman &8» &fSei entrato in coda. &7{count}/{max} giocatori.",
+    "ru": "&cBomberman &8» &fТы в очереди. &7{count}/{max} игроков."
+  },
+  "bmb.queue.hint": {
+    "fr": "&7La partie démarre à {min} joueurs, ou quand la file est pleine.",
+    "en": "&7The game starts at {min} players, or when the queue is full.",
+    "de": "&7Das Spiel startet ab {min} Spielern oder wenn die Warteschlange voll ist.",
+    "es": "&7La partida empieza con {min} jugadores, o cuando la cola está llena.",
+    "it": "&7La partita inizia con {min} giocatori, o quando la coda è piena.",
+    "ru": "&7Игра начинается с {min} игроков или когда очередь заполнена."
+  },
+  "bmb.queue.title": {
+    "fr": "&c&lBOMBERMAN",
+    "en": "&c&lBOMBERMAN",
+    "de": "&c&lBOMBERMAN",
+    "es": "&c&lBOMBERMAN",
+    "it": "&c&lBOMBERMAN",
+    "ru": "&c&lBOMBERMAN"
+  },
+  "bmb.queue.subtitle": {
+    "fr": "&fFile &7{count}&8/&7{max}",
+    "en": "&fQueue &7{count}&8/&7{max}",
+    "de": "&fWarteschlange &7{count}&8/&7{max}",
+    "es": "&fCola &7{count}&8/&7{max}",
+    "it": "&fCoda &7{count}&8/&7{max}",
+    "ru": "&fОчередь &7{count}&8/&7{max}"
+  },
+  "bmb.queue.running": {
+    "fr": "&cBomberman &8» &7Une partie est en cours. File : &f{count}/{max}",
+    "en": "&cBomberman &8» &7A game is running. Queue: &f{count}/{max}",
+    "de": "&cBomberman &8» &7Ein Spiel läuft. Warteschlange: &f{count}/{max}",
+    "es": "&cBomberman &8» &7Hay una partida en curso. Cola: &f{count}/{max}",
+    "it": "&cBomberman &8» &7Una partita è in corso. Coda: &f{count}/{max}",
+    "ru": "&cBomberman &8» &7Идёт игра. Очередь: &f{count}/{max}"
+  },
+  "bmb.queue.actionbar": {
+    "fr": "&cBomberman &8» &f{count}/{max} joueurs &8- &7Départ dans &e{seconds}s",
+    "en": "&cBomberman &8» &f{count}/{max} players &8- &7Starting in &e{seconds}s",
+    "de": "&cBomberman &8» &f{count}/{max} Spieler &8- &7Start in &e{seconds}s",
+    "es": "&cBomberman &8» &f{count}/{max} jugadores &8- &7Empieza en &e{seconds}s",
+    "it": "&cBomberman &8» &f{count}/{max} giocatori &8- &7Inizio tra &e{seconds}s",
+    "ru": "&cBomberman &8» &f{count}/{max} игроков &8- &7Старт через &e{seconds}с"
+  },
+  "bmb.queue.retry": {
+    "fr": "&cBomberman &8» &7Impossible de lancer la partie, nouvelle tentative.",
+    "en": "&cBomberman &8» &7Could not start the game, retrying.",
+    "de": "&cBomberman &8» &7Spiel konnte nicht gestartet werden, neuer Versuch.",
+    "es": "&cBomberman &8» &7No se pudo iniciar la partida, reintentando.",
+    "it": "&cBomberman &8» &7Impossibile avviare la partita, nuovo tentativo.",
+    "ru": "&cBomberman &8» &7Не удалось запустить игру, повторная попытка."
+  },
+  "bmb.queue.still-queued": {
+    "fr": "&cBomberman &8» &7La partie a démarré, tu restes dans la file.",
+    "en": "&cBomberman &8» &7The game started, you stay in the queue.",
+    "de": "&cBomberman &8» &7Das Spiel hat begonnen, du bleibst in der Warteschlange.",
+    "es": "&cBomberman &8» &7La partida empezó, sigues en la cola.",
+    "it": "&cBomberman &8» &7La partita è iniziata, resti in coda.",
+    "ru": "&cBomberman &8» &7Игра началась, ты остаёшься в очереди."
+  },
+  "bmb.cmd.started": {
+    "fr": "&aPartie Bomberman lancée.",
+    "en": "&aBomberman game started.",
+    "de": "&aBomberman-Spiel gestartet.",
+    "es": "&aPartida de Bomberman iniciada.",
+    "it": "&aPartita Bomberman avviata.",
+    "ru": "&aИгра Bomberman запущена."
+  },
+  "bmb.cmd.status": {
+    "fr": "&c&lBomberman &7- file : &f{queue}&7, joueurs en partie : &f{playing}",
+    "en": "&c&lBomberman &7- queue: &f{queue}&7, players in game: &f{playing}",
+    "de": "&c&lBomberman &7- Warteschlange: &f{queue}&7, Spieler im Spiel: &f{playing}",
+    "es": "&c&lBomberman &7- cola: &f{queue}&7, jugadores en partida: &f{playing}",
+    "it": "&c&lBomberman &7- coda: &f{queue}&7, giocatori in partita: &f{playing}",
+    "ru": "&c&lBomberman &7- очередь: &f{queue}&7, игроков в игре: &f{playing}"
+  },
+  "bmb.cmd.status-state": {
+    "fr": "&7Etat : &f{state}&7, équipes : rouge, bleu, violet, orange.",
+    "en": "&7State: &f{state}&7, teams: red, blue, purple, orange.",
+    "de": "&7Status: &f{state}&7, Teams: Rot, Blau, Violett, Orange.",
+    "es": "&7Estado: &f{state}&7, equipos: rojo, azul, morado, naranja.",
+    "it": "&7Stato: &f{state}&7, squadre: rosso, blu, viola, arancione.",
+    "ru": "&7Состояние: &f{state}&7, команды: красная, синяя, фиолетовая, оранжевая."
+  },
+  "bmb.cmd.help": {
+    "fr": "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, &f/bm start&7, &f/bm status",
+    "en": "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, &f/bm start&7, &f/bm status",
+    "de": "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, &f/bm start&7, &f/bm status",
+    "es": "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, &f/bm start&7, &f/bm status",
+    "it": "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, &f/bm start&7, &f/bm status",
+    "ru": "&cBomberman &8: &f/bm join&7, &f/bm leave&7, &f/bm menu&7, &f/bm start&7, &f/bm status"
+  }
 }

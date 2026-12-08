@@ -158,32 +158,25 @@ public final class BombermanSession {
                 : value;
     }
 
+    /** Ouvre la salle d'attente : les joueurs sont places dans leurs cellules. */
     public void start(Collection<UUID> candidates) {
+        state = State.LOBBY;
+        lobbyEnd = 0;
+        arena.closeTrapdoors();
         for (UUID uuid : candidates) {
             Player player = Bukkit.getPlayer(uuid);
             if (player != null && player.isOnline()) {
-                join(player, false);
+                join(player, true);
             }
         }
-        if (players.size() < config.minPlayers()) {
-            stop("pas assez de joueurs");
+        if (players.isEmpty()) {
+            stop("bmb.reason.not-enough-players");
             return;
         }
-        state = State.LOBBY;
-        lobbyEnd = System.currentTimeMillis() + config.lobbySeconds() * 1000L;
-        arena.closeTrapdoors();
-        for (BombermanPlayer bomberman : players.values()) {
-            Player player = Bukkit.getPlayer(bomberman.uuid());
-            if (player != null) {
-                showTitle(player, "bmb.lobby.title", "bmb.lobby.subtitle");
-                send(player, "bmb.lobby.header");
-                send(player, "bmb.lobby.cell", "team", teamName(player, bomberman.team()));
-                send(player, "bmb.lobby.tnt-hint", "max", config.maxActiveBombs());
-                send(player, "bmb.lobby.footer");
-            }
-        }
+        updateWaitingTimer(0);
         task = plugin.tasks().timerSeconds(1, 1, this::tick);
-        plugin.getLogger().info("Bomberman: partie lancee avec " + players.size() + " joueurs.");
+        plugin.getLogger().info("Bomberman: salle d'attente ouverte (" + players.size()
+                + " joueur(s), " + config.waitSeconds() + "s a 2 joueurs).");
     }
 
     // ------------------------------------------------------------------
@@ -196,13 +189,24 @@ public final class BombermanSession {
         }
         long now = System.currentTimeMillis();
         if (state == State.LOBBY) {
+            if (lobbyEnd == 0) {
+                for (BombermanPlayer bp : players.values()) {
+                    Player player = Bukkit.getPlayer(bp.uuid());
+                    if (player != null) {
+                        player.sendActionBar(fr.chiasse.bedwars.util.Text.c(text(player,
+                                "bmb.waiting.actionbar", "count", players.size(),
+                                "max", config.maxPlayers())));
+                    }
+                }
+                return;
+            }
             long remaining = Math.max(0, (lobbyEnd - now + 999) / 1000);
             for (BombermanPlayer bp : players.values()) {
                 Player player = Bukkit.getPlayer(bp.uuid());
                 if (player != null) {
                     player.sendActionBar(fr.chiasse.bedwars.util.Text.c(text(player,
-                            "bmb.actionbar.countdown", "seconds", remaining,
-                            "max", config.maxActiveBombs())));
+                            "bmb.waiting.countdown", "seconds", remaining,
+                            "count", players.size(), "max", config.maxPlayers())));
                 }
             }
             if (remaining <= 0) {
@@ -317,7 +321,61 @@ public final class BombermanSession {
         giveCellItems(player, team);
         if (announce) {
             send(player, "bmb.join.team", "team", teamName(player, team));
+            welcome(player);
         }
+        updateWaitingTimer(1);
+    }
+
+    /** Message d'entree dans la salle d'attente. */
+    private void welcome(Player player) {
+        BombermanPlayer bp = players.get(player.getUniqueId());
+        if (bp == null) {
+            return;
+        }
+        showTitle(player, "bmb.lobby.title", "bmb.lobby.subtitle");
+        send(player, "bmb.lobby.header");
+        send(player, "bmb.lobby.cell", "team", teamName(player, bp.team()));
+        send(player, "bmb.waiting.joined", "count", players.size(), "max", config.maxPlayers());
+        send(player, "bmb.waiting.hint", "min", config.minPlayers(),
+                "seconds", config.waitSeconds(), "step", config.waitStepSeconds());
+        send(player, "bmb.lobby.tnt-hint", "max", config.maxActiveBombs());
+        send(player, "bmb.lobby.footer");
+    }
+
+    /** Recalcule le compte a rebours de la salle d'attente. */
+    private void updateWaitingTimer(int delta) {
+        if (state != State.LOBBY) {
+            return;
+        }
+        int size = players.size();
+        if (size >= config.maxPlayers()) {
+            drop();
+            return;
+        }
+        if (size < config.minPlayers()) {
+            lobbyEnd = 0;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long wait = config.waitSeconds() * 1000L;
+        if (lobbyEnd == 0) {
+            lobbyEnd = now + wait;
+        } else if (delta > 0) {
+            lobbyEnd = Math.max(now + 5000L,
+                    lobbyEnd - config.waitStepSeconds() * 1000L);
+        } else if (delta < 0) {
+            lobbyEnd = Math.min(now + wait,
+                    lobbyEnd + config.waitStepSeconds() * 1000L);
+        }
+    }
+
+    /** Demarrage force (rang VIP/admin) : lance la partie sans attendre. */
+    public boolean forceStart() {
+        if (state != State.LOBBY || players.size() < config.minPlayers()) {
+            return false;
+        }
+        drop();
+        return state != State.LOBBY;
     }
 
     public boolean chooseTeam(Player player, BombermanTeam target) {
@@ -433,6 +491,7 @@ public final class BombermanSession {
             return;
         }
         if (state == State.LOBBY || state == State.DROP) {
+            boolean waiting = state == State.LOBBY;
             teams.get(bp.team()).remove(uuid);
             players.remove(uuid);
             Player player = Bukkit.getPlayer(uuid);
@@ -440,7 +499,13 @@ public final class BombermanSession {
                 bp.restore(player);
                 sendToLobby(player);
             }
-            if (players.size() < config.minPlayers() && state == State.LOBBY) {
+            if (waiting) {
+                if (players.isEmpty()) {
+                    stop("bmb.reason.not-enough-players");
+                } else {
+                    updateWaitingTimer(-1);
+                }
+            } else if (players.size() < config.minPlayers()) {
                 stop("bmb.reason.not-enough-players");
             }
             return;

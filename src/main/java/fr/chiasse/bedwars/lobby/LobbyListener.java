@@ -26,6 +26,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -317,10 +318,31 @@ public final class LobbyListener implements Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         if (lobby.spawnLocation() != null && lobby.world() != null) {
             BwApi api = Services.ready() ? Services.api() : null;
-            if (api == null || api.games().byPlayer(event.getPlayer().getUniqueId()).isEmpty()) {
+                        if (api == null || api.games().byPlayer(event.getPlayer().getUniqueId()).isEmpty()) {
                 event.setRespawnLocation(lobby.spawnLocation());
-                plugin.tasks().later(1, () -> lobby.send(event.getPlayer()));
+                plugin.tasks().later(1, () -> {
+                    lobby.send(event.getPlayer());
+                    applyHologramVisibility(event.getPlayer());
+                });
             }
+        }
+    }
+
+    /** Le changement de monde recree le suivi des entites : on re-applique. */
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        plugin.tasks().later(1, () -> applyHologramVisibility(event.getPlayer()));
+    }
+
+    private void applyHologramVisibility(Player player) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        if (lobby.holograms() != null) {
+            lobby.holograms().applyVisibility(player);
+        }
+        if (lobby.npcs() != null) {
+            lobby.npcs().applyVisibility(player);
         }
     }
 

@@ -64,6 +64,10 @@ public final class ParkourManager {
         if (run.finished) {
             return;
         }
+        if (leftCourse(player, run)) {
+            cancel(player);
+            return;
+        }
         int next = run.checkpoint + 1;
         if (next < LobbyLayout.PARKOUR.size() && near(player, next, 1.7)) {
             run.checkpoint = next;
@@ -107,12 +111,54 @@ public final class ParkourManager {
         return dx * dx + dz * dz <= radius * radius;
     }
 
+    /**
+     * Vrai si le joueur a quitte le trace : loin des deux pads encadrant sa
+     * progression, ou passe sous le parcours.
+     */
+    private boolean leftCourse(Player player, Run run) {
+        if (onPlatform(player)) {
+            return false;
+        }
+        int next = Math.min(run.checkpoint + 1, LobbyLayout.PARKOUR.size() - 1);
+        if (!horizontallyNear(player, run.checkpoint, 6.0)
+                && !horizontallyNear(player, next, 6.0)) {
+            return true;
+        }
+        int currentY = LobbyLayout.PARKOUR.get(run.checkpoint)[2];
+        int nextY = LobbyLayout.PARKOUR.get(next)[2];
+        return player.getLocation().getY() < Math.min(currentY, nextY) - 2;
+    }
+
+    /** Vrai si le joueur se tient sur l'une des plateformes du parcours. */
+    private boolean onPlatform(Player player) {
+        for (int[] point : LobbyLayout.PARKOUR) {
+            if (Math.abs(player.getX() - point[0]) <= 3.0
+                    && Math.abs(player.getZ() - point[1]) <= 3.0
+                    && Math.abs(player.getY() - point[2]) <= 2.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean horizontallyNear(Player player, int index, double radius) {
+        Location target = LobbyLayout.parkourPlatform(lobby.world(), index);
+        double dx = player.getX() - target.getX();
+        double dz = player.getZ() - target.getZ();
+        return dx * dx + dz * dz <= radius * radius;
+    }
+
+    private void cancel(Player player) {
+        runs.remove(player.getUniqueId());
+        plugin.messages().send(player, "parkour.cancelled");
+    }
+
     public void start(Player player) {
         Run run = new Run();
         run.startedAt = System.currentTimeMillis();
         run.checkpoint = 0;
         runs.put(player.getUniqueId(), run);
-        plugin.messages().sendRaw(player, "&bParcours &8» &7Go ! Le chrono démarre.");
+        plugin.messages().send(player, "parkour.start");
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.6f, 1.6f);
     }
 
@@ -122,7 +168,7 @@ public final class ParkourManager {
         runs.remove(player.getUniqueId());
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
         player.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 60, 0.5, 1, 0.5, 0.2);
-        plugin.messages().sendRaw(player, "&bParcours &8» &aTerminé en &f" + format(millis) + "&a !");
+        plugin.messages().send(player, "parkour.finished", "time", format(millis));
 
         BwApi api = Services.ready() ? Services.api() : null;
         if (api == null) {
@@ -133,7 +179,7 @@ public final class ParkourManager {
         long best = profile.trainingRecords.getOrDefault(BEST_KEY, Long.MAX_VALUE);
         if (millis < best) {
             profile.trainingRecords.put(BEST_KEY, millis);
-            plugin.messages().sendRaw(player, "&bParcours &8» &eNouveau record personnel !");
+            plugin.messages().send(player, "parkour.record");
         }
         long today = LocalDate.now().toEpochDay();
         long lastRewardDay = profile.trainingRecords.getOrDefault(REWARD_KEY + "_date", 0L);
@@ -142,7 +188,7 @@ public final class ParkourManager {
             profile.coins += rewardCoins;
             profile.xp += xp;
             profile.trainingRecords.put(REWARD_KEY + "_date", today);
-            plugin.messages().sendRaw(player, "&6Récompense &8» &a+" + rewardCoins + " pièces &7et &b+" + xp + " XP");
+            plugin.messages().send(player, "parkour.reward", "coins", rewardCoins, "xp", xp);
         }
         profile.dirty = true;
         api.profiles().markDirty(profile);
@@ -153,7 +199,7 @@ public final class ParkourManager {
         runs.remove(player.getUniqueId());
         if (teleport) {
             player.teleport(LobbyLayout.parkourPlatform(lobby.world(), 0));
-            plugin.messages().sendRaw(player, "&bParcours &8» &7Retour au départ.");
+            plugin.messages().send(player, "parkour.reset");
         }
     }
 
@@ -162,7 +208,17 @@ public final class ParkourManager {
     }
 
     public void tick() {
-        if (!enabled || runs.isEmpty()) {
+        if (!enabled || lobby.world() == null) {
+            return;
+        }
+        // Filet de securite : le depart est aussi detecte sans mouvement
+        // (téléportation, connexion sur la plaque).
+        for (Player online : lobby.world().getPlayers()) {
+            if (!runs.containsKey(online.getUniqueId()) && onStartPlate(online)) {
+                start(online);
+            }
+        }
+        if (runs.isEmpty()) {
             return;
         }
         for (Map.Entry<UUID, Run> entry : new HashMap<>(runs).entrySet()) {
@@ -173,6 +229,10 @@ public final class ParkourManager {
             }
             Run run = entry.getValue();
             if (run.finished) {
+                continue;
+            }
+            if (leftCourse(player, run)) {
+                cancel(player);
                 continue;
             }
             long elapsed = System.currentTimeMillis() - run.startedAt;

@@ -15,7 +15,12 @@ public final class LobbyLayout {
     public static final int ISLAND_RADIUS = 17;
 
     /** Version de la disposition du lobby, utilisee pour migrer les anciens mondes. */
-    public static final int LAYOUT_VERSION = 2;
+    public static final int LAYOUT_VERSION = 3;
+
+    /** Campagne autour du chateau. */
+    public static final int COUNTRYSIDE_RADIUS = 72;
+    public static final int COUNTRYSIDE_GAP = 17;
+    public static final int CLOUD_Y = 104;
 
     /** Emprise du chateau central (le cote nord est decale pour le parkour). */
     public static final int CASTLE_MIN_X = -14;

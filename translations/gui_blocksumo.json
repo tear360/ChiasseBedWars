@@ -1,0 +1,730 @@
+{
+  "bsumo.disabled": {
+    "fr": "&dBlockSumo &8» &cCe mode est désactivé.",
+    "en": "&dBlockSumo &8» &cThis mode is disabled.",
+    "de": "&dBlockSumo &8» &cDieser Modus ist deaktiviert.",
+    "es": "&dBlockSumo &8» &cEste modo está desactivado.",
+    "it": "&dBlockSumo &8» &cQuesta modalità è disattivata.",
+    "ru": "&dBlockSumo &8» &cЭтот режим отключён."
+  },
+  "bsumo.full": {
+    "fr": "&cLa partie est pleine.",
+    "en": "&cThe game is full.",
+    "de": "&cDas Spiel ist voll.",
+    "es": "&cLa partida está llena.",
+    "it": "&cLa partita è piena.",
+    "ru": "&cИгра заполнена."
+  },
+  "bsumo.not-playing": {
+    "fr": "&cTu n'es pas dans une partie BlockSumo.",
+    "en": "&cYou are not in a BlockSumo game.",
+    "de": "&cDu bist in keinem BlockSumo-Spiel.",
+    "es": "&cNo estás en una partida de BlockSumo.",
+    "it": "&cNon sei in una partita BlockSumo.",
+    "ru": "&cТы не в игре BlockSumo."
+  },
+  "bsumo.start.title": {
+    "fr": "&d&lBLOCKSUMO",
+    "en": "&d&lBLOCKSUMO",
+    "de": "&d&lBLOCKSUMO",
+    "es": "&d&lBLOCKSUMO",
+    "it": "&d&lBLOCKSUMO",
+    "ru": "&d&lBLOCKSUMO"
+  },
+  "bsumo.start.subtitle": {
+    "fr": "&fEn attente &8- &7{count}/{max} joueurs &8| &c{lives} vies",
+    "en": "&fWaiting &8- &7{count}/{max} players &8| &c{lives} lives",
+    "de": "&fWarten &8- &7{count}/{max} Spieler &8| &c{lives} Leben",
+    "es": "&fEsperando &8- &7{count}/{max} jugadores &8| &c{lives} vidas",
+    "it": "&fIn attesa &8- &7{count}/{max} giocatori &8| &c{lives} vite",
+    "ru": "&fОжидание &8- &7{count}/{max} игроков &8| &c{lives} жизней"
+  },
+  "bsumo.start.message": {
+    "fr": "&7La partie démarre à &f{min} &7joueurs : &f{seconds}s&7, &f-{step}s&7 par joueur en plus. Tu as &c{lives} vies&7.",
+    "en": "&7The game starts at &f{min} &7players: &f{seconds}s&7, &f-{step}s&7 per extra player. You have &c{lives} lives&7.",
+    "de": "&7Das Spiel startet bei &f{min} &7Spielern: &f{seconds}s&7, &f-{step}s&7 pro weiterem Spieler. Du hast &c{lives} Leben&7.",
+    "es": "&7La partida empieza con &f{min} &7jugadores: &f{seconds}s&7, &f-{step}s&7 por jugador extra. Tienes &c{lives} vidas&7.",
+    "it": "&7La partita inizia con &f{min} &7giocatori: &f{seconds}s&7, &f-{step}s&7 per giocatore extra. Hai &c{lives} vite&7.",
+    "ru": "&7Игра начнётся с &f{min} &7игроков: &f{seconds}с&7, &f-{step}с&7 за каждого следующего. У тебя &c{lives} жизней&7."
+  },
+  "bsumo.countdown": {
+    "fr": "&eDépart dans &c{seconds}s &8- &c{lives} vies",
+    "en": "&eStarting in &c{seconds}s &8- &c{lives} lives",
+    "de": "&eStart in &c{seconds}s &8- &c{lives} Leben",
+    "es": "&eEmpieza en &c{seconds}s &8- &c{lives} vidas",
+    "it": "&eInizio tra &c{seconds}s &8- &c{lives} vite",
+    "ru": "&eСтарт через &c{seconds}с &8- &c{lives} жизней"
+  },
+  "bsumo.go.title": {
+    "fr": "&a&lGO !",
+    "en": "&a&lGO!",
+    "de": "&a&lLOS!",
+    "es": "&a&l¡YA!",
+    "it": "&a&lVIA!",
+    "ru": "&a&lСТАРТ!"
+  },
+  "bsumo.go.subtitle": {
+    "fr": "&7Pousse les autres dans le vide.",
+    "en": "&7Push the others into the void.",
+    "de": "&7Stoße die anderen in die Leere.",
+    "es": "&7Empuja a los demás al vacío.",
+    "it": "&7Spingi gli altri nel vuoto.",
+    "ru": "&7Сталкивай других в пустоту."
+  },
+  "bsumo.life.lost.message": {
+    "fr": "&cVie perdue ! &7Il te reste &c{lives}&7/&c{max}&7 vie(s).",
+    "en": "&cLife lost! &7You have &c{lives}&7/&c{max}&7 left.",
+    "de": "&cLeben verloren! &7Dir bleiben &c{lives}&7/&c{max}&7.",
+    "es": "&c¡Vida perdida! &7Te quedan &c{lives}&7/&c{max}&7.",
+    "it": "&cVita persa! &7Te ne restano &c{lives}&7/&c{max}&7.",
+    "ru": "&cЖизнь потеряна! &7Осталось &c{lives}&7/&c{max}&7."
+  },
+  "bsumo.life.lost.title": {
+    "fr": "&c&lVIE PERDUE",
+    "en": "&c&lLIFE LOST",
+    "de": "&c&lLEBEN VERLOREN",
+    "es": "&c&lVIDA PERDIDA",
+    "it": "&c&lVITA PERSA",
+    "ru": "&c&lЖИЗНЬ ПОТЕРЯНА"
+  },
+  "bsumo.life.lost.subtitle": {
+    "fr": "&7Il te reste &c{lives} &7vie(s)",
+    "en": "&7You have &c{lives} &7life/lives left",
+    "de": "&7Dir bleiben &c{lives} &7Leben",
+    "es": "&7Te quedan &c{lives} &7vidas",
+    "it": "&7Ti restano &c{lives} &7vite",
+    "ru": "&7Осталось &c{lives} &7жизней"
+  },
+  "bsumo.lives.actionbar": {
+    "fr": "&c{lives}&7/&c{max} vies &8| &7{players} joueur(s)",
+    "en": "&c{lives}&7/&c{max} lives &8| &7{players} player(s)",
+    "de": "&c{lives}&7/&c{max} Leben &8| &7{players} Spieler",
+    "es": "&c{lives}&7/&c{max} vidas &8| &7{players} jugador(es)",
+    "it": "&c{lives}&7/&c{max} vite &8| &7{players} giocatore/i",
+    "ru": "&c{lives}&7/&c{max} жизней &8| &7{players} игрок(ов)"
+  },
+  "bsumo.eliminated.title": {
+    "fr": "&c&lÉLIMINÉ",
+    "en": "&c&lELIMINATED",
+    "de": "&c&lELIMINIERT",
+    "es": "&c&lELIMINADO",
+    "it": "&c&lELIMINATO",
+    "ru": "&c&lВЫБЫЛ"
+  },
+  "bsumo.eliminated.subtitle": {
+    "fr": "&7Tu passes en spectateur.",
+    "en": "&7You are now a spectator.",
+    "de": "&7Du bist jetzt Zuschauer.",
+    "es": "&7Ahora eres espectador.",
+    "it": "&7Ora sei spettatore.",
+    "ru": "&7Теперь ты наблюдатель."
+  },
+  "bsumo.player.eliminated": {
+    "fr": "&dBlockSumo &8» &f{player} &7n'a plus de vie.",
+    "en": "&dBlockSumo &8» &f{player} &7is out of lives.",
+    "de": "&dBlockSumo &8» &f{player} &7hat keine Leben mehr.",
+    "es": "&dBlockSumo &8» &f{player} &7se quedó sin vidas.",
+    "it": "&dBlockSumo &8» &f{player} &7non ha più vite.",
+    "ru": "&dBlockSumo &8» &f{player} &7потерял все жизни."
+  },
+  "bsumo.win.title": {
+    "fr": "&d&lVICTOIRE",
+    "en": "&d&lVICTORY",
+    "de": "&d&lSIEG",
+    "es": "&d&lVICTORIA",
+    "it": "&d&lVITTORIA",
+    "ru": "&d&lПОБЕДА"
+  },
+  "bsumo.win.subtitle": {
+    "fr": "&7Dernier survivant : &f{player}",
+    "en": "&7Last survivor: &f{player}",
+    "de": "&7Letzter Überlebender: &f{player}",
+    "es": "&7Último superviviente: &f{player}",
+    "it": "&7Ultimo sopravvissuto: &f{player}",
+    "ru": "&7Последний выживший: &f{player}"
+  },
+  "bsumo.win.message": {
+    "fr": "&dBlockSumo &8» &6{player} &fremporte la partie avec &c{lives} &fvie(s) !",
+    "en": "&dBlockSumo &8» &6{player} &fwins the game with &c{lives} &flife/lives left!",
+    "de": "&dBlockSumo &8» &6{player} &fgewinnt mit &c{lives} &fLeben!",
+    "es": "&dBlockSumo &8» &6{player} &fgana la partida con &c{lives} &fvidas!",
+    "it": "&dBlockSumo &8» &6{player} &fvince la partita con &c{lives} &fvite!",
+    "ru": "&dBlockSumo &8» &6{player} &fпобеждает с &c{lives} &fжизнями!"
+  },
+  "bsumo.draw.title": {
+    "fr": "&e&lMATCH NUL",
+    "en": "&e&lDRAW",
+    "de": "&e&lUNENTSCHIEDEN",
+    "es": "&e&lEMPATE",
+    "it": "&e&lPAREGGIO",
+    "ru": "&e&lНИЧЬЯ"
+  },
+  "bsumo.draw.message": {
+    "fr": "&dBlockSumo &8» &eMatch nul.",
+    "en": "&dBlockSumo &8» &eDraw.",
+    "de": "&dBlockSumo &8» &eUnentschieden.",
+    "es": "&dBlockSumo &8» &eEmpate.",
+    "it": "&dBlockSumo &8» &ePareggio.",
+    "ru": "&dBlockSumo &8» &eНичья."
+  },
+  "bsumo.separator.header": {
+    "fr": "&8&m---------------- &d&lBLOCKSUMO &8&m----------------",
+    "en": "&8&m---------------- &d&lBLOCKSUMO &8&m----------------",
+    "de": "&8&m---------------- &d&lBLOCKSUMO &8&m----------------",
+    "es": "&8&m---------------- &d&lBLOCKSUMO &8&m----------------",
+    "it": "&8&m---------------- &d&lBLOCKSUMO &8&m----------------",
+    "ru": "&8&m---------------- &d&lBLOCKSUMO &8&m----------------"
+  },
+  "bsumo.separator.footer": {
+    "fr": "&8&m--------------------------------------------",
+    "en": "&8&m--------------------------------------------",
+    "de": "&8&m--------------------------------------------",
+    "es": "&8&m--------------------------------------------",
+    "it": "&8&m--------------------------------------------",
+    "ru": "&8&m--------------------------------------------"
+  },
+  "bsumo.stop": {
+    "fr": "&dBlockSumo &8» &7Partie terminée &8(&f{reason}&8).",
+    "en": "&dBlockSumo &8» &7Game over &8(&f{reason}&8).",
+    "de": "&dBlockSumo &8» &7Spiel beendet &8(&f{reason}&8).",
+    "es": "&dBlockSumo &8» &7Partida terminada &8(&f{reason}&8).",
+    "it": "&dBlockSumo &8» &7Partita terminata &8(&f{reason}&8).",
+    "ru": "&dBlockSumo &8» &7Игра завершена &8(&f{reason}&8)."
+  },
+  "bsumo.reason.finished": {
+    "fr": "terminé",
+    "en": "finished",
+    "de": "beendet",
+    "es": "terminada",
+    "it": "terminata",
+    "ru": "завершено"
+  },
+  "bsumo.reason.not-enough-players": {
+    "fr": "pas assez de joueurs",
+    "en": "not enough players",
+    "de": "nicht genug Spieler",
+    "es": "jugadores insuficientes",
+    "it": "giocatori insufficienti",
+    "ru": "недостаточно игроков"
+  },
+  "bsumo.reason.disconnect": {
+    "fr": "déconnexion",
+    "en": "disconnection",
+    "de": "Verbindungsabbruch",
+    "es": "desconexión",
+    "it": "disconnessione",
+    "ru": "отключение"
+  },
+  "bsumo.reason.abandon": {
+    "fr": "abandon",
+    "en": "abandon",
+    "de": "Aufgabe",
+    "es": "abandono",
+    "it": "abbandono",
+    "ru": "выход"
+  },
+  "bsumo.reason.void": {
+    "fr": "chute dans le vide",
+    "en": "fall into the void",
+    "de": "Sturz ins Leere",
+    "es": "caída al vacío",
+    "it": "caduta nel vuoto",
+    "ru": "падение в пустоту"
+  },
+  "bsumo.reason.death": {
+    "fr": "mort",
+    "en": "death",
+    "de": "Tod",
+    "es": "muerte",
+    "it": "morte",
+    "ru": "смерть"
+  },
+  "bsumo.reason.stopped": {
+    "fr": "arrêt du serveur",
+    "en": "server shutdown",
+    "de": "Serverstopp",
+    "es": "parada del servidor",
+    "it": "arresto del server",
+    "ru": "остановка сервера"
+  },
+  "bsumo.wool.name": {
+    "fr": "&f&lLaine de BlockSumo",
+    "en": "&f&lBlockSumo wool",
+    "de": "&f&lBlockSumo-Wolle",
+    "es": "&f&lLana de BlockSumo",
+    "it": "&f&lLana di BlockSumo",
+    "ru": "&f&lШерсть BlockSumo"
+  },
+  "bsumo.wool.lore1": {
+    "fr": "&7Disparaît toute seule au bout de &f{seconds}s&7.",
+    "en": "&7Disappears by itself after &f{seconds}s&7.",
+    "de": "&7Verschwindet nach &f{seconds}s&7 von selbst.",
+    "es": "&7Desaparece sola tras &f{seconds}s&7.",
+    "it": "&7Sparisce da sola dopo &f{seconds}s&7.",
+    "ru": "&7Исчезает сама через &f{seconds}с&7."
+  },
+  "bsumo.wool.lore2": {
+    "fr": "&8Pose tes ponts, puis avance vite.",
+    "en": "&8Build your bridges, then move fast.",
+    "de": "&8Baue deine Brücken und sei schnell.",
+    "es": "&8Construye tus puentes y avanza rápido.",
+    "it": "&8Costruisci i ponti e muoviti in fretta.",
+    "ru": "&8Строй мосты и двигайся быстро."
+  },
+  "bsumo.wool.placed": {
+    "fr": "&7Cette laine disparaît dans &f{seconds}s&7.",
+    "en": "&7This wool disappears in &f{seconds}s&7.",
+    "de": "&7Diese Wolle verschwindet in &f{seconds}s&7.",
+    "es": "&7Esta lana desaparece en &f{seconds}s&7.",
+    "it": "&7Questa lana sparisce tra &f{seconds}s&7.",
+    "ru": "&7Эта шерсть исчезнет через &f{seconds}с&7."
+  },
+  "bsumo.shears.name": {
+    "fr": "&f&lCisailles",
+    "en": "&f&lShears",
+    "de": "&f&lSchere",
+    "es": "&f&lTijeras",
+    "it": "&f&lCesoie",
+    "ru": "&f&lНожницы"
+  },
+  "bsumo.shears.lore1": {
+    "fr": "&7Casse la laine instantanément,",
+    "en": "&7Breaks wool instantly,",
+    "de": "&7Zerschneidet Wolle sofort,",
+    "es": "&7Rompe la lana al instante,",
+    "it": "&7Taglia la lana all'istante,",
+    "ru": "&7Мгновенно ломает шерсть,"
+  },
+  "bsumo.shears.lore2": {
+    "fr": "&7la tienne comme celle des autres.",
+    "en": "&7yours as well as others'.",
+    "de": "&7deine wie die der anderen.",
+    "es": "&7la tuya y la de los demás.",
+    "it": "&7la tua e quella degli altri.",
+    "ru": "&7твою и чужую."
+  },
+  "bsumo.power.usage": {
+    "fr": "&eClic droit pour utiliser.",
+    "en": "&eRight-click to use.",
+    "de": "&eRechtsklick zum Benutzen.",
+    "es": "&eClic derecho para usar.",
+    "it": "&eClic destro per usare.",
+    "ru": "&eПКМ, чтобы использовать."
+  },
+  "bsumo.power.trident.name": {
+    "fr": "&b&lTrident explosif",
+    "en": "&b&lExplosive trident",
+    "de": "&b&lExplosiver Dreizack",
+    "es": "&b&lTridente explosivo",
+    "it": "&b&lTridente esplosivo",
+    "ru": "&b&lВзрывной трезубец"
+  },
+  "bsumo.power.trident.desc": {
+    "fr": "&7Lance un trident qui explose à l'impact.",
+    "en": "&7Throws a trident that explodes on impact.",
+    "de": "&7Wirft einen Dreizack, der beim Aufprall explodiert.",
+    "es": "&7Lanza un tridente que explota al impactar.",
+    "it": "&7Lancia un tridente che esplode all'impatto.",
+    "ru": "&7Бросает трезубец, взрывающийся при попадании."
+  },
+  "bsumo.power.egg.name": {
+    "fr": "&e&lŒuf d'échange",
+    "en": "&e&lSwap egg",
+    "de": "&e&lTausch-Ei",
+    "es": "&e&lHuevo de intercambio",
+    "it": "&e&lUovo di scambio",
+    "ru": "&e&lЯйцо обмена"
+  },
+  "bsumo.power.egg.desc": {
+    "fr": "&7Échange ta position avec un autre joueur.",
+    "en": "&7Swaps your position with another player.",
+    "de": "&7Tauscht deine Position mit einem anderen Spieler.",
+    "es": "&7Intercambia tu posición con otro jugador.",
+    "it": "&7Scambia la tua posizione con un altro giocatore.",
+    "ru": "&7Меняет твою позицию с другим игроком."
+  },
+  "bsumo.power.snowball.name": {
+    "fr": "&f&lBoule de neige",
+    "en": "&f&lSnowball",
+    "de": "&f&lSchneeball",
+    "es": "&f&lBola de nieve",
+    "it": "&f&lPalla di neve",
+    "ru": "&f&lСнежок"
+  },
+  "bsumo.power.snowball.desc": {
+    "fr": "&7Projette un joueur très loin.",
+    "en": "&7Sends a player flying far away.",
+    "de": "&7Schleudert einen Spieler weit weg.",
+    "es": "&7Lanza a un jugador muy lejos.",
+    "it": "&7Scaglia un giocatore molto lontano.",
+    "ru": "&7Отбрасывает игрока очень далеко."
+  },
+  "bsumo.power.wind.name": {
+    "fr": "&a&lCharge de vent",
+    "en": "&a&lWind charge",
+    "de": "&a&lWindladung",
+    "es": "&a&lCarga de viento",
+    "it": "&a&lCarica di vento",
+    "ru": "&a&lЗаряд ветра"
+  },
+  "bsumo.power.wind.desc": {
+    "fr": "&7Repousse tous les joueurs proches.",
+    "en": "&7Pushes back every nearby player.",
+    "de": "&7Stößt alle Spieler in der Nähe zurück.",
+    "es": "&7Empuja a todos los jugadores cercanos.",
+    "it": "&7Respinge tutti i giocatori vicini.",
+    "ru": "&7Отталкивает всех игроков рядом."
+  },
+  "bsumo.power.swapped": {
+    "fr": "&dÉchange &8» &fTu as changé de place avec &d{player}&f !",
+    "en": "&dSwap &8» &fYou swapped places with &d{player}&f!",
+    "de": "&dTausch &8» &fDu hast mit &d{player} &fdie Plätze getauscht!",
+    "es": "&dIntercambio &8» &f¡Has cambiado de sitio con &d{player}&f!",
+    "it": "&dScambio &8» &fHai scambiato posto con &d{player}&f!",
+    "ru": "&dОбмен &8» &fТы поменялся местами с &d{player}&f!"
+  },
+  "bsumo.power.no-target": {
+    "fr": "&7Aucun autre joueur à échanger.",
+    "en": "&7No other player to swap with.",
+    "de": "&7Kein anderer Spieler zum Tauschen.",
+    "es": "&7No hay otro jugador con quien intercambiar.",
+    "it": "&7Nessun altro giocatore con cui scambiare.",
+    "ru": "&7Некого обменять."
+  },
+  "bsumo.power.wind.count": {
+    "fr": "&aCharge de vent &8» &f{count} joueur(s) repoussé(s).",
+    "en": "&aWind charge &8» &f{count} player(s) pushed back.",
+    "de": "&aWindladung &8» &f{count} Spieler zurückgestoßen.",
+    "es": "&aCarga de viento &8» &f{count} jugador(es) empujado(s).",
+    "it": "&aCarica di vento &8» &f{count} giocatore/i respinto/i.",
+    "ru": "&aЗаряд ветра &8» &fотброшено игроков: {count}."
+  },
+  "bsumo.bounds.height": {
+    "fr": "&cLimite de hauteur : retour sur ton île.",
+    "en": "&cHeight limit: back to your island.",
+    "de": "&cHöhenlimit: zurück auf deine Insel.",
+    "es": "&cLímite de altura: vuelta a tu isla.",
+    "it": "&cLimite di altezza: ritorno alla tua isola.",
+    "ru": "&cЛимит высоты: возврат на твой остров."
+  },
+  "bsumo.bounds.zone": {
+    "fr": "&cLimite de l'arène : retour sur ton île.",
+    "en": "&cArena limit: back to your island.",
+    "de": "&cArenagrenze: zurück auf deine Insel.",
+    "es": "&cLímite de la arena: vuelta a tu isla.",
+    "it": "&cLimite dell'arena: ritorno alla tua isola.",
+    "ru": "&cГраница арены: возврат на твой остров."
+  },
+  "bsumo.queue.already": {
+    "fr": "&7Tu es déjà dans la file BlockSumo.",
+    "en": "&7You are already in the BlockSumo queue.",
+    "de": "&7Du bist bereits in der BlockSumo-Warteschlange.",
+    "es": "&7Ya estás en la cola de BlockSumo.",
+    "it": "&7Sei già nella coda di BlockSumo.",
+    "ru": "&7Ты уже в очереди BlockSumo."
+  },
+  "bsumo.queue.already-game": {
+    "fr": "&cTu es déjà dans une partie BlockSumo.",
+    "en": "&cYou are already in a BlockSumo game.",
+    "de": "&cDu bist bereits in einem BlockSumo-Spiel.",
+    "es": "&cYa estás en una partida de BlockSumo.",
+    "it": "&cSei già in una partita BlockSumo.",
+    "ru": "&cТы уже в игре BlockSumo."
+  },
+  "bsumo.queue.joined": {
+    "fr": "&dBlockSumo &8» &fFile rejointe. &7{count}/{max} joueurs.",
+    "en": "&dBlockSumo &8» &fQueue joined. &7{count}/{max} players.",
+    "de": "&dBlockSumo &8» &fWarteschlange beigetreten. &7{count}/{max} Spieler.",
+    "es": "&dBlockSumo &8» &fTe uniste a la cola. &7{count}/{max} jugadores.",
+    "it": "&dBlockSumo &8» &fCoda unita. &7{count}/{max} giocatori.",
+    "ru": "&dBlockSumo &8» &fТы в очереди. &7{count}/{max} игроков."
+  },
+  "bsumo.queue.hint": {
+    "fr": "&7La partie démarre à &f{minimum} &7joueurs.",
+    "en": "&7The game starts with &f{minimum} &7players.",
+    "de": "&7Das Spiel startet mit &f{minimum} &7Spielern.",
+    "es": "&7La partida empieza con &f{minimum} &7jugadores.",
+    "it": "&7La partita inizia con &f{minimum} &7giocatori.",
+    "ru": "&7Игра начнётся с &f{minimum} &7игроками."
+  },
+  "bsumo.queue.countdown": {
+    "fr": "&eDépart dans &c{seconds}s &8- &7{count}/{max}",
+    "en": "&eStarting in &c{seconds}s &8- &7{count}/{max}",
+    "de": "&eStart in &c{seconds}s &8- &7{count}/{max}",
+    "es": "&eEmpieza en &c{seconds}s &8- &7{count}/{max}",
+    "it": "&eInizio tra &c{seconds}s &8- &7{count}/{max}",
+    "ru": "&eСтарт через &c{seconds}с &8- &7{count}/{max}"
+  },
+  "bsumo.queue.title": {
+    "fr": "&d&lBLOCKSUMO",
+    "en": "&d&lBLOCKSUMO",
+    "de": "&d&lBLOCKSUMO",
+    "es": "&d&lBLOCKSUMO",
+    "it": "&d&lBLOCKSUMO",
+    "ru": "&d&lBLOCKSUMO"
+  },
+  "bsumo.queue.subtitle": {
+    "fr": "&fFile &d{count}&8/&7{max} joueurs",
+    "en": "&fQueue &d{count}&8/&7{max} players",
+    "de": "&fWarteschlange &d{count}&8/&7{max} Spieler",
+    "es": "&fCola &d{count}&8/&7{max} jugadores",
+    "it": "&fCoda &d{count}&8/&7{max} giocatori",
+    "ru": "&fОчередь &d{count}&8/&7{max} игроков"
+  },
+  "bsumo.queue.left": {
+    "fr": "&dBlockSumo &8» &7File quittée.",
+    "en": "&dBlockSumo &8» &7Left the queue.",
+    "de": "&dBlockSumo &8» &7Warteschlange verlassen.",
+    "es": "&dBlockSumo &8» &7Saliste de la cola.",
+    "it": "&dBlockSumo &8» &7Hai lasciato la coda.",
+    "ru": "&dBlockSumo &8» &7Ты покинул очередь."
+  },
+  "bsumo.queue.running": {
+    "fr": "&dBlockSumo &8» &7Une partie est en cours, tu restes dans la file.",
+    "en": "&dBlockSumo &8» &7A game is running, you stay in the queue.",
+    "de": "&dBlockSumo &8» &7Ein Spiel läuft, du bleibst in der Warteschlange.",
+    "es": "&dBlockSumo &8» &7Hay una partida en curso, sigues en la cola.",
+    "it": "&dBlockSumo &8» &7Una partita è in corso, resti in coda.",
+    "ru": "&dBlockSumo &8» &7Идёт игра, ты остаёшься в очереди."
+  },
+  "bsumo.queue.retry": {
+    "fr": "&cLa partie n'a pas pu démarrer, tu restes dans la file.",
+    "en": "&cThe game could not start, you stay in the queue.",
+    "de": "&cDas Spiel konnte nicht starten, du bleibst in der Warteschlange.",
+    "es": "&cLa partida no pudo empezar, sigues en la cola.",
+    "it": "&cLa partita non è potuta partire, resti in coda.",
+    "ru": "&cИгра не смогла начаться, ты остаёшься в очереди."
+  },
+  "bsumo.queue.not-enough": {
+    "fr": "&cFile insuffisante : {current}/{minimum}.",
+    "en": "&cNot enough players: {current}/{minimum}.",
+    "de": "&cNicht genug Spieler: {current}/{minimum}.",
+    "es": "&cJugadores insuficientes: {current}/{minimum}.",
+    "it": "&cGiocatori insufficienti: {current}/{minimum}.",
+    "ru": "&cНедостаточно игроков: {current}/{minimum}."
+  },
+  "bsumo.cmd.disabled": {
+    "fr": "&cBlockSumo est désactivé.",
+    "en": "&cBlockSumo is disabled.",
+    "de": "&cBlockSumo ist deaktiviert.",
+    "es": "&cBlockSumo está desactivado.",
+    "it": "&cBlockSumo è disattivato.",
+    "ru": "&cBlockSumo отключён."
+  },
+  "bsumo.cmd.only-player": {
+    "fr": "&cCommande réservée aux joueurs.",
+    "en": "&cPlayers only.",
+    "de": "&cNur für Spieler.",
+    "es": "&cSolo para jugadores.",
+    "it": "&cSolo per giocatori.",
+    "ru": "&cТолько для игроков."
+  },
+  "bsumo.cmd.no-perm": {
+    "fr": "&cTu n'as pas la permission.",
+    "en": "&cYou do not have permission.",
+    "de": "&cDu hast keine Berechtigung.",
+    "es": "&cNo tienes permiso.",
+    "it": "&cNon hai il permesso.",
+    "ru": "&cУ тебя нет прав."
+  },
+  "bsumo.cmd.started": {
+    "fr": "&aPartie BlockSumo lancée.",
+    "en": "&aBlockSumo game started.",
+    "de": "&aBlockSumo-Spiel gestartet.",
+    "es": "&aPartida de BlockSumo iniciada.",
+    "it": "&aPartita BlockSumo avviata.",
+    "ru": "&aИгра BlockSumo запущена."
+  },
+  "bsumo.cmd.status": {
+    "fr": "&d&lBlockSumo &7- file : &f{queue}&7, en jeu : &f{playing}",
+    "en": "&d&lBlockSumo &7- queue: &f{queue}&7, playing: &f{playing}",
+    "de": "&d&lBlockSumo &7- Warteschlange: &f{queue}&7, im Spiel: &f{playing}",
+    "es": "&d&lBlockSumo &7- cola: &f{queue}&7, en juego: &f{playing}",
+    "it": "&d&lBlockSumo &7- coda: &f{queue}&7, in gioco: &f{playing}",
+    "ru": "&d&lBlockSumo &7- очередь: &f{queue}&7, в игре: &f{playing}"
+  },
+  "bsumo.cmd.help": {
+    "fr": "&dBlockSumo &8: &f/bsumo join&7, &f/bsumo leave&7, &f/bsumo menu&7, &f/bsumo start&7, &f/bsumo status",
+    "en": "&dBlockSumo &8: &f/bsumo join&7, &f/bsumo leave&7, &f/bsumo menu&7, &f/bsumo start&7, &f/bsumo status",
+    "de": "&dBlockSumo &8: &f/bsumo join&7, &f/bsumo leave&7, &f/bsumo menu&7, &f/bsumo start&7, &f/bsumo status",
+    "es": "&dBlockSumo &8: &f/bsumo join&7, &f/bsumo leave&7, &f/bsumo menu&7, &f/bsumo start&7, &f/bsumo status",
+    "it": "&dBlockSumo &8: &f/bsumo join&7, &f/bsumo leave&7, &f/bsumo menu&7, &f/bsumo start&7, &f/bsumo status",
+    "ru": "&dBlockSumo &8: &f/bsumo join&7, &f/bsumo leave&7, &f/bsumo menu&7, &f/bsumo start&7, &f/bsumo status"
+  },
+  "gui.blocksumo.menu.title": {
+    "fr": "&8BlockSumo",
+    "en": "&8BlockSumo",
+    "de": "&8BlockSumo",
+    "es": "&8BlockSumo",
+    "it": "&8BlockSumo",
+    "ru": "&8BlockSumo"
+  },
+  "gui.blocksumo.menu.intro.name": {
+    "fr": "&f&lBLOCKSUMO",
+    "en": "&f&lBLOCKSUMO",
+    "de": "&f&lBLOCKSUMO",
+    "es": "&f&lBLOCKSUMO",
+    "it": "&f&lBLOCKSUMO",
+    "ru": "&f&lBLOCKSUMO"
+  },
+  "gui.blocksumo.menu.intro.line1": {
+    "fr": "&7Huit îles dans le vide,",
+    "en": "&7Eight islands in the void,",
+    "de": "&7Acht Inseln in der Leere,",
+    "es": "&7Ocho islas en el vacío,",
+    "it": "&7Otto isole nel vuoto,",
+    "ru": "&7Восемь островов в пустоте,"
+  },
+  "gui.blocksumo.menu.intro.line2": {
+    "fr": "&7une île centrale pleine de pouvoirs.",
+    "en": "&7a central island full of powers.",
+    "de": "&7eine zentrale Insel voller Kräfte.",
+    "es": "&7una isla central llena de poderes.",
+    "it": "&7un'isola centrale piena di poteri.",
+    "ru": "&7центральный остров с силами."
+  },
+  "gui.blocksumo.menu.intro.line3": {
+    "fr": "&7La laine s'effrite, le vide ne pardonne pas.",
+    "en": "&7Wool crumbles, the void shows no mercy.",
+    "de": "&7Wolle zerfällt, die Leere verzeiht nichts.",
+    "es": "&7La lana se deshace, el vacío no perdona.",
+    "it": "&7La lana si sgretola, il vuoto non perdona.",
+    "ru": "&7Шерсть рассыпается, пустота не прощает."
+  },
+  "gui.blocksumo.menu.intro.lives": {
+    "fr": "&8Chaque joueur a &f{lives} vies.",
+    "en": "&8Each player has &f{lives} lives.",
+    "de": "&8Jeder Spieler hat &f{lives} Leben.",
+    "es": "&8Cada jugador tiene &f{lives} vidas.",
+    "it": "&8Ogni giocatore ha &f{lives} vite.",
+    "ru": "&8У каждого игрока &f{lives} жизней."
+  },
+  "gui.blocksumo.menu.action.in-queue": {
+    "fr": "&7File : &f{count} joueur(s).",
+    "en": "&7Queue: &f{count} player(s).",
+    "de": "&7Warteschlange: &f{count} Spieler.",
+    "es": "&7Cola: &f{count} jugador(es).",
+    "it": "&7Coda: &f{count} giocatore/i.",
+    "ru": "&7Очередь: &f{count} игрок(ов)."
+  },
+  "gui.blocksumo.menu.action.in-game.line1": {
+    "fr": "&7Tu es en partie.",
+    "en": "&7You are in a game.",
+    "de": "&7Du bist im Spiel.",
+    "es": "&7Estás en una partida.",
+    "it": "&7Sei in partita.",
+    "ru": "&7Ты в игре."
+  },
+  "gui.blocksumo.menu.action.in-game.line2": {
+    "fr": "&7Clic pour revenir au lobby.",
+    "en": "&7Click to return to the lobby.",
+    "de": "&7Klicke, um zur Lobby zurückzukehren.",
+    "es": "&7Haz clic para volver al lobby.",
+    "it": "&7Clicca per tornare alla lobby.",
+    "ru": "&7Нажми, чтобы вернуться в лобби."
+  },
+  "gui.blocksumo.menu.action.idle.queue": {
+    "fr": "&7File ouverte : &f{count} joueur(s).",
+    "en": "&7Open queue: &f{count} player(s).",
+    "de": "&7Offene Warteschlange: &f{count} Spieler.",
+    "es": "&7Cola abierta: &f{count} jugador(es).",
+    "it": "&7Coda aperta: &f{count} giocatore/i.",
+    "ru": "&7Открытая очередь: &f{count} игрок(ов)."
+  },
+  "gui.blocksumo.menu.action.idle.minimum": {
+    "fr": "&7Minimum : &f{count}.",
+    "en": "&7Minimum: &f{count}.",
+    "de": "&7Minimum: &f{count}.",
+    "es": "&7Mínimo: &f{count}.",
+    "it": "&7Minimo: &f{count}.",
+    "ru": "&7Минимум: &f{count}."
+  },
+  "gui.blocksumo.menu.action.idle.click": {
+    "fr": "&eClic pour jouer.",
+    "en": "&eClick to play.",
+    "de": "&eKlicke zum Spielen.",
+    "es": "&eHaz clic para jugar.",
+    "it": "&eClicca per giocare.",
+    "ru": "&eНажми, чтобы играть."
+  },
+  "gui.blocksumo.menu.action.leave-queue": {
+    "fr": "&c&lQuitter la file",
+    "en": "&c&lLeave the queue",
+    "de": "&c&lWarteschlange verlassen",
+    "es": "&c&lSalir de la cola",
+    "it": "&c&lLascia la coda",
+    "ru": "&c&lПокинуть очередь"
+  },
+  "gui.blocksumo.menu.action.leave-game": {
+    "fr": "&c&lQuitter la partie",
+    "en": "&c&lLeave the game",
+    "de": "&c&lSpiel verlassen",
+    "es": "&c&lSalir de la partida",
+    "it": "&c&lLascia la partita",
+    "ru": "&c&lПокинуть игру"
+  },
+  "gui.blocksumo.menu.action.join": {
+    "fr": "&a&lRejoindre",
+    "en": "&a&lJoin",
+    "de": "&a&lBeitreten",
+    "es": "&a&lUnirse",
+    "it": "&a&lEntra",
+    "ru": "&a&lПрисоединиться"
+  },
+  "gui.blocksumo.menu.rules.name": {
+    "fr": "&e&lRègles",
+    "en": "&e&lRules",
+    "de": "&e&lRegeln",
+    "es": "&e&lReglas",
+    "it": "&e&lRegole",
+    "ru": "&e&lПравила"
+  },
+  "gui.blocksumo.menu.rules.line1": {
+    "fr": "&7- {lives} vies, une chute = une vie.",
+    "en": "&7- {lives} lives, a fall costs one.",
+    "de": "&7- {lives} Leben, ein Sturz kostet eins.",
+    "es": "&7- {lives} vidas, una caída cuesta una.",
+    "it": "&7- {lives} vite, una caduta ne costa una.",
+    "ru": "&7- {lives} жизней, падение стоит одной."
+  },
+  "gui.blocksumo.menu.rules.line2": {
+    "fr": "&7- Laine : disparaît en {seconds} s.",
+    "en": "&7- Wool: vanishes after {seconds}s.",
+    "de": "&7- Wolle: verschwindet nach {seconds}s.",
+    "es": "&7- Lana: desaparece en {seconds}s.",
+    "it": "&7- Lana: sparisce dopo {seconds}s.",
+    "ru": "&7- Шерсть исчезает через {seconds}с."
+  },
+  "gui.blocksumo.menu.rules.line3": {
+    "fr": "&7- Cisailles : casse la laine instantanément.",
+    "en": "&7- Shears: break wool instantly.",
+    "de": "&7- Schere: zerschneidet Wolle sofort.",
+    "es": "&7- Tijeras: rompen la lana al instante.",
+    "it": "&7- Cesoie: tagliano la lana all'istante.",
+    "ru": "&7- Ножницы мгновенно ломают шерсть."
+  },
+  "gui.blocksumo.menu.rules.line4": {
+    "fr": "&7- Île centrale : trident, œuf, neige, vent.",
+    "en": "&7- Central island: trident, egg, snow, wind.",
+    "de": "&7- Zentralinsel: Dreizack, Ei, Schnee, Wind.",
+    "es": "&7- Isla central: tridente, huevo, nieve, viento.",
+    "it": "&7- Isola centrale: tridente, uovo, neve, vento.",
+    "ru": "&7- Центральный остров: трезубец, яйцо, снег, ветер."
+  },
+  "gui.blocksumo.menu.rules.line5": {
+    "fr": "&7- Dernier survivant = victoire.",
+    "en": "&7- Last survivor wins.",
+    "de": "&7- Letzter Überlebender gewinnt.",
+    "es": "&7- El último superviviente gana.",
+    "it": "&7- L'ultimo sopravvissuto vince.",
+    "ru": "&7- Последний выживший побеждает."
+  },
+  "gui.blocksumo.menu.powers.name": {
+    "fr": "&d&lPouvoirs de l'île centrale",
+    "en": "&d&lCentral island powers",
+    "de": "&d&lKräfte der Zentralinsel",
+    "es": "&d&lPoderes de la isla central",
+    "it": "&d&lPoteri dell'isola centrale",
+    "ru": "&d&lСилы центрального острова"
+  }
+}

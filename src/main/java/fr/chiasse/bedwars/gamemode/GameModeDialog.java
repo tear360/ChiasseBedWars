@@ -79,12 +79,6 @@ public final class GameModeDialog {
                         "&cAucun mini-jeu actif pour le moment.")));
             }
 
-            actions.add(Dialogs.button(
-                    "&7&lMENUS CLASSIQUES",
-                    "&7Ouvre l'ancien sélecteur en coffre.",
-                    Dialogs.action(plugin, viewer -> new GameModeMenu(plugin).open(viewer))
-            ));
-
             ActionButton close = ActionButton.builder(Text.c("&c&lFERMER"))
                     .tooltip(Text.c("&7Ferme ce menu."))
                     .width(150)

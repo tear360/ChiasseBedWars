@@ -4,14 +4,15 @@
 bomberman:
   enabled: true
 
-  # File : 2 a 8 joueurs, 2 joueurs maximum par equipe.
+  # Salle d'attente : 2 a 8 joueurs, 2 joueurs maximum par equipe.
   min-players: 2
   max-players: 8
   max-per-team: 2
-  countdown: 20
 
-  # Temps passe dans les cellules avant l'ouverture des trappes.
-  lobby-seconds: 12
+  # Attente avant le depart avec 2 joueurs (80 s), reduite de 10 s par
+  # joueur supplementaire. A 8 joueurs la partie demarre tout de suite.
+  wait-seconds: 80
+  wait-step-seconds: 10
 
   # Duree maximale d'une manche, en minutes.
   max-game-minutes: 8

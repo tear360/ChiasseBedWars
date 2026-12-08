@@ -1,0 +1,35 @@
+# ------------------------------------------------------------------
+# BlockSumo - iles dans le ciel, laine qui s'effrite, 5 vies
+# ------------------------------------------------------------------
+blocksumo:
+  enabled: true
+
+  # Salle d'attente : 2 a 8 joueurs, une ile par joueur.
+  min-players: 2
+  max-players: 8
+
+  # Attente avant le depart avec 2 joueurs (80 s), reduite de 10 s par
+  # joueur supplementaire. A 8 joueurs la partie demarre tout de suite.
+  wait-seconds: 80
+  wait-step-seconds: 10
+
+  # Duree maximale d'une manche, en minutes.
+  max-game-minutes: 10
+
+  # Vies par joueur : une chute dans le vide en retire une.
+  lives: 5
+
+  # Laine donnee a chaque joueur (un stack), et duree avant effritement.
+  wool-amount: 64
+  wool-lifetime-seconds: 5
+
+  # Pouvoirs sur l'ile centrale.
+  power-interval-seconds: 12
+  max-powers: 4
+
+  # Limites : hauteur au-dessus des iles et rayon horizontal autour du centre.
+  max-build-height: 30
+  bounds-radius: 48
+
+  # Monde void dedie, reconstruit au demarrage du module.
+  world: bw_blocksumo

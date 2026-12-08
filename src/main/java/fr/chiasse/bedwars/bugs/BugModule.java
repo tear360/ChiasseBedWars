@@ -39,7 +39,6 @@ public final class BugModule implements Module {
                 Map.entry("bugs.submitted",
                         "&aMerci ! Ton signalement &f#{id} &aa bien ete transmis aux administrateurs."),
                 Map.entry("bugs.rejected", "&cSignalement refuse : &f{error}"),
-                Map.entry("bugs.cooldown", "&cPatiente encore &f{seconds}s&c avant un nouveau signalement."),
                 Map.entry("bugs.notify-accepted", "&aTon signalement &f#{id} &aa ete accepte par un administrateur."),
                 Map.entry("bugs.notify-resolved", "&bTon signalement &f#{id} &ba ete marque comme resolu."),
                 Map.entry("bugs.notify-rejected", "&cTon signalement &f#{id} &ca ete refuse."),

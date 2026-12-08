@@ -349,8 +349,22 @@ public final class Messages {
         }
         if (saved) {
             send(language, player, "language.set", "language", language.display());
+            refreshLobbyBar(player);
         } else {
             send(language, player, "general.error");
+        }
+    }
+
+    /** Redonne la hotbar du lobby pour que ses noms suivent la nouvelle langue. */
+    private void refreshLobbyBar(Player player) {
+        try {
+            if (plugin.core() != null && plugin.core().lobby() != null
+                    && plugin.core().lobby().inLobby(player)) {
+                fr.chiasse.bedwars.lobby.LobbyItems.give(player);
+            }
+        } catch (Throwable throwable) {
+            plugin.getLogger().fine("Hotbar non rafraichie pour " + player.getName()
+                    + " : " + throwable.getMessage());
         }
     }
 

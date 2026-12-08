@@ -78,6 +78,9 @@ public final class HologramManager {
             for (int i = 0; i < text.size(); i++) {
                 final String line = text.get(i);
                 TextDisplay display = world.spawn(cursor, TextDisplay.class, entity -> {
+                    // Personne ne voit la variante par defaut : seul le joueur
+                    // dont la langue correspond la recoit via showEntity.
+                    entity.setVisibleByDefault(false);
                     entity.setBillboard(Display.Billboard.CENTER);
                     entity.setSeeThrough(true);
                     entity.setShadowed(false);

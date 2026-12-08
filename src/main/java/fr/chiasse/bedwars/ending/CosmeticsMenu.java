@@ -50,17 +50,26 @@ public final class CosmeticsMenu extends Menu {
         set(4, Items.head(owner, tr(viewer, "gui.cosmetics.head"), headLore));
         set(8, Items.make(Material.BARRIER, tr(viewer, "gui.common.close")), player -> player.closeInventory());
 
+        // Guide : une seule ligne d'explication visible en haut du menu.
+        set(0, Items.make(Material.BOOK, tr(viewer, "gui.cosmetics.guide-title"),
+                java.util.Arrays.asList(tr(viewer, "gui.cosmetics.guide").split("\\n"))));
+
+        // Section 1 : effets d'elimination (12 entrees, en-tete puis 2 rangees).
+        set(9, sectionHeader(viewer, Material.IRON_SWORD, "gui.cosmetics.kill-effect",
+                "gui.cosmetics.left-select", "gui.cosmetics.right-preview2"));
         KillEffectType selected = profile == null ? KillEffectType.NONE : profile.cosmetics.killEffectType();
-        int slot = 9;
+        int slot = 10;
         for (KillEffectType type : KillEffectType.values()) {
             boolean unlocked = service.unlocked(owner, "kill_effect:" + type.name());
             boolean active = type == selected;
             List<String> lore = new ArrayList<>();
-            lore.add(tr(viewer, type == KillEffectType.NONE
-                    ? "gui.cosmetics.kill-effect-none"
-                    : "gui.cosmetics.kill-effect"));
-            lore.add("&8 ");
+            if (type == KillEffectType.NONE) {
+                lore.add(tr(viewer, "gui.cosmetics.kill-effect-none"));
+            }
             if (!unlocked) {
+                if (!lore.isEmpty()) {
+                    lore.add("&8 ");
+                }
                 lore.add(tr(viewer, "gui.cosmetics.locked", "level", type.requiredLevel()));
                 lore.add(tr(viewer, "gui.cosmetics.your-level",
                         "level", profile == null ? 0 : profile.level));
@@ -97,11 +106,13 @@ public final class CosmeticsMenu extends Menu {
             });
         }
 
-        int animationSlot = 27;
+        // Section 2 : animations de victoire (en-tete puis 6 entrees).
+        set(27, sectionHeader(viewer, Material.FIREWORK_ROCKET, "gui.cosmetics.animation",
+                "gui.cosmetics.toggle"));
+        int animationSlot = 28;
         for (VictoryAnimation animation : VictoryAnimation.values()) {
             boolean enabled = profile == null || profile.settings.animation(animation);
             List<String> lore = new ArrayList<>();
-            lore.add(tr(viewer, "gui.cosmetics.animation"));
             lore.add(tr(viewer, enabled ? "gui.cosmetics.enabled" : "gui.cosmetics.disabled"));
             lore.add("&8 ");
             lore.add(tr(viewer, "gui.cosmetics.toggle"));
@@ -122,12 +133,14 @@ public final class CosmeticsMenu extends Menu {
             });
         }
 
-        int trailSlot = 36;
+        // Section 3 : trainees du lobby (en-tete puis 6 entrees).
+        set(36, sectionHeader(viewer, Material.FEATHER, "gui.cosmetics.trails",
+                "gui.cosmetics.trail-select"));
+        int trailSlot = 37;
         String trail = profile == null ? "NONE" : profile.cosmetics.particleTrail;
         for (String id : service.trails()) {
             boolean active = id.equalsIgnoreCase(trail);
             List<String> lore = new ArrayList<>();
-            lore.add(tr(viewer, "gui.cosmetics.trail.lore"));
             lore.add(tr(viewer, active ? "gui.cosmetics.selected" : "gui.cosmetics.trail-select"));
             String name = trailName(viewer, id);
             ItemStack item = Items.make(iconForTrail(id), (active ? "&a" : "&f") + name, lore);
@@ -154,6 +167,15 @@ public final class CosmeticsMenu extends Menu {
                 plugin.menus().back(player));
         set(53, Items.make(Material.LIME_STAINED_GLASS_PANE, tr(viewer, "gui.common.close")), player ->
                 player.closeInventory());
+    }
+
+    /** En-tete de section : icone + intitule + aides, sans action au clic. */
+    private ItemStack sectionHeader(Player viewer, Material icon, String titleKey, String... loreKeys) {
+        List<String> lore = new ArrayList<>();
+        for (String loreKey : loreKeys) {
+            lore.add(tr(viewer, loreKey));
+        }
+        return Items.make(icon, tr(viewer, titleKey), lore);
     }
 
     private Material iconForTrail(String id) {

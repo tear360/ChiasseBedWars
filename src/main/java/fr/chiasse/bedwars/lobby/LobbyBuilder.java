@@ -1,8 +1,11 @@
 package fr.chiasse.bedwars.lobby;
 
 import org.bukkit.Material;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+
+import java.util.ArrayList;
 
 /**
  * Construction du lobby : château central, ponts, zone de files, podium,
@@ -18,6 +21,7 @@ public final class LobbyBuilder {
     }
 
     public void build() {
+        countryside();
         grandCastle();
         bridges();
         showcaseIsland();
@@ -28,6 +32,322 @@ public final class LobbyBuilder {
         parkour();
         easterEggs();
         dailyChest();
+        themeIslandPaths();
+        pond();
+        cottage(-44, 22);
+        windmill(26, 50);
+        ruinedTower(-52, -34);
+        scatterTrees();
+        clouds();
+        decorativeVillagers();
+    }
+
+    // -------------------------------------------------------------- campagne
+
+    /**
+     * Sol de campagne autour du chateau : herbe, terre et collines douces.
+     * Le centre (chateau, files, parcours) est laisse intact.
+     */
+    private void countryside() {
+        int radius = LobbyLayout.COUNTRYSIDE_RADIUS;
+        int baseY = LobbyLayout.FLOOR_Y - 1;
+        int squared = radius * radius;
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                if (x * x + z * z > squared || protectedColumn(x, z)) {
+                    continue;
+                }
+                int y = baseY + hillHeight(x, z);
+                set(x, y, z, surface(x, z));
+                set(x, y - 1, z, Material.DIRT);
+                if (Math.floorMod(x + z, 3) != 0) {
+                    set(x, y - 2, z, Material.DIRT);
+                }
+            }
+        }
+    }
+
+    /** Colonnes a ne pas couvrir : centre bati, abords du parcours. */
+    private boolean protectedColumn(int x, int z) {
+        if (Math.abs(x) <= LobbyLayout.COUNTRYSIDE_GAP
+                && Math.abs(z) <= LobbyLayout.COUNTRYSIDE_GAP) {
+            return true;
+        }
+        for (int[] point : LobbyLayout.PARKOUR) {
+            if (Math.abs(x - point[0]) <= 4 && Math.abs(z - point[1]) <= 4) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int hillHeight(int x, int z) {
+        if (x * x + z * z < 26 * 26 || inRoadCorridor(x, z)) {
+            return 0;
+        }
+        double wave = Math.sin(x * 0.09) * Math.cos(z * 0.11)
+                + 0.5 * Math.sin((x + z) * 0.045);
+        int height = (int) Math.round(1.1 + 1.7 * wave);
+        return Math.max(0, Math.min(3, height));
+    }
+
+    private Material surface(int x, int z) {
+        int hash = Math.floorMod(x * 17 + z * 31, 29);
+        if (hash == 0) {
+            return Material.MOSS_BLOCK;
+        }
+        if (hash == 1 || hash == 2) {
+            return Material.PODZOL;
+        }
+        if (hash == 3) {
+            return Material.COARSE_DIRT;
+        }
+        return Material.GRASS_BLOCK;
+    }
+
+    /** Couloirs des quatre diagonales, aplatis pour laisser passer les chemins. */
+    private boolean inRoadCorridor(int x, int z) {
+        if (Math.abs(x) < 14 || Math.abs(z) < 14) {
+            return false;
+        }
+        return Math.abs(Math.abs(x) - Math.abs(z)) <= 4;
+    }
+
+    /** Quatre chemins de 5 blocs de large reliant le chateau aux iles a theme. */
+    private void themeIslandPaths() {
+        for (int sx : new int[]{-1, 1}) {
+            for (int sz : new int[]{-1, 1}) {
+                for (int step = 14; step <= 32; step++) {
+                    int x = sx * step;
+                    int z = sz * step;
+                    for (int offset = -2; offset <= 2; offset++) {
+                        set(x + offset, LobbyLayout.FLOOR_Y, z, Material.SMOOTH_QUARTZ);
+                        set(x, LobbyLayout.FLOOR_Y, z + offset, Material.SMOOTH_QUARTZ);
+                        set(x + offset, LobbyLayout.FLOOR_Y - 1, z, Material.DEEPSLATE_TILES);
+                        set(x, LobbyLayout.FLOOR_Y - 1, z + offset, Material.DEEPSLATE_TILES);
+                    }
+                }
+                for (int step = 17; step <= 32; step += 5) {
+                    int x = sx * step;
+                    int z = sz * step;
+                    for (int[] rail : new int[][]{{x + 3, z}, {x - 3, z}, {x, z + 3}, {x, z - 3}}) {
+                        set(rail[0], LobbyLayout.FLOOR_Y + 1, rail[1], Material.DEEPSLATE_TILES);
+                        set(rail[0], LobbyLayout.FLOOR_Y + 2, rail[1], Material.LANTERN);
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- decor
+
+    /** Plan d'eau decoratif avec sa plage. */
+    private void pond() {
+        int cx = 46;
+        int cz = -14;
+        int radius = 9;
+        for (int x = -radius - 1; x <= radius + 1; x++) {
+            for (int z = -radius - 1; z <= radius + 1; z++) {
+                int distance = x * x + z * z;
+                if (distance > (radius + 1) * (radius + 1)) {
+                    continue;
+                }
+                for (int y = LobbyLayout.FLOOR_Y; y <= LobbyLayout.FLOOR_Y + 4; y++) {
+                    set(cx + x, y, cz + z, Material.AIR);
+                }
+                if (distance > radius * radius) {
+                    set(cx + x, LobbyLayout.FLOOR_Y - 1, cz + z, Material.SAND);
+                } else {
+                    set(cx + x, LobbyLayout.FLOOR_Y - 1, cz + z, Material.WATER);
+                }
+            }
+        }
+        set(cx - radius - 2, LobbyLayout.FLOOR_Y - 1, cz, Material.SAND);
+        set(cx + radius + 2, LobbyLayout.FLOOR_Y - 1, cz, Material.SAND);
+        pillar(cx + radius + 2, cz + radius + 2, LobbyLayout.FLOOR_Y, 3,
+                Material.OAK_FENCE, Material.LANTERN);
+    }
+
+    /** Petite maison de campagne. */
+    private void cottage(int cx, int cz) {
+        flatten(cx - 4, cz - 4, cx + 4, cz + 4);
+        box(cx - 3, LobbyLayout.FLOOR_Y, cz - 3, cx + 3, LobbyLayout.FLOOR_Y, cz + 3,
+                Material.OAK_PLANKS);
+        for (int y = LobbyLayout.FLOOR_Y + 1; y <= LobbyLayout.FLOOR_Y + 3; y++) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    if (Math.abs(x) != 3 && Math.abs(z) != 3) {
+                        continue;
+                    }
+                    boolean window = y == LobbyLayout.FLOOR_Y + 2
+                            && (Math.abs(x) == 3 ? Math.abs(z) == 1 : Math.abs(x) == 1);
+                    boolean door = z == 3 && x == 0 && y <= LobbyLayout.FLOOR_Y + 2;
+                    Material material = door ? Material.AIR
+                            : window ? Material.GLASS_PANE
+                            : y == LobbyLayout.FLOOR_Y + 1 ? Material.COBBLESTONE
+                            : Material.OAK_PLANKS;
+                    set(cx + x, y, cz + z, material);
+                }
+            }
+        }
+        for (int layer = 0; layer <= 3; layer++) {
+            int y = LobbyLayout.FLOOR_Y + 4 + layer;
+            for (int x = -4 + layer; x <= 4 - layer; x++) {
+                for (int z = -4 + layer; z <= 4 - layer; z++) {
+                    if (Math.abs(x) == 4 - layer || Math.abs(z) == 4 - layer) {
+                        set(cx + x, y, cz + z, Material.SPRUCE_STAIRS);
+                    }
+                }
+            }
+        }
+        set(cx - 3, LobbyLayout.FLOOR_Y + 4, cz - 3, Material.LANTERN);
+        set(cx + 3, LobbyLayout.FLOOR_Y + 4, cz + 3, Material.LANTERN);
+    }
+
+    /** Moulin a vent : tour de pierre et ailes de toile. */
+    private void windmill(int cx, int cz) {
+        flatten(cx - 5, cz - 5, cx + 5, cz + 5);
+        disc(cx, cz, LobbyLayout.FLOOR_Y, 3, Material.STONE_BRICKS);
+        for (int y = LobbyLayout.FLOOR_Y + 1; y <= LobbyLayout.FLOOR_Y + 8; y++) {
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    int distance = x * x + z * z;
+                    if (distance <= 9 && distance >= 5) {
+                        set(cx + x, y, cz + z,
+                                y % 4 == 0 ? Material.COBBLESTONE : Material.STONE_BRICKS);
+                    }
+                }
+            }
+        }
+        box(cx - 1, LobbyLayout.FLOOR_Y + 1, cz + 3, cx + 1, LobbyLayout.FLOOR_Y + 2, cz + 3,
+                Material.AIR);
+        disc(cx, cz, LobbyLayout.FLOOR_Y + 9, 3, Material.DEEPSLATE_TILES);
+        disc(cx, cz, LobbyLayout.FLOOR_Y + 10, 2, Material.DEEPSLATE_TILES);
+        set(cx, LobbyLayout.FLOOR_Y + 11, cz, Material.DEEPSLATE_TILES);
+        for (int[] arm : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            for (int length = 1; length <= 4; length++) {
+                int x = cx + arm[0] * length;
+                int z = cz + arm[1] * length;
+                set(x, LobbyLayout.FLOOR_Y + 7, z, Material.QUARTZ_PILLAR);
+                if (length >= 2) {
+                    set(x, LobbyLayout.FLOOR_Y + 8, z, Material.WHITE_WOOL);
+                    set(x, LobbyLayout.FLOOR_Y + 9, z, Material.WHITE_WOOL);
+                }
+            }
+        }
+    }
+
+    /** Tour en ruine, ouverte en haut. */
+    private void ruinedTower(int cx, int cz) {
+        flatten(cx - 5, cz - 5, cx + 5, cz + 5);
+        disc(cx, cz, LobbyLayout.FLOOR_Y, 4, Material.STONE_BRICKS);
+        for (int y = LobbyLayout.FLOOR_Y + 1; y <= LobbyLayout.FLOOR_Y + 9; y++) {
+            for (int x = -4; x <= 4; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    int distance = x * x + z * z;
+                    if (distance > 16 || distance < 9) {
+                        continue;
+                    }
+                    boolean broken = y > LobbyLayout.FLOOR_Y + 6
+                            && Math.floorMod(x * 13 + z * 7 + y * 3, 9) == 0;
+                    if (broken) {
+                        continue;
+                    }
+                    set(cx + x, y, cz + z,
+                            Math.floorMod(x + z + y, 7) == 0
+                                    ? Material.MOSSY_STONE_BRICKS
+                                    : Material.STONE_BRICKS);
+                }
+            }
+        }
+        for (int[] offset : new int[][]{{-3, 0}, {3, 0}, {0, -3}, {0, 3}}) {
+            set(cx + offset[0], LobbyLayout.FLOOR_Y + 10, cz + offset[1], Material.STONE_BRICK_WALL);
+        }
+    }
+
+    private void flatten(int minX, int minZ, int maxX, int maxZ) {
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                set(x, LobbyLayout.FLOOR_Y - 1, z, Material.GRASS_BLOCK);
+                for (int y = LobbyLayout.FLOOR_Y; y <= LobbyLayout.FLOOR_Y + 12; y++) {
+                    set(x, y, z, Material.AIR);
+                }
+            }
+        }
+    }
+
+    /** Arbres eparpilles sur la campagne, hors chemins, eau et batiments. */
+    private void scatterTrees() {
+        int[][] spots = {
+                {-64, 4}, {-58, 30}, {-40, 44}, {-24, 56}, {-8, 62}, {12, 60}, {30, 62},
+                {48, 40}, {62, 8}, {58, -22}, {44, 58}, {-62, -18}, {-46, -52}, {-20, -62},
+                {4, -60}, {22, -52}, {50, -46}, {64, -8}, {36, -62}, {-62, -34}
+        };
+        Material[] logs = {Material.OAK_LOG, Material.BIRCH_LOG, Material.SPRUCE_LOG};
+        Material[] leaves = {Material.OAK_LEAVES, Material.BIRCH_LEAVES, Material.SPRUCE_LEAVES};
+        for (int index = 0; index < spots.length; index++) {
+            int x = spots[index][0];
+            int z = spots[index][1];
+            if (inRoadCorridor(x, z) || protectedColumn(x, z)) {
+                continue;
+            }
+            int y = LobbyLayout.FLOOR_Y + hillHeight(x, z);
+            tree(x, y, z, logs[index % logs.length], leaves[index % leaves.length]);
+            if (index % 3 == 0) {
+                set(x + 1, y, z + 1, Material.SHORT_GRASS);
+                set(x - 1, y, z - 1, Material.POPPY);
+            }
+        }
+    }
+
+    /** Nuages decoratifs, bien au-dessus du parcours. */
+    private void clouds() {
+        int[][] spots = {{-40, 60}, {52, 18}, {8, -56}, {-58, -12}, {36, -50}, {-22, 68}, {64, -30}};
+        for (int index = 0; index < spots.length; index++) {
+            int cx = spots[index][0];
+            int cz = spots[index][1];
+            int radius = 4 + index % 3;
+            disc(cx, cz, LobbyLayout.CLOUD_Y, radius, Material.WHITE_WOOL);
+            disc(cx, cz, LobbyLayout.CLOUD_Y - 1, Math.max(2, radius - 2), Material.WHITE_WOOL);
+            disc(cx + radius / 2, cz - radius / 2, LobbyLayout.CLOUD_Y + 1,
+                    Math.max(2, radius - 3), Material.WHITE_WOOL);
+        }
+    }
+
+    /** Villageois decoratifs, immobiles et sans interaction. */
+    private void decorativeVillagers() {
+        org.bukkit.NamespacedKey key = new org.bukkit.NamespacedKey("chiasse", "lobby_decor");
+        for (org.bukkit.entity.Entity entity : new ArrayList<>(world.getEntities())) {
+            if (entity.getPersistentDataContainer().has(key,
+                    org.bukkit.persistence.PersistentDataType.BYTE)) {
+                entity.remove();
+            }
+        }
+        spawnDecorVillager(key, -37.5, 22.5, org.bukkit.entity.Villager.Profession.FARMER);
+        spawnDecorVillager(key, 20.5, 52.5, org.bukkit.entity.Villager.Profession.LIBRARIAN);
+        spawnDecorVillager(key, 34.5, -18.5, org.bukkit.entity.Villager.Profession.FISHERMAN);
+        spawnDecorVillager(key, -44.5, -30.5, org.bukkit.entity.Villager.Profession.CLERIC);
+    }
+
+    private void spawnDecorVillager(org.bukkit.NamespacedKey key, double x, double z,
+                                    org.bukkit.entity.Villager.Profession profession) {
+        Location location = new Location(world, x, LobbyLayout.FLOOR_Y, z);
+        org.bukkit.entity.Villager villager = world.spawn(location,
+                org.bukkit.entity.Villager.class, entity -> {
+                    entity.setAI(false);
+                    entity.setSilent(true);
+                    entity.setInvulnerable(true);
+                    entity.setPersistent(true);
+                    entity.setCollidable(false);
+                    entity.setProfession(profession);
+                    entity.setVillagerType(org.bukkit.entity.Villager.Type.PLAINS);
+                    entity.getPersistentDataContainer().set(key,
+                            org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+                });
+        if (villager == null) {
+            return;
+        }
+        villager.setRotation(0f, 0f);
     }
 
     // ---------------------------------------------------------------- structure
@@ -398,9 +718,12 @@ public final class LobbyBuilder {
     private void parkour() {
         for (int i = 0; i < LobbyLayout.PARKOUR.size(); i++) {
             int[] point = LobbyLayout.PARKOUR.get(i);
-            Material material = i == LobbyLayout.PARKOUR.size() - 1 ? Material.GOLD_BLOCK : Material.WHITE_CONCRETE;
+            // Parcours aux couleurs du château : pierre taillée, ardoise et or.
+            Material material = i == LobbyLayout.PARKOUR.size() - 1
+                    ? Material.GOLD_BLOCK : Material.STONE_BRICKS;
             disc(point[0], point[1], point[2], 2, material);
-            ring(point[0], point[1], point[2], 2, Material.CYAN_CONCRETE);
+            ring(point[0], point[1], point[2], 2, Material.DEEPSLATE_TILES);
+            set(point[0], point[2] - 1, point[1], Material.SEA_LANTERN);
             if (i == 0) {
                 // Depart bien visible : socle lumineux + plaque de pression doree.
                 set(point[0], point[2], point[1], Material.SEA_LANTERN);
@@ -417,6 +740,8 @@ public final class LobbyBuilder {
         for (int[] egg : LobbyLayout.EASTER_EGGS) {
             // Le bloc est volontairement discret, cache dans le decor.
             set(egg[0], egg[1], egg[2], Material.BARREL);
+            set(egg[0], egg[1] + 1, egg[2], Material.AIR);
+            set(egg[0], egg[1] + 2, egg[2], Material.AIR);
         }
     }
 

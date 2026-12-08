@@ -15,6 +15,8 @@ modules:
     enabled: true
   bomberman:
     enabled: true
+  blocksumo:
+    enabled: true
   lobby:
     enabled: true
   mapgen:
@@ -76,6 +78,9 @@ gameplay:
   friendly-fire: false
   void-kill-y: 0
   max-build-height: 200
+  # Rayon horizontal maximal autour du centre de l'arene : au-dela, le
+  # joueur est renvoye a son spawn (empeche de partir a l'infini dans le vide).
+  max-horizontal-distance: 220
   protection-radius: 26
   team-island-radius: 20
   center-radius: 24
@@ -215,7 +220,6 @@ social:
 
 bugs:
   enabled: true
-  cooldown-seconds: 45
   min-length: 8
   max-length: 900
   max-open-per-player: 5

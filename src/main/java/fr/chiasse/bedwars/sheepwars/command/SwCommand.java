@@ -101,12 +101,12 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         }
         int teamSize = args.length > 1 ? parseFormat(args[1]) : module.config().playersPerTeam();
         if (teamSize <= 0) {
-            plugin.messages().sendRaw(player, "&cFormat inconnu. Formats : 1v1, 2v2, 3v3, 4v4, 5v5, 8v8.");
+            plugin.messages().sendRaw(player, text(player, "sw.cmd.join.format"));
             return;
         }
         SheepWarsConfig.Variant variant = args.length > 2 ? variantOrNull(args[2]) : null;
         if (args.length > 2 && variant == null) {
-            plugin.messages().sendRaw(player, "&cVariante inconnue. /sw join <format> [classique|rapide|chaos]");
+            plugin.messages().sendRaw(player, text(player, "sw.cmd.join.variant"));
             return;
         }
         module.join(player, teamSize, variant == null ? SheepWarsConfig.Variant.CLASSIC : variant);
@@ -134,19 +134,22 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             return;
         }
         SwStats stats = statsOf(target.getUniqueId(), target.getName());
-        sender.sendMessage(Text.c("&b&lSheepWars &f- " + target.getName()));
-        sender.sendMessage(Text.c("&fNiveau &b" + stats.level() + " &8| &fXP &b" + stats.xp
-                + " &8(&7" + Math.round(SwProgress.progress(stats.xp) * 100) + "%&8)"));
-        sender.sendMessage(Text.c("&fParties &7" + stats.games + " &8| &aVictoires &7" + stats.wins
-                + " &8| &cDefaites &7" + stats.losses + " &8| &fWinrate &7"
-                + String.format(Locale.ROOT, "%.1f%%", stats.winRate())));
-        sender.sendMessage(Text.c("&fEliminations &7" + stats.kills + " &8| &fMorts &7" + stats.deaths
-                + " &8| &fK/D &7" + String.format(Locale.ROOT, "%.2f", stats.kd())));
-        sender.sendMessage(Text.c("&fMoutons lances &7" + stats.sheepLaunched + " &8| &fTouches &7"
-                + stats.sheepHit + " &8| &fPrecision &7"
-                + String.format(Locale.ROOT, "%.1f%%", stats.accuracy())));
-        sender.sendMessage(Text.c("&fLaines magiques &7" + stats.magicWools + " &8| &fMoutons neutres &7"
-                + stats.neutralCaptured + " &8| &fBonus &7" + stats.bonusCollected));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.stats.header", "player", target.getName())));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.stats.level",
+                "level", stats.level(), "xp", stats.xp,
+                "percent", Math.round(SwProgress.progress(stats.xp) * 100))));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.stats.games",
+                "games", stats.games, "wins", stats.wins, "losses", stats.losses,
+                "rate", String.format(Locale.ROOT, "%.1f", stats.winRate()))));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.stats.combat",
+                "kills", stats.kills, "deaths", stats.deaths,
+                "kd", String.format(Locale.ROOT, "%.2f", stats.kd()))));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.stats.sheep",
+                "launched", stats.sheepLaunched, "hits", stats.sheepHit,
+                "accuracy", String.format(Locale.ROOT, "%.1f", stats.accuracy()))));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.stats.wools",
+                "wools", stats.magicWools, "neutral", stats.neutralCaptured,
+                "bonus", stats.bonusCollected)));
     }
 
     private void top(CommandSender sender, String[] args) {
@@ -159,7 +162,7 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             case "xp" -> (int) Math.min(Integer.MAX_VALUE, profile.sheepwars.xp);
             default -> profile.sheepwars.wins;
         }).reversed());
-        sender.sendMessage(Text.c("&b&lClassement SheepWars &7(" + field + ")"));
+        sender.sendMessage(Text.c(text(sender, "sw.cmd.top.header", "field", field)));
         int rank = 1;
         for (PlayerProfile profile : profiles.subList(0, Math.min(10, profiles.size()))) {
             SwStats stats = profile.sheepwars;
@@ -169,23 +172,23 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
                 case "xp" -> (int) Math.min(Integer.MAX_VALUE, stats.xp);
                 default -> stats.wins;
             };
-            sender.sendMessage(Text.c("&e#" + rank++ + " &f" + profile.nameOrUnknown()
-                    + " &8- &b" + value));
+            sender.sendMessage(Text.c(text(sender, "sw.cmd.top.line",
+                    "rank", rank++, "player", profile.nameOrUnknown(), "value", value)));
         }
         if (profiles.isEmpty()) {
-            sender.sendMessage(Text.c("&7Aucune partie SheepWars enregistree."));
+            sender.sendMessage(Text.c(text(sender, "sw.cmd.top.empty")));
         }
     }
 
     private void replay(CommandSender sender, String[] args) {
         if (args.length < 2 || args[1].equalsIgnoreCase("list")) {
             List<String> ids = module.replays().list();
-            sender.sendMessage(Text.c("&bReplays SheepWars &7(" + ids.size() + ")"));
+            sender.sendMessage(Text.c(text(sender, "sw.cmd.replay.header", "count", ids.size())));
             for (String id : ids.subList(0, Math.min(10, ids.size()))) {
-                sender.sendMessage(Text.c("&f- &b" + id));
+                sender.sendMessage(Text.c(text(sender, "sw.cmd.replay.line", "id", id)));
             }
             if (ids.isEmpty()) {
-                sender.sendMessage(Text.c("&7Aucun replay enregistre."));
+                sender.sendMessage(Text.c(text(sender, "sw.cmd.replay.empty")));
             }
             return;
         }
@@ -199,16 +202,16 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         }
         if (args[1].equalsIgnoreCase("play")) {
             if (args.length < 3) {
-                plugin.messages().sendRaw(player, "&c/sw replay play <id>");
+                plugin.messages().sendRaw(player, text(player, "sw.cmd.replay.usage"));
                 return;
             }
             if (!module.replays().play(player, args[2])) {
-                plugin.messages().sendRaw(player, "&cReplay introuvable : " + args[2]);
+                plugin.messages().sendRaw(player, text(player, "sw.cmd.replay.missing", "id", args[2]));
             }
             return;
         }
         if (!module.replays().play(player, args[1])) {
-            plugin.messages().sendRaw(player, "&cReplay introuvable : " + args[1]);
+            plugin.messages().sendRaw(player, text(player, "sw.cmd.replay.missing", "id", args[1]));
         }
     }
 
@@ -250,10 +253,10 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         ThemeId theme = ThemeId.CELESTE;
         long seed = System.nanoTime();
         String world = SwMapGenerator.worldName(theme, seed) + "_p" + (System.nanoTime() % 1000);
-        plugin.messages().sendRaw(player, "&7Generation de la map...");
+        plugin.messages().sendRaw(player, text(player, "sw.cmd.private.generating"));
         module.generator().generateAsync(theme, module.config(), seed, 0, world).thenAccept(created -> {
             if (created == null) {
-                plugin.messages().sendRaw(player, "&cAucune map disponible : generez-en une avec /sw arena generate.");
+                plugin.messages().sendRaw(player, text(player, "sw.cmd.private.no-map"));
                 return;
             }
             created.teamSize = teamSize;
@@ -281,10 +284,10 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
         }
         SwSession session = module.queues().startPrivate(arena, variant, teamSize, players);
         if (session == null) {
-            plugin.messages().sendRaw(player, "&cCreation de la partie impossible.");
+            plugin.messages().sendRaw(player, text(player, "sw.cmd.private.failed"));
         } else {
-            plugin.messages().sendRaw(player, "&aPartie privee &f" + variant.display()
-                    + "&a lancee sur &f" + arena.name + "&a.");
+            plugin.messages().sendRaw(player, text(player, "sw.cmd.private.started",
+                    "variant", variant.display(), "map", arena.name));
         }
     }
 
@@ -501,14 +504,16 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
                 .filter(raw -> !raw.isEmpty())
                 .toList();
         if (args.length < 2 || args[1].equalsIgnoreCase("list")) {
-            player.sendMessage(Text.c("&bCosmetiques SheepWars &7- trainee de lancement"));
-            player.sendMessage(Text.c("&7Disponibles : &f" + String.join(", ", trails)));
+            player.sendMessage(Text.c(text(player, "sw.cmd.cosmetics.header")));
+            player.sendMessage(Text.c(text(player, "sw.cmd.cosmetics.available",
+                    "trails", String.join(", ", trails))));
             if (reference != null) {
-                player.sendMessage(Text.c("&7Actuelle : &f"
-                        + SheepTrails.selected(reference, session == null ? null
-                        : session.player(player.getUniqueId()))));
+                player.sendMessage(Text.c(text(player, "sw.cmd.cosmetics.current",
+                        "trail", SheepTrails.selected(reference, session == null ? null
+                                : session.player(player.getUniqueId())))));
             }
-            player.sendMessage(Text.c("&e/sw cosmetics <" + String.join("|", trails) + ">"));
+            player.sendMessage(Text.c(text(player, "sw.cmd.cosmetics.usage",
+                    "trails", String.join("|", trails))));
             return;
         }
         String id = args[1].toUpperCase(Locale.ROOT);
@@ -518,13 +523,13 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             boolean allowed = trails.contains(id)
                     && (id.equals("NONE") || SheepTrails.particleOf(id) != null);
             if (!allowed || profile == null || profile.cosmetics == null) {
-                plugin.messages().sendRaw(player, "&cTrainee inconnue. /sw cosmetics list");
+                plugin.messages().sendRaw(player, text(player, "sw.cmd.cosmetics.unknown"));
                 return;
             }
             profile.cosmetics.particleTrail = id;
             plugin.profiles().markDirty(profile);
         } else if (!SheepTrails.select(target, player, id)) {
-            plugin.messages().sendRaw(player, "&cTrainee inconnue. /sw cosmetics list");
+            plugin.messages().sendRaw(player, text(player, "sw.cmd.cosmetics.unknown"));
             return;
         }
         plugin.messages().send(player, "cosmetics.selected", "name", id);
@@ -621,6 +626,14 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             return module.arenas().find(args[index]);
         }
         return module.arenas().lastGenerated();
+    }
+
+    /** Message traduit dans la langue du joueur, ou langue par defaut pour la console. */
+    private String text(CommandSender sender, String key, Object... placeholders) {
+        if (sender instanceof Player player) {
+            return plugin.messages().get(plugin.messages().languageOf(player), key, placeholders);
+        }
+        return plugin.messages().get(key, placeholders);
     }
 
     private void withPlayer(CommandSender sender, java.util.function.Consumer<Player> action) {

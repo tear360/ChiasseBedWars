@@ -46,7 +46,7 @@ public final class BombermanSessions {
                 break;
             }
         }
-        if (valid.size() < config.minPlayers()) {
+        if (valid.isEmpty()) {
             return null;
         }
         BombermanSession session = new BombermanSession(plugin, module, arena, config, this);
@@ -60,6 +60,48 @@ public final class BombermanSessions {
             byPlayer.clear();
         }
         return session;
+    }
+
+    /**
+     * Rejoint la salle d'attente, ou l'ouvre si aucune partie n'est en cours.
+     * Renvoie null si une manche est deja lancee.
+     */
+    public BombermanSession joinWaiting(Player player) {
+        if (player == null) {
+            return null;
+        }
+        BombermanSession session = active;
+        if (session != null && session.state() != BombermanSession.State.STOPPED) {
+            if (session.state() != BombermanSession.State.LOBBY) {
+                return null;
+            }
+            if (byPlayer.get(player.getUniqueId()) == null) {
+                byPlayer.put(player.getUniqueId(), session);
+                session.join(player, true);
+            }
+            return session;
+        }
+        session = new BombermanSession(plugin, module, arena, config, this);
+        active = session;
+        byPlayer.put(player.getUniqueId(), session);
+        session.start(List.of(player.getUniqueId()));
+        if (session.state() == BombermanSession.State.STOPPED) {
+            active = null;
+            byPlayer.clear();
+            return null;
+        }
+        return session;
+    }
+
+    /** Joueurs presents dans la salle d'attente (partie pas encore lancee). */
+    public int waitingCount() {
+        return active != null && active.state() == BombermanSession.State.LOBBY
+                ? active.size() : 0;
+    }
+
+    /** Demarrage force depuis la salle d'attente. */
+    public boolean forceStart() {
+        return active != null && active.forceStart();
     }
 
     public BombermanSession byPlayer(UUID uuid) {

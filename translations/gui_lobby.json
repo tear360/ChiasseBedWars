@@ -10,9 +10,9 @@
   "gui.lobby.items.daily.name": {"fr": "&6&lQUOTIDIEN", "en": "&6&lDAILY", "de": "&6&lTÄGLICH", "es": "&6&lDIARIO", "it": "&6&lGIORNALIERO", "ru": "&6&lЕЖЕДНЕВНО"},
   "gui.lobby.items.daily.lore": {"fr": "&7Ta série actuelle et tes gains\\n&7du jour.", "en": "&7Your current streak and today's\\n&7rewards.", "de": "&7Deine aktuelle Serie und die\\n&7Belohnung von heute.", "es": "&7Tu racha actual y las\\n&7recompensas del día.", "it": "&7La tua serie attuale e le\\n&7ricompense di oggi.", "ru": "&7Твоя серия и награды\\n&7за сегодня."},
   "gui.lobby.items.daily.label": {"fr": "Récompense quotidienne", "en": "Daily reward", "de": "Tägliche Belohnung", "es": "Recompensa diaria", "it": "Ricompensa giornaliera", "ru": "Ежедневная награда"},
-  "gui.lobby.items.server.name": {"fr": "&b&lSERVEUR", "en": "&b&lSERVER", "de": "&b&lSERVER", "es": "&b&lSERVIDOR", "it": "&b&lSERVER", "ru": "&b&lСЕРВЕР"},
-  "gui.lobby.items.server.lore": {"fr": "&7Stats, classements, replays,\\n&7entraînement et infos.", "en": "&7Stats, leaderboards, replays,\\n&7training and info.", "de": "&7Stats, Ranglisten, Replays,\\n&7Training und Infos.", "es": "&7Stats, clasificaciones, replays,\\n&7entrenamiento e info.", "it": "&7Statistiche, classifiche, replay,\\n&7allenamento e info.", "ru": "&7Статистика, рейтинги, повторы,\\n&7тренировки и инфо."},
-  "gui.lobby.items.server.label": {"fr": "Serveur", "en": "Server", "de": "Server", "es": "Servidor", "it": "Server", "ru": "Сервер"},
+  "gui.lobby.items.server.name": {"fr": "&b&lPARAMÈTRES", "en": "&b&lSETTINGS", "de": "&b&lEINSTELLUNGEN", "es": "&b&lAJUSTES", "it": "&b&lIMPOSTAZIONI", "ru": "&b&lНАСТРОЙКИ"},
+  "gui.lobby.items.server.lore": {"fr": "&7Langue, bugs et infos serveur.", "en": "&7Language, bugs and server info.", "de": "&7Sprache, Bugs und Serverinfos.", "es": "&7Idioma, bugs e info del servidor.", "it": "&7Lingua, bug e info del server.", "ru": "&7Язык, баги и информация о сервере."},
+  "gui.lobby.items.server.label": {"fr": "Paramètres", "en": "Settings", "de": "Einstellungen", "es": "Ajustes", "it": "Impostazioni", "ru": "Настройки"},
   "gui.lobby.items.queue.name": {"fr": "Files d'attente", "en": "Queues", "de": "Warteschlangen", "es": "Colas", "it": "Code", "ru": "Очереди"},
   "gui.lobby.items.lobby.label": {"fr": "Lobby", "en": "Lobby", "de": "Lobby", "es": "Lobby", "it": "Lobby", "ru": "Лобби"},
 

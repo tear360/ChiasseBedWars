@@ -16,8 +16,8 @@ public final class BombermanConfig {
     private int minPlayers;
     private int maxPlayers;
     private int maxPerTeam;
-    private int countdownSeconds;
-    private int lobbySeconds;
+    private int waitSeconds;
+    private int waitStepSeconds;
     private int maxGameMinutes;
     private int fuseTicks;
     private int explosionRadius;
@@ -41,8 +41,8 @@ public final class BombermanConfig {
         minPlayers = Math.max(2, yaml.getInt("bomberman.min-players", 2));
         maxPlayers = Math.max(minPlayers, Math.min(8, yaml.getInt("bomberman.max-players", 8)));
         maxPerTeam = Math.max(1, Math.min(2, yaml.getInt("bomberman.max-per-team", 2)));
-        countdownSeconds = Math.max(5, yaml.getInt("bomberman.countdown", 20));
-        lobbySeconds = Math.max(5, yaml.getInt("bomberman.lobby-seconds", 12));
+        waitSeconds = Math.max(10, yaml.getInt("bomberman.wait-seconds", 80));
+        waitStepSeconds = Math.max(1, yaml.getInt("bomberman.wait-step-seconds", 10));
         maxGameMinutes = Math.max(2, yaml.getInt("bomberman.max-game-minutes", 8));
         fuseTicks = Math.max(20, Math.min(200, yaml.getInt("bomberman.fuse-ticks", 80)));
         explosionRadius = Math.max(1, Math.min(8, yaml.getInt("bomberman.explosion-radius", 3)));
@@ -72,12 +72,12 @@ public final class BombermanConfig {
         return maxPerTeam;
     }
 
-    public int countdownSeconds() {
-        return countdownSeconds;
+    public int waitSeconds() {
+        return waitSeconds;
     }
 
-    public int lobbySeconds() {
-        return lobbySeconds;
+    public int waitStepSeconds() {
+        return waitStepSeconds;
     }
 
     public int maxGameMinutes() {
