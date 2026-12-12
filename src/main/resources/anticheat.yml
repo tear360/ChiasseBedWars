@@ -1,0 +1,64 @@
+# ============================================================
+#  ChiasseGames - anti-triche
+#  Chaque controle peut etre desactive separement.
+# ============================================================
+
+enabled: true
+
+# Journalise chaque seconde le debit de paquets de mouvement (diagnostic).
+debug: false
+
+# Mondes ou aucun controle n'est fait (replays, mondes creatifs...).
+exempt-worlds: []
+
+# Permission qui immunise un joueur (staff en vol, tests).
+bypass-permission: chiasse.anticheat.bypass
+# Permission qui recoit les alertes.
+alert-permission: chiasse.anticheat.alerts
+
+# Delai de grace apres une connexion, un respawn ou une teleportation (ms).
+grace-millis: 2500
+
+# Violations (toutes confondues) avant l'expulsion.
+kick-after: 35
+# Violations sur un meme controle avant l'expulsion.
+kick-after-check: 18
+# Remise a zero des compteurs apres X minutes sans violation.
+reset-minutes: 10
+
+checks:
+  # Vol stationnaire, montee ou glissade sans support ni potion.
+  fly:
+    enabled: true
+    # Ticks consecutifs ou le joueur ne perd pas d'altitude sans support.
+    max-air-ticks: 20
+  # Deplacement horizontal trop rapide pour l'etat reel du joueur.
+  speed:
+    enabled: true
+    # Distance (en blocs) toleree avant sanction, cumulee sur plusieurs ticks.
+    max-excess: 2.2
+  # Trop de paquets de position par seconde (Meteor Timer).
+  timer:
+    enabled: true
+    max-moves-per-second: 24
+  # Le client annonce etre au sol alors qu'il descend encore.
+  nofall:
+    enabled: true
+    max-ticks: 8
+  # Coups, poses et casses hors de portee.
+  reach:
+    enabled: true
+    max-attack: 3.6
+    max-block: 5.6
+  # Trop de coups par seconde (KillAura / auto-clicker).
+  autoclicker:
+    enabled: true
+    max-clicks-per-second: 20
+  # Trop de blocs poses par seconde (Scaffold / FastPlace).
+  fastplace:
+    enabled: true
+    max-places-per-second: 9
+  # Trop de blocs casses par seconde (FastBreak / Nuker).
+  fastbreak:
+    enabled: true
+    max-breaks-per-second: 8

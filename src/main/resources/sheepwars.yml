@@ -19,6 +19,11 @@ sheepwars:
   max-sheep-per-player: 8
   max-active-sheep-per-game: 40
   starting-arrows: 16
+  # Delai entre deux boosters aleatoires (0 = desactive), comme le plugin
+  # SheepWars open source. Un joueur vivant au hasard recoit le bonus.
+  booster-seconds: 75
+  # Niveau des kits (1 a 5).
+  kit-level: 1
 
   # Types autorises ("*" = tous). Exemple : [explosive, poison, healer]
   allowed-sheep:

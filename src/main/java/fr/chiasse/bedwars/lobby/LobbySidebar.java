@@ -32,7 +32,7 @@ public final class LobbySidebar {
 
     public void apply(Player player) {
         Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
-        Objective objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, Text.c("&c&lCHIASSE &f&lBEDWARS"));
+        Objective objective = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, Text.c("&c&lCHIASSE &f&lGAMES"));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
 
         List<String> lines = new ArrayList<>();
@@ -66,7 +66,7 @@ public final class LobbySidebar {
         int level = profile == null ? 1 : profile.level;
         long coins = profile == null ? 0 : profile.coins;
         int online = Bukkit.getOnlinePlayers().size();
-        int queue = api == null || api.queues() == null ? 0 : api.queues().totalWaiting();
+        int queue = waitingEverywhere(api);
 
         setLine(board, 0, "&7&m---------------------");
         setLine(board, 1, "&fNiveau &8» &e" + level);
@@ -75,6 +75,21 @@ public final class LobbySidebar {
         setLine(board, 4, "&fEn attente &8» &e" + queue);
         setLine(board, 5, "&7&m---------------------");
         setLine(board, 6, "&eplay.chiasse.fr");
+    }
+
+    /** Toutes les files : BedWars, SheepWars, BlockSumo et Bomberman. */
+    private int waitingEverywhere(BwApi api) {
+        int total = api == null || api.queues() == null ? 0 : api.queues().totalWaiting();
+        if (plugin.blockSumo() != null) {
+            total += plugin.blockSumo().waiting();
+        }
+        if (plugin.bomberman() != null) {
+            total += plugin.bomberman().waiting();
+        }
+        if (plugin.sheepWars() != null) {
+            total += plugin.sheepWars().waiting();
+        }
+        return total;
     }
 
     private void setLine(Scoreboard board, int index, String text) {

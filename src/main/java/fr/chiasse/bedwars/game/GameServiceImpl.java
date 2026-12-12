@@ -44,6 +44,13 @@ public final class GameServiceImpl implements GameService {
             return null;
         }
         GameSettings effective = settings == null ? GameSettings.defaults(mode) : settings.copy();
+        // Une partie de 2 joueurs ne doit pas ouvrir 8 iles vides : on limite le
+        // nombre d'equipes au nombre de joueurs presents.
+        if (players != null && !players.isEmpty()) {
+            int perTeam = Math.max(1, effective.teamSize);
+            int teamsNeeded = Math.max(2, (players.size() + perTeam - 1) / perTeam);
+            effective.teamCount = Math.min(effective.teamCount, teamsNeeded);
+        }
         String id = "bw-" + counter.incrementAndGet() + "-" + Integer.toHexString((int) (System.nanoTime() & 0xffff));
         Game game = new Game(this, plugin, id, arena, mode, variant, effective);
         games.put(id, game);

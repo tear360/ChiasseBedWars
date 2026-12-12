@@ -182,11 +182,26 @@ public final class HologramManager {
         }
     }
 
+    /** Toutes les files : BedWars, SheepWars, BlockSumo et Bomberman. */
+    private int waitingEverywhere(BwApi api) {
+        int total = api == null || api.queues() == null ? 0 : api.queues().totalWaiting();
+        if (plugin.blockSumo() != null) {
+            total += plugin.blockSumo().waiting();
+        }
+        if (plugin.bomberman() != null) {
+            total += plugin.bomberman().waiting();
+        }
+        if (plugin.sheepWars() != null) {
+            total += plugin.sheepWars().waiting();
+        }
+        return total;
+    }
+
     /** Contenu principal du lobby, rafraichi regulierement. */
     public void refreshMain() {
         BwApi api = Services.ready() ? Services.api() : null;
         int online = plugin.getServer().getOnlinePlayers().size();
-        int waiting = api == null || api.queues() == null ? 0 : api.queues().totalWaiting();
+        int waiting = waitingEverywhere(api);
         int games = api == null || api.games() == null ? 0 : api.games().count();
         int maps = api == null || api.maps() == null ? 0 : api.maps().templates().size();
 

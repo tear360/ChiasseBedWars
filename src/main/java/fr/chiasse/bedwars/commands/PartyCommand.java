@@ -52,9 +52,13 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
         String action = args[0].toLowerCase(Locale.ROOT);
         switch (action) {
             case "invite", "inviter" -> {
+                if (args.length < 2) {
+                    plugin.messages().send(sender, "bw.party.usage-invite");
+                    return true;
+                }
                 Player target = target(args, 1);
                 if (target == null) {
-                    plugin.messages().send(sender, "bw.party.usage-invite");
+                    plugin.messages().send(sender, "general.unknown-player", "player", args[1]);
                     return true;
                 }
                 api.parties().invite(player, target);
@@ -73,9 +77,11 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
             case "disband", "dissoudre" -> api.parties().disband(player.getUniqueId());
             case "transfer", "chef" -> {
                 Player target = target(args, 1);
-                if (target != null) {
-                    api.parties().transfer(player, target.getUniqueId());
+                if (target == null) {
+                    plugin.messages().send(sender, "general.unknown-player", "player", args[1]);
+                    return true;
                 }
+                api.parties().transfer(player, target.getUniqueId());
             }
             case "tp", "teleport" -> api.parties().teleportToParty(player);
             case "chat", "c" -> {

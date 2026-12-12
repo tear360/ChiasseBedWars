@@ -64,6 +64,7 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             case "arena" -> arena(sender, args);
             case "sheep" -> sheep(sender, args);
             case "cosmetics" -> cosmetics(sender, args);
+            case "kit", "kits" -> kit(sender, args);
             case "reload" -> reload(sender);
             case "debug" -> {
                 if (args.length > 1 && args[1].equalsIgnoreCase("simulate")) {
@@ -100,7 +101,7 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             return;
         }
         int teamSize = args.length > 1 ? parseFormat(args[1]) : module.config().playersPerTeam();
-        if (teamSize <= 0) {
+        if (teamSize <= 0 || !ALLOWED_FORMATS.contains(teamSize)) {
             plugin.messages().sendRaw(player, text(player, "sw.cmd.join.format"));
             return;
         }
@@ -110,6 +111,40 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
             return;
         }
         module.join(player, teamSize, variant == null ? SheepWarsConfig.Variant.CLASSIC : variant);
+    }
+
+    /** Formats proposes par le serveur : 1v1 a 8v8. */
+    private static final java.util.List<Integer> ALLOWED_FORMATS = java.util.List.of(1, 2, 3, 4, 5, 8);
+
+    /** /sw kit [id] : choix du kit applique a chaque entree en partie. */
+    private void kit(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) {
+            plugin.messages().send(sender, "sw.cmd.only-player");
+            return;
+        }
+        if (args.length < 2) {
+            StringBuilder ids = new StringBuilder();
+            for (fr.chiasse.bedwars.sheepwars.kit.SheepKit option
+                    : fr.chiasse.bedwars.sheepwars.kit.SheepKit.values()) {
+                if (ids.length() > 0) {
+                    ids.append(", ");
+                }
+                ids.append(option.id());
+            }
+            String current = module.kits().kitOf(player.getUniqueId())
+                    .display(plugin, plugin.messages().languageOf(player));
+            plugin.messages().send(player, "sw.kit.current", "kit", current, "kits", ids.toString());
+            return;
+        }
+        fr.chiasse.bedwars.sheepwars.kit.SheepKit kit
+                = fr.chiasse.bedwars.sheepwars.kit.SheepKit.parse(args[1]);
+        if (kit == null) {
+            plugin.messages().send(player, "sw.kit.unknown", "kit", args[1]);
+            return;
+        }
+        module.kits().choose(player, kit);
+        plugin.messages().send(player, "sw.kit.chosen", "kit",
+                kit.display(plugin, plugin.messages().languageOf(player)));
     }
 
     private SheepWarsConfig.Variant variantOrNull(String raw) {
@@ -702,6 +737,14 @@ public final class SwCommand implements CommandExecutor, TabCompleter {
                 case "arena" -> filter(List.of("list", "generate", "validate", "save", "delete", "test", "tp"), args[1]);
                 case "sheep" -> filter(List.of("list", "give", "test"), args[1]);
                 case "cosmetics" -> filter(module.config().trails(), args[1]);
+                case "kit", "kits" -> {
+                    List<String> kits = new ArrayList<>();
+                    for (fr.chiasse.bedwars.sheepwars.kit.SheepKit option
+                            : fr.chiasse.bedwars.sheepwars.kit.SheepKit.values()) {
+                        kits.add(option.id());
+                    }
+                    yield filter(kits, args[1]);
+                }
                 default -> List.of();
             };
         }

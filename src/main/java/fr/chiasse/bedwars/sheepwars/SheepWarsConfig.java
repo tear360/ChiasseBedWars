@@ -31,6 +31,7 @@ public final class SheepWarsConfig {
     private int maxSheepPerPlayer;
     private int maxActiveSheepPerGame;
     private int startingArrows;
+    private int boosterSeconds;
     private boolean neutralEnabled;
     private int neutralIntervalSeconds;
     private int neutralMax;
@@ -81,6 +82,7 @@ public final class SheepWarsConfig {
         maxSheepPerPlayer = Math.max(1, yaml.getInt("sheepwars.max-sheep-per-player", 8));
         maxActiveSheepPerGame = Math.max(4, yaml.getInt("sheepwars.max-active-sheep-per-game", 40));
         startingArrows = Math.max(0, yaml.getInt("sheepwars.starting-arrows", 16));
+        boosterSeconds = Math.max(0, yaml.getInt("sheepwars.booster-seconds", 75));
         neutralEnabled = yaml.getBoolean("sheepwars.neutral-sheep.enabled", true);
         neutralIntervalSeconds = Math.max(5, yaml.getInt("sheepwars.neutral-sheep.interval", 30));
         neutralMax = Math.max(1, yaml.getInt("sheepwars.neutral-sheep.max", 6));
@@ -216,6 +218,10 @@ public final class SheepWarsConfig {
 
     public int maxActiveSheepPerGame() {
         return maxActiveSheepPerGame;
+    }
+
+    public int boosterSeconds() {
+        return boosterSeconds;
     }
 
     public int startingArrows() {

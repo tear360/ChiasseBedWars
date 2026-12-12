@@ -42,6 +42,8 @@ public final class LobbyServiceImpl implements LobbyService {
     private final double voidY;
     private final boolean buildOnStart;
     private final List<BukkitTask> tasks = new ArrayList<>();
+    /** Evite le double accueil (retour de partie + respawn dans la meme seconde). */
+    private final java.util.Map<java.util.UUID, Long> lastWelcome = new java.util.HashMap<>();
 
     private World world;
     private Location spawn;
@@ -207,6 +209,11 @@ public final class LobbyServiceImpl implements LobbyService {
         if (!started || world == null) {
             return;
         }
+        long now = System.currentTimeMillis();
+        if (now - lastWelcome.getOrDefault(player.getUniqueId(), 0L) < 800L) {
+            return;
+        }
+        lastWelcome.put(player.getUniqueId(), now);
         BwApi api = Services.ready() ? Services.api() : null;
         if (api != null && api.games() != null) {
             Optional<GameHandle> game = api.games().byPlayer(player.getUniqueId());

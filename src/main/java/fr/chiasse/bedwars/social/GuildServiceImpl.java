@@ -427,9 +427,14 @@ public final class GuildServiceImpl {
     }
 
     public void info(Player player, String input) {
-        Guild guild = input == null || input.isBlank() ? ofPlayer(player.getUniqueId()) : byNameOrTag(input);
+        boolean own = input == null || input.isBlank();
+        Guild guild = own ? ofPlayer(player.getUniqueId()) : byNameOrTag(input);
         if (guild == null) {
-            plugin.messages().send(player, "guilds.unknown", "guild", input == null ? "?" : input);
+            if (own) {
+                plugin.messages().send(player, "guilds.not-in-guild");
+            } else {
+                plugin.messages().send(player, "guilds.unknown", "guild", input);
+            }
             return;
         }
         Collective stats = collective(guild);

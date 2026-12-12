@@ -1,5 +1,5 @@
 name: ChiasseGames
-version: 2.1.1
+version: 2.2.0
 main: fr.chiasse.bedwars.ChiasseBedWars
 api-version: '26.2'
 authors: [Chiasse]
@@ -82,6 +82,12 @@ commands:
     aliases: [ranks, rang]
 
 permissions:
+  chiasse.anticheat.bypass:
+    description: Immunite anti-triche (staff en vol, tests).
+    default: false
+  chiasse.anticheat.alerts:
+    description: Recevoir les alertes de l'anti-triche.
+    default: op
   chiasse.bedwars.play:
     description: Jouer au BedWars.
     default: true

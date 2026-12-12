@@ -36,6 +36,7 @@ public final class GamesCommand implements CommandExecutor, TabCompleter {
                 Map.entry("games.unknown",
                         "&cMini-jeu inconnu : &f{mode}&7. Disponibles : &f{modes}&7."),
                 Map.entry("games.unavailable", "&cCe mini-jeu est desactive."),
+                Map.entry("games.none", "&7Tu n'es ni en file ni en partie."),
                 Map.entry("games.console", "&7Mini-jeux : &f{modes}")
         ));
     }
@@ -120,7 +121,7 @@ public final class GamesCommand implements CommandExecutor, TabCompleter {
             left = true;
         }
         if (!left) {
-            plugin.messages().send(sender, "games.usage");
+            plugin.messages().send(sender, "games.none");
         }
     }
 

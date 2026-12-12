@@ -197,12 +197,21 @@ public final class BlockSumoListener implements Listener {
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         BlockSumoSession session = sessionOf(player);
-        if (session == null || session.state() != BlockSumoSession.State.PLAYING
-                || !session.alive(player.getUniqueId())) {
+        if (session == null) {
             return;
         }
         Location to = event.getTo();
         if (to == null) {
+            return;
+        }
+        if (session.state() != BlockSumoSession.State.PLAYING) {
+            // Salle d'attente : un joueur qui sort de son ile retombe sur son ile.
+            if (to.getY() < BlockSumoArena.VOID_Y || !session.arena().withinHorizontal(to)) {
+                session.returnToIsland(player, false);
+            }
+            return;
+        }
+        if (!session.alive(player.getUniqueId())) {
             return;
         }
         if (to.getY() < BlockSumoArena.VOID_Y) {

@@ -65,6 +65,8 @@ modules:
     enabled: true
   ranks:
     enabled: true
+  anticheat:
+    enabled: true
 
 gameplay:
   min-players: 2

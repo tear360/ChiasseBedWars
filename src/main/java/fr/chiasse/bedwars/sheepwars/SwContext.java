@@ -24,6 +24,7 @@ public final class SwContext {
     public final SwReplays replays;
     public final SwMapGenerator generator;
     public final SwMapValidator validator;
+    public final fr.chiasse.bedwars.sheepwars.kit.KitService kits;
 
     public SwSessions sessions;
     public SwQueues queues;
@@ -43,5 +44,6 @@ public final class SwContext {
         this.replays = replays;
         this.generator = generator;
         this.validator = validator;
+        this.kits = new fr.chiasse.bedwars.sheepwars.kit.KitService(plugin);
     }
 }

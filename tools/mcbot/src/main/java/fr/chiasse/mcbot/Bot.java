@@ -44,7 +44,10 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.Serverbound
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.ServerboundContainerClickPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.inventory.ServerboundContainerClosePacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.level.ServerboundAcceptTeleportationPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundAttackPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundMovePlayerPosPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSetCarriedItemPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSwingPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundUseItemOnPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundUseItemPacket;
 import org.cloudburstmc.math.vector.Vector3i;
@@ -63,6 +66,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -88,7 +92,19 @@ public final class Bot {
 
     private final CountDownLatch joined = new CountDownLatch(1);
     private final List<String> events = new ArrayList<>();
-    private final Map<java.util.UUID, String> playerNames = new HashMap<>();
+    private final Map<java.util.UUID, String> playerNames = new ConcurrentHashMap<>();
+
+    /** Position suivie par le bot (teleportations serveur et mouvements simules). */
+    private volatile double posX;
+    private volatile double posY;
+    private volatile double posZ;
+    private volatile float posYaw;
+    private volatile float posPitch;
+    /** Entites connues : identifiant reseau -> position d'apparition. */
+    private final Map<Integer, double[]> entityPositions = new ConcurrentHashMap<>();
+    private final Map<Integer, java.util.UUID> entityUuids = new ConcurrentHashMap<>();
+    /** Compteur global des paquets de triche envoyes. */
+    private final AtomicInteger cheatPackets = new AtomicInteger();
     private final Map<String, Integer> sidebarScores = new ConcurrentHashMap<>();
     private final Map<String, String> sidebarTeams = new ConcurrentHashMap<>();
     private volatile String sidebarTitle = "";
@@ -211,6 +227,7 @@ public final class Bot {
                     case "mark" -> log("MARK", rest);
                     case "expect" -> expect(rest);
                     case "scoreboard" -> dumpSidebar();
+                    case "cheat" -> cheat(rest);
                     case "quit" -> quit = true;
                     default -> log("ERREUR", "action inconnue : " + action);
                 }
@@ -274,6 +291,169 @@ public final class Bot {
         session.send(new ServerboundContainerClosePacket(containerId));
         log("CLOSE", "container=" + containerId);
         sleep(200);
+    }
+
+    // ---------------------------------------------------------------- cheat
+
+    /**
+     * Simule les paquets des modules de triche (Meteor Client) : Fly, Speed,
+     * Timer, NoFall, Reach et KillAura. Chaque envoi porte le tag CHEAT et un
+     * compteur global, pour verifier cote serveur que l'anti-triche reagit.
+     */
+    private void cheat(String rest) {
+        String[] parts = rest.split("\\s+");
+        String sub = parts.length == 0 ? "" : parts[0].toLowerCase(Locale.ROOT);
+        switch (sub) {
+            case "fly" -> {
+                int ticks = argInt(parts, 1, 20);
+                double step = argDouble(parts, 2, 0.4);
+                log("CHEAT", "fly ticks=" + ticks + " step=" + step + " depart=" + formatPos());
+                for (int i = 0; i < ticks && !quit; i++) {
+                    sendMove(false, posX, posY + step, posZ, "fly");
+                    sleep(50);
+                }
+            }
+            case "hover" -> {
+                int ticks = argInt(parts, 1, 20);
+                log("CHEAT", "hover ticks=" + ticks + " y=" + decimal(posY));
+                for (int i = 0; i < ticks && !quit; i++) {
+                    sendMove(false, posX, posY, posZ, "hover");
+                    sleep(50);
+                }
+            }
+            case "speed" -> {
+                int ticks = argInt(parts, 1, 20);
+                double step = argDouble(parts, 2, 0.35);
+                log("CHEAT", "speed ticks=" + ticks + " step=" + step + " depart=" + formatPos());
+                for (int i = 0; i < ticks && !quit; i++) {
+                    sendMove(true, posX + step, posY, posZ, "speed");
+                    sleep(50);
+                }
+            }
+            case "walk" -> {
+                int ticks = argInt(parts, 1, 20);
+                double step = argDouble(parts, 2, 0.21);
+                log("CHEAT", "walk ticks=" + ticks + " step=" + step + " depart=" + formatPos());
+                for (int i = 0; i < ticks && !quit; i++) {
+                    sendMove(true, posX + step, posY, posZ, "walk");
+                    sleep(50);
+                }
+            }
+            case "nofall" -> {
+                int ticks = argInt(parts, 1, 15);
+                log("CHEAT", "nofall ticks=" + ticks + " depart=" + formatPos());
+                for (int i = 0; i < ticks && !quit; i++) {
+                    sendMove(true, posX, posY - 0.5, posZ, "nofall");
+                    sleep(50);
+                }
+            }
+            case "timer" -> {
+                int seconds = argInt(parts, 1, 3);
+                log("CHEAT", "timer secondes=" + seconds + " (3 paquets / 50 ms)");
+                long end = System.currentTimeMillis() + seconds * 1000L;
+                while (System.currentTimeMillis() < end && !quit) {
+                    for (int i = 0; i < 3; i++) {
+                        sendMove(true, posX + 0.02, posY, posZ, "timer");
+                    }
+                    sleep(50);
+                }
+            }
+            case "reach", "attack" -> {
+                long delay = sub.equals("attack") ? 30 : 120;
+                String target = parts.length > 1 ? parts[1] : "";
+                int hits = argInt(parts, 2, 10);
+                if (parts.length > 3) {
+                    delay = Long.parseLong(parts[3]);
+                }
+                cheatAttack(sub, target, hits, delay);
+            }
+            case "pos" -> log("CHEAT", "position=" + formatPos() + " entites=" + knownEntities());
+            default -> log("ERREUR",
+                    "cheat <fly|hover|speed|walk|nofall|timer|reach|attack|pos> ...");
+        }
+        log("CHEAT", "fin de cheat " + sub + " apres " + cheatPackets.get() + " paquet(s)");
+    }
+
+    private void sendMove(boolean onGround, double x, double y, double z, String label) {
+        posX = x;
+        posY = y;
+        posZ = z;
+        session.send(new ServerboundMovePlayerPosPacket(onGround, false, x, y, z));
+        log("CHEAT", label + " #" + cheatPackets.incrementAndGet() + " pos=" + formatPos()
+                + " onGround=" + onGround);
+    }
+
+    private void cheatAttack(String label, String target, int hits, long delay) {
+        Integer entityId = entityIdByName(target);
+        if (entityId == null) {
+            log("ERREUR", "cheat " + label + " : joueur introuvable " + target
+                    + " (entites connues : " + knownEntities() + ")");
+            return;
+        }
+        double[] position = entityPositions.get(entityId);
+        double distance = position == null ? -1.0
+                : Math.sqrt(square(position[0] - posX) + square(position[2] - posZ));
+        log("CHEAT", label + " cible=" + target + " id=" + entityId
+                + " distance=" + (distance < 0 ? "?" : decimal(distance)) + " blocs"
+                + " coups=" + hits + " delai=" + delay + "ms");
+        for (int i = 0; i < hits && !quit; i++) {
+            session.send(new ServerboundAttackPacket(entityId));
+            session.send(new ServerboundSwingPacket(Hand.MAIN_HAND));
+            log("CHEAT", label + " #" + cheatPackets.incrementAndGet() + " -> " + target
+                    + " id=" + entityId);
+            sleep(delay);
+        }
+    }
+
+    /** Identifiant reseau d'un joueur, retrouve par son nom de profil. */
+    private Integer entityIdByName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        for (Map.Entry<Integer, java.util.UUID> entry : entityUuids.entrySet()) {
+            String known = playerNames.get(entry.getValue());
+            if (known != null && known.equalsIgnoreCase(name)) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    private String knownEntities() {
+        if (entityUuids.isEmpty()) {
+            return "(aucune)";
+        }
+        StringBuilder out = new StringBuilder();
+        entityUuids.forEach((id, uuid) -> {
+            String name = playerNames.get(uuid);
+            double[] position = entityPositions.get(id);
+            out.append(name == null ? uuid.toString() : name).append('#').append(id);
+            if (position != null) {
+                out.append('@').append(Math.round(position[0])).append(',').append(Math.round(position[2]));
+            }
+            out.append(' ');
+        });
+        return out.toString().trim();
+    }
+
+    private String formatPos() {
+        return decimal(posX) + "/" + decimal(posY) + "/" + decimal(posZ);
+    }
+
+    private static String decimal(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    private static double square(double value) {
+        return value * value;
+    }
+
+    private static int argInt(String[] parts, int index, int fallback) {
+        return parts.length > index ? Integer.parseInt(parts[index]) : fallback;
+    }
+
+    private static double argDouble(String[] parts, int index, double fallback) {
+        return parts.length > index ? Double.parseDouble(parts[index]) : fallback;
     }
 
     private void expect(String rest) {
@@ -389,6 +569,8 @@ public final class Bot {
                     record("ITEMNAMES " + names.toString().trim());
                 }
             } else if (packet instanceof ClientboundAddEntityPacket add) {
+                entityUuids.put(add.getEntityId(), add.getUuid());
+                entityPositions.put(add.getEntityId(), new double[]{add.getX(), add.getY(), add.getZ()});
                 log("ENTITY", "id=" + add.getEntityId() + " type=" + add.getType()
                         + " pos=" + Math.round(add.getX()) + "," + Math.round(add.getZ()));
             } else if (packet instanceof ClientboundSetEntityDataPacket data) {
@@ -412,6 +594,13 @@ public final class Bot {
                     }
                 }
             } else if (packet instanceof ClientboundPlayerPositionPacket teleport) {
+                org.cloudburstmc.math.vector.Vector3d position = teleport.getPosition();
+                posX = position.getX();
+                posY = position.getY();
+                posZ = position.getZ();
+                posYaw = teleport.getYRot();
+                posPitch = teleport.getXRot();
+                log("POSITION", formatPos());
                 session.send(new ServerboundAcceptTeleportationPacket(teleport.getId()));
             } else if (packet instanceof ClientboundDisconnectPacket kick) {
                 log("KICK", plain(kick.getReason()));
@@ -509,8 +698,8 @@ public final class Bot {
     }
 
     static List<String> tags() {
-        return Arrays.asList("CONFIG", "CONNEXION", "JOINED", "CHAT", "TITLE", "SUBTITLE",
-                "ACTIONBAR", "TABLIST", "MENU", "CONTENT", "CLICK", "USE", "HOTBAR",
+        return Arrays.asList("CONFIG", "CONNEXION", "JOINED", "POSITION", "CHAT", "TITLE", "SUBTITLE",
+                "ACTIONBAR", "TABLIST", "MENU", "CONTENT", "CLICK", "USE", "HOTBAR", "CHEAT",
                 "CMD", "STEP", "PASS", "FAIL", "MARK", "KICK", "DISCONNECT", "ERREUR");
     }
 }

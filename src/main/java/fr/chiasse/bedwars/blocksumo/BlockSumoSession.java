@@ -140,8 +140,6 @@ public final class BlockSumoSession {
                 "lives", config.lives());
         send(player, "bsumo.waiting.joined", "count", players.size(),
                 "max", config.maxPlayers());
-        send(player, "bsumo.waiting.hint", "min", config.minPlayers(),
-                "seconds", config.waitSeconds(), "step", config.waitStepSeconds());
         send(player, "bsumo.waiting.message", "lives", config.lives(),
                 "min", config.minPlayers(), "seconds", config.waitSeconds(),
                 "step", config.waitStepSeconds());
@@ -553,7 +551,11 @@ public final class BlockSumoSession {
             player.teleport(arena.spectator());
             showTitle(player, "bsumo.eliminated.title", "bsumo.eliminated.subtitle");
         }
-        broadcastKey("bsumo.player.eliminated", "player", bp.name());
+        if ("bsumo.reason.abandon".equals(reasonKey) || "bsumo.reason.disconnect".equals(reasonKey)) {
+            broadcastKey("bsumo.player.left", "player", bp.name());
+        } else {
+            broadcastKey("bsumo.player.eliminated", "player", bp.name());
+        }
         checkEnd();
     }
 

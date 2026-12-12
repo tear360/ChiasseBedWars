@@ -1,6 +1,7 @@
 package fr.chiasse.bedwars;
 
 import fr.chiasse.bedwars.admin.AdminModule;
+import fr.chiasse.bedwars.anticheat.AntiCheatModule;
 import fr.chiasse.bedwars.arena.ArenaModule;
 import fr.chiasse.bedwars.auth.AuthModule;
 import fr.chiasse.bedwars.bugs.BugModule;
@@ -90,6 +91,7 @@ public final class ChiasseBedWars extends JavaPlugin {
     private BlockSumoModule blockSumoModule;
     private AuthModule authModule;
     private RankModule rankModule;
+    private AntiCheatModule antiCheatModule;
 
     public static ChiasseBedWars get() {
         return instance;
@@ -257,6 +259,9 @@ public final class ChiasseBedWars extends JavaPlugin {
         rankModule = new RankModule(this);
         modules.start(rankModule);
 
+        antiCheatModule = new AntiCheatModule(this);
+        modules.start(antiCheatModule);
+
         trainingModule = new TrainingModule(this);
         if (modules.start(trainingModule)) {
             core.training(trainingModule.service());
@@ -361,6 +366,10 @@ public final class ChiasseBedWars extends JavaPlugin {
 
     public RankModule ranks() {
         return rankModule;
+    }
+
+    public AntiCheatModule antiCheat() {
+        return antiCheatModule;
     }
 
     public CoreApi core() {

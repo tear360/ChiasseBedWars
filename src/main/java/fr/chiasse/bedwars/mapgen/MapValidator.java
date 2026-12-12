@@ -162,6 +162,25 @@ public final class MapValidator {
             }
         }
 
+        // Deux lits trop proches : les equipes se genent des le depart.
+        double minBedGap = 24.0;
+        List<Location> beds = new ArrayList<>();
+        for (ArenaTeam team : arena.teams) {
+            Location bed = team.bed == null ? null : team.bed.toLocation(world);
+            if (bed != null) {
+                beds.add(bed);
+            }
+        }
+        for (int i = 0; i < beds.size(); i++) {
+            for (int j = i + 1; j < beds.size(); j++) {
+                double gap = beds.get(i).distance(beds.get(j));
+                if (gap < minBedGap) {
+                    result.error(String.format("lits trop proches: %.1f blocs (min %d)",
+                            gap, (int) minBedGap));
+                }
+            }
+        }
+
         if (arena.teams.size() != arena.gameMode().teams()) {
             result.warn("nombre d'equipes (" + arena.teams.size() + ") different du mode "
                     + arena.gameMode().name() + " (" + arena.gameMode().teams() + ")");

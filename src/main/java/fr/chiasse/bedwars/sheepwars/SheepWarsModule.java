@@ -183,6 +183,16 @@ public final class SheepWarsModule implements Module {
     }
 
     /** Vrai si le joueur attend dans une file SheepWars. */
+    /** Service des kits (choix du joueur, application en partie). */
+    public fr.chiasse.bedwars.sheepwars.kit.KitService kits() {
+        return context.kits;
+    }
+
+    /** Joueurs en file d'attente, tous formats confondus. */
+    public int waiting() {
+        return queues == null ? 0 : queues.total();
+    }
+
     public boolean inQueue(Player player) {
         return player != null && queues != null && queues.inQueue(player.getUniqueId());
     }

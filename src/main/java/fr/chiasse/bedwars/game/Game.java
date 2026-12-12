@@ -53,6 +53,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -112,6 +113,7 @@ public final class Game implements GameHandle {
         this.events = new GameEvents(this);
         this.combat = new CombatService(this);
         setupTeams();
+        closeUnusedIslands();
         setupGenerators();
         collectBedBlocks();
         if (settings.autoDestroyBedsMinutes > 0) {
@@ -128,18 +130,32 @@ public final class Game implements GameHandle {
         if (!arena.teams.isEmpty()) {
             wanted = Math.min(wanted, arena.teams.size());
         }
+        // Iles utilisees : on les repartit sur tout l'anneau. Deux joueurs
+        // prennent donc deux iles opposees, jamais deux voisines.
+        List<ArenaTeam> chosen = new ArrayList<>();
+        if (!arena.teams.isEmpty()) {
+            for (int i = 0; i < wanted; i++) {
+                int index = (int) ((long) i * arena.teams.size() / wanted);
+                ArenaTeam candidate = arena.teams.get(Math.min(index, arena.teams.size() - 1));
+                if (!chosen.contains(candidate)) {
+                    chosen.add(candidate);
+                }
+            }
+            wanted = chosen.size();
+        }
         List<TeamColor> colors = TeamColor.balanced(wanted);
         for (int i = 0; i < wanted; i++) {
             TeamColor color = colors.get(i);
             ArenaTeam arenaTeam = null;
-            for (ArenaTeam candidate : arena.teams) {
-                if (candidate.color != null && candidate.color.equalsIgnoreCase(color.name())) {
-                    arenaTeam = candidate;
-                    break;
+            if (!chosen.isEmpty()) {
+                arenaTeam = chosen.get(i);
+                if (arenaTeam.color != null) {
+                    try {
+                        color = TeamColor.valueOf(arenaTeam.color.toUpperCase(Locale.ROOT));
+                    } catch (IllegalArgumentException ignored) {
+                        // couleur inconnue : on garde la couleur equilibree
+                    }
                 }
-            }
-            if (arenaTeam == null && i < arena.teams.size()) {
-                arenaTeam = arena.teams.get(i);
             }
             Location spawn = arenaTeam != null ? arenaTeam.spawnLocation(world) : null;
             if (spawn == null) {
@@ -154,6 +170,58 @@ public final class Game implements GameHandle {
             }
             team.bedAlive(arena.teamBeds && team.bed() != null);
             teams.put(color, team);
+        }
+    }
+
+    /**
+     * Iles sans joueur : on retire les lits, sinon la carte affiche des lits
+     * fantomes et les joueurs croient qu'il y a des adversaires partout.
+     */
+    private void closeUnusedIslands() {
+        if (world == null) {
+            return;
+        }
+        int closed = 0;
+        for (ArenaTeam arenaTeam : arena.teams) {
+            TeamColor color = arenaTeam == null ? null : arenaTeam.teamColor();
+            if (color != null && teams.containsKey(color)) {
+                continue;
+            }
+            Location bed = arenaTeam == null ? null : arenaTeam.bedLocation(world);
+            if (bed == null) {
+                continue;
+            }
+            closed++;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dy = 0; dy <= 1; dy++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        Block block = world.getBlockAt(bed.getBlockX() + dx,
+                                bed.getBlockY() + dy, bed.getBlockZ() + dz);
+                        if (block.getType().name().endsWith("_BED")) {
+                            block.setType(Material.AIR, false);
+                        }
+                    }
+                }
+            }
+        }
+        if (closed > 0) {
+            plugin.getLogger().info("Iles fermees: " + closed + " (" + teams.size()
+                    + " equipe(s) pour " + settings.teamCount + ")");
+        }
+        double minGap = Double.MAX_VALUE;
+        List<Location> beds = new ArrayList<>();
+        for (GameTeam team : teams.values()) {
+            if (team.bed() != null) {
+                beds.add(team.bed());
+            }
+        }
+        for (int i = 0; i < beds.size(); i++) {
+            for (int j = i + 1; j < beds.size(); j++) {
+                minGap = Math.min(minGap, beds.get(i).distance(beds.get(j)));
+            }
+        }
+        if (minGap != Double.MAX_VALUE) {
+            plugin.getLogger().info(String.format("Ecart minimal entre deux lits : %.1f blocs", minGap));
         }
     }
 
@@ -189,6 +257,9 @@ public final class Game implements GameHandle {
                 continue;
             }
             TeamColor color = arenaTeam.teamColor();
+            if (color != null && !teams.containsKey(color)) {
+                continue; // ile fermee : pas de generateur fantome
+            }
             for (GeneratorPoint point : arenaTeam.generators) {
                 addGenerator(point, color, loaded);
             }

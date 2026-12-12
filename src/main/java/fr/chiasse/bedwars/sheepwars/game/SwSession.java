@@ -67,6 +67,7 @@ public final class SwSession {
 
     private final SwContext context;
     private final ChiasseBedWars plugin;
+    private fr.chiasse.bedwars.sheepwars.boost.SwBoosters boosters;
     private final String id;
     private final SwArena arena;
     private final SheepWarsConfig.Variant variant;
@@ -152,6 +153,11 @@ public final class SwSession {
         }
         magicWools.refillAll();
         neutralSheep.refillAll();
+        if (boosters == null) {
+            boosters = new fr.chiasse.bedwars.sheepwars.boost.SwBoosters(context,
+                    arena.bukkitWorld() == null ? "" : arena.bukkitWorld().getName());
+        }
+        boosters.start();
         broadcast("sw.start");
         updateAllNow();
     }
@@ -339,6 +345,8 @@ public final class SwSession {
         player.getInventory().setChestplate(new ItemStack(Material.LEATHER_CHESTPLATE));
         player.getInventory().setLeggings(new ItemStack(Material.LEATHER_LEGGINGS));
         player.getInventory().setBoots(new ItemStack(Material.LEATHER_BOOTS));
+        // Kit choisi avec /sw kit : il remplace l'equipement de base.
+        context.kits.apply(player, context.registry.random(random, context.config.allowedSheep()));
 
         scoreboard.apply(player);
         player.sendPlayerListHeaderAndFooter(Text.c("&b&lCHIASSE SHEEPWARS"),
@@ -548,6 +556,9 @@ public final class SwSession {
         if (taskId != -1) {
             Bukkit.getScheduler().cancelTask(taskId);
             taskId = -1;
+        }
+        if (boosters != null) {
+            boosters.stop();
         }
         context.projectiles.removeSession(this);
         magicWools.clear();
