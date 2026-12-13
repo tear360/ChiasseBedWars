@@ -218,20 +218,21 @@ public final class HologramManager {
             return list;
         });
         if (!holograms.containsKey("main")) {
-            create("main", new Location(world, 0.5, LobbyLayout.FLOOR_Y + 10.5, 0.5), lines);
+            create("main", new Location(world, 0.5, LobbyLayout.FLOOR_Y + 9.5, 0.5), lines);
         } else {
             setLines("main", lines);
         }
 
-        // Repères du château : spawn au centre et nom au-dessus de la porte sud.
+        // Repères de la place : accueil au-dessus du spawn et nom au-dessus de
+        // la porte sud (la seule des quatre portes qui porte un nom).
         if (!holograms.containsKey("spawn")) {
             create("spawn", new Location(world, 0.5, LobbyLayout.FLOOR_Y + 4.2, 0.5), localized(language -> List.of(
                     messages().get(language, "gui.hologram.spawn.title"),
                     messages().get(language, "gui.hologram.spawn.subtitle"))));
         }
         if (!holograms.containsKey("castle-gate")) {
-            create("castle-gate", new Location(world, 0.5, LobbyLayout.FLOOR_Y + 7.0,
-                            LobbyLayout.CASTLE_MAX_Z + 1.8), localized(language -> List.of(
+            create("castle-gate", new Location(world, 0.5, LobbyLayout.FLOOR_Y + 5.5,
+                            LobbyLayout.GATE_DISTANCE + 0.5), localized(language -> List.of(
                     messages().get(language, "gui.hologram.gate.title"),
                     messages().get(language, "gui.hologram.gate.subtitle"))));
         }
@@ -285,7 +286,7 @@ public final class HologramManager {
             return List.of(msg.get(language, "gui.hologram.announcements.title"), text);
         });
         if (!holograms.containsKey("announcements")) {
-            create("announcements", new Location(world, -7.5, LobbyLayout.FLOOR_Y + 5.2, 10.5), announcement);
+            create("announcements", new Location(world, -9.5, LobbyLayout.FLOOR_Y + 4.2, 11.5), announcement);
         } else {
             setLines("announcements", announcement);
         }
@@ -310,7 +311,7 @@ public final class HologramManager {
                 return list;
             });
             if (!holograms.containsKey("personal")) {
-                create("personal", new Location(world, 7.5, LobbyLayout.FLOOR_Y + 5.2, 10.5), personal);
+                create("personal", new Location(world, 9.5, LobbyLayout.FLOOR_Y + 4.2, 11.5), personal);
             } else {
                 setLines("personal", personal);
             }

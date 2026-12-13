@@ -67,6 +67,9 @@ public final class LobbyServiceImpl implements LobbyService {
         if (started) {
             return;
         }
+        if (buildOnStart) {
+            purgeObsoleteLayout();
+        }
         world = Bukkit.getWorld(worldName);
         if (world == null) {
             try {
@@ -95,6 +98,10 @@ public final class LobbyServiceImpl implements LobbyService {
         world.setSpawnLocation(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ());
 
         boolean built = isBuilt();
+        if (built && world.getBlockAt(0, LobbyLayout.FLOOR_Y, 0).getType() == Material.AIR) {
+            // Le monde a ete vide ou recree : l'etat ne suffit plus.
+            built = false;
+        }
         int layoutVersion = layoutVersion();
         if (buildOnStart && (!built || layoutVersion < LobbyLayout.LAYOUT_VERSION)) {
             new LobbyBuilder(world).build();
@@ -165,6 +172,71 @@ public final class LobbyServiceImpl implements LobbyService {
 
     private File stateFile() {
         return new File(plugin.getDataFolder(), "lobby-state.yml");
+    }
+
+    /**
+     * Le generateur ne nettoie pas les anciens blocs : quand la disposition a
+     * change, on efface les fichiers de region du monde (monde non charge) pour
+     * repartir d'un vide parfait avant la reconstruction complete.
+     */
+    private void purgeObsoleteLayout() {
+        if (Bukkit.getWorld(worldName) != null) {
+            return;
+        }
+        int current = layoutVersion();
+        if (current >= LobbyLayout.LAYOUT_VERSION) {
+            return;
+        }
+        File folder = lobbyWorldFolder();
+        if (!folder.isDirectory()) {
+            return;
+        }
+        plugin.getLogger().info("Lobby : ancien monde dans " + folder.getPath());
+        for (String part : new String[]{"region", "entities", "poi"}) {
+            deleteTree(new File(folder, part));
+        }
+        deleteTree(stateFile());
+        plugin.getLogger().info("Lobby version " + current + " remplace par la version "
+                + LobbyLayout.LAYOUT_VERSION + " : reconstruction complete.");
+    }
+
+    /**
+     * Dossier disque du monde du lobby. Depuis Paper 26.1 les mondes crees par
+     * un plugin vivent dans world/dimensions/minecraft/&lt;nom&gt; ; les versions
+     * precedentes utilisaient la racine du serveur. On retient le dossier qui
+     * contient vraiment des regions.
+     */
+    private File lobbyWorldFolder() {
+        File container = Bukkit.getWorldContainer();
+        File legacy = new File(container, worldName);
+        File[] children = container.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (!child.isDirectory() || child.equals(legacy)) {
+                    continue;
+                }
+                File nested = new File(child, "dimensions/minecraft/" + worldName);
+                if (new File(nested, "region").isDirectory()) {
+                    return nested;
+                }
+            }
+        }
+        return legacy;
+    }
+
+    private void deleteTree(File file) {
+        if (file == null || !file.exists()) {
+            return;
+        }
+        File[] children = file.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteTree(child);
+            }
+        }
+        if (!file.delete()) {
+            plugin.getLogger().warning("Impossible de supprimer " + file.getPath());
+        }
     }
 
     private boolean isBuilt() {
